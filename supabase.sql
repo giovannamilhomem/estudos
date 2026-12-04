@@ -42,6 +42,12 @@ drop policy if exists "atualizar minhas paginas" on public.paginas;
 create policy "atualizar minhas paginas" on public.paginas
   for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
+-- Permissões das tabelas para quem está logado
+-- (projetos novos do Supabase não liberam as tabelas sozinhos)
+grant usage on schema public to authenticated;
+grant select, insert, update on public.estados to authenticated;
+grant select, insert, update on public.paginas to authenticated;
+
 -- 3) Arquivos (PDFs, imagens, áudios) — pasta privada por pessoa
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('arquivos', 'arquivos', false, 52428800)

@@ -5,7 +5,7 @@
   // ====================================================================
   const CFG = window.ESTUDOS_CONFIG || {};
   const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-  const VERSAO = '1.1.0';
+  const VERSAO = '1.1.1';
   const BASE_CHAVE = 'estudos:v1';
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -522,7 +522,7 @@
   }
 
   function render() {
-    if (SYNC_ATIVO && !Sync.user && !Sync.offline) { document.body.classList.remove('escuro'); renderNav('login'); view().className = 'view full'; view().innerHTML = telaLogin(); return; }
+    if (SYNC_ATIVO && !Sync.user && !Sync.offline) { document.body.classList.remove('escuro'); renderNav('login'); view().className = 'view full login-view'; view().innerHTML = telaLogin(); return; }
     let r = rota();
     if (r === 'encerrar' && !S.pendente) r = 'inicio';
     if (S.pendente && r !== 'encerrar') r = 'encerrar';
@@ -910,7 +910,7 @@
 
   function telaLogin() {
     const criar = ui.loginAba === 'criar';
-    return '<div class="login" style="margin:calc(-16px - var(--safe-top)) -18px -24px">' +
+    return '<div class="login">' +
       '<div class="topo"><div class="logo">' + svg(I.clock, 42) + '</div><div class="display" style="font-size:34px">Estudos</div><div style="color:#DCD8FF">Cronômetro, metas e XP.<br>Sozinha ou em dupla.</div></div>' +
       '<form class="folha" data-form="login">' +
       '<div class="seg" role="group" aria-label="Entrar ou criar conta"><button type="button" class="' + (!criar ? 'on' : '') + '" data-a="login-aba" data-v="entrar">Entrar</button><button type="button" class="' + (criar ? 'on' : '') + '" data-a="login-aba" data-v="criar">Criar conta</button></div>' +
@@ -1217,7 +1217,7 @@
   const Sync = {
     cli: null, user: null, offline: false, status: 'parado', ultimo: 0, t: null, enviando: false,
     textoStatus() {
-      if (this.status === 'erro') return 'Não conseguiu sincronizar agora. Vai tentar de novo sozinho.';
+      if (this.status === 'erro') return 'Não conseguiu sincronizar agora' + (this.erro ? ' (' + this.erro + ')' : '') + '. Vai tentar de novo sozinho.';
       if (this.status === 'enviando') return 'Sincronizando…';
       return this.ultimo ? 'Sincronizado às ' + fmtHora(this.ultimo) : 'Ainda não sincronizado';
     },
@@ -1293,8 +1293,8 @@
       try {
         const { error } = await this.cli.from('estados').upsert({ user_id: this.user.id, dados: S, atualizado_em: new Date().toISOString() });
         if (error) throw error;
-        this.status = 'ok'; this.ultimo = Date.now();
-      } catch (e) { this.status = 'erro'; }
+        this.status = 'ok'; this.ultimo = Date.now(); this.erro = '';
+      } catch (e) { this.status = 'erro'; this.erro = String((e && e.message) || e).slice(0, 120); }
       this.enviando = false; this.mostrar();
     },
     async puxar(manual) {
@@ -1315,8 +1315,8 @@
         if (window.EstudosCadernos) window.EstudosCadernos.sincronizar();
         if (manual) toast('Sincronizado');
       } catch (e) {
-        this.status = 'erro';
-        if (manual) toast('Não conseguiu sincronizar agora');
+        this.status = 'erro'; this.erro = String((e && e.message) || e).slice(0, 120);
+        if (manual) toast('Não conseguiu sincronizar: ' + this.erro);
       }
       this.mostrar();
     },

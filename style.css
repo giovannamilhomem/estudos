@@ -226,6 +226,7 @@ body.escuro .icon-btn { background: var(--noite-2); color: #fff; }
 .aviso .link { color: var(--amarelo-texto); text-decoration: underline; }
 
 /* login */
+.view.login-view { max-width: none; padding: 0; }
 .login { min-height: 100vh; background: var(--roxo); display: flex; flex-direction: column; }
 .login .topo { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #fff; padding: 40px 24px; text-align: center; }
 .login .folha { background: #fff; border-radius: 28px 28px 0 0; padding: 24px 22px calc(30px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 520px; margin: 0 auto; }
