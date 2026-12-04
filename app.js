@@ -5,7 +5,7 @@
   // ====================================================================
   const CFG = window.ESTUDOS_CONFIG || {};
   const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-  const VERSAO = '1.0.0';
+  const VERSAO = '1.1.0';
   const BASE_CHAVE = 'estudos:v1';
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -117,7 +117,7 @@
     r.config.pomodoro = Object.assign({}, base.config.pomodoro, (s.config || {}).pomodoro);
     r.config.lembrete = Object.assign({}, base.config.lembrete, (s.config || {}).lembrete);
     r.avisos = Object.assign({}, base.avisos, s.avisos);
-    ['sessoes', 'tarefas', 'removidos', 'conquistasVistas'].forEach((k) => { if (!Array.isArray(r[k])) r[k] = []; });
+    ['sessoes', 'tarefas', 'removidos', 'conquistasVistas', 'cadernos', 'xpExtra'].forEach((k) => { if (!Array.isArray(r[k])) r[k] = []; });
     if (!Array.isArray(r.categorias)) r.categorias = base.categorias;
     return r;
   }
@@ -154,6 +154,10 @@
     const r = JSON.parse(JSON.stringify(novo));
     r.sessoes = unir('sessoes').sort((x, y) => x.inicio - y.inicio);
     r.tarefas = unir('tarefas');
+    r.xpExtra = unir('xpExtra');
+    const mapaC = new Map();
+    [].concat(a.cadernos, b.cadernos).forEach((c) => { const x = mapaC.get(c.id); if (!x || (c.atualizadoEm || 0) > (x.atualizadoEm || 0)) mapaC.set(c.id, c); });
+    r.cadernos = Array.from(mapaC.values()).sort((x, y) => (x.criadoEm || 0) - (y.criadoEm || 0));
     r.removidos = removidos;
     r.conquistasVistas = Array.from(new Set([].concat(a.conquistasVistas, b.conquistasVistas)));
     r.atualizadoEm = Math.max(a.atualizadoEm || 0, b.atualizadoEm || 0);
@@ -263,6 +267,7 @@
       const cat = S.categorias.find((c) => c.id === k.split('|')[1]);
       if (cat && cat.metaSemanalMin > 0 && porSemCat[k] >= cat.metaSemanalMin * 60) { semanasMeta++; xp += XP_META_SEMANA; }
     });
+    (S.xpExtra || []).forEach((x) => { xp += x.xp || 0; });
     return { xp, diasMeta, semanasMeta, porDia };
   }
   const xpParaSubir = (n) => 100 + 50 * (n - 1);
@@ -496,7 +501,12 @@
   const ROTAS = ['inicio', 'timer', 'encerrar', 'planner', 'cadernos', 'stats', 'conquistas', 'ajustes'];
   function rota() {
     const r = (location.hash || '#inicio').slice(1).split('?')[0];
+    if (/^(caderno|pagina)-/.test(r)) return 'cadernos';
     return ROTAS.includes(r) ? r : 'inicio';
+  }
+  function rotaParam() {
+    const r = (location.hash || '').slice(1).split('?')[0];
+    return /^(caderno|pagina)-/.test(r) ? r : '';
   }
   function ir(r) { if (location.hash === '#' + r) render(); else location.hash = '#' + r; }
 
@@ -504,6 +514,7 @@
     const nav = $('#nav');
     const escondida = r === 'timer' || r === 'encerrar' || r === 'login';
     nav.classList.toggle('hidden', escondida);
+    nav.classList.toggle('esconde-celular', r === 'cadernos' && rotaParam().indexOf('pagina-') === 0);
     if (escondida) { nav.innerHTML = ''; return; }
     const itens = [['inicio', 'Início', I.home], ['planner', 'Planner', I.cal], ['cadernos', 'Cadernos', I.caderno], ['stats', 'Estatísticas', I.stats], ['conquistas', 'Conquistas', I.trofeu]];
     nav.innerHTML = '<div class="marca">Estudos</div>' + itens.map((i) =>
@@ -518,10 +529,18 @@
     if (r === 'timer' && !S.atual && !S.pendente) r = 'timer';
     document.body.classList.toggle('escuro', r === 'timer' || r === 'encerrar');
     renderNav(r);
-    view().className = 'view' + (r === 'timer' || r === 'encerrar' ? ' full' : '');
+    const pag = r === 'cadernos' && rotaParam().indexOf('pagina-') === 0;
+    view().className = 'view' + (r === 'timer' || r === 'encerrar' ? ' full' : '') + (pag ? ' larga' : '');
     const telas = { inicio: telaInicio, timer: telaTimer, encerrar: telaEncerrar, planner: telaPlanner, cadernos: telaCadernos, stats: telaStats, conquistas: telaConquistas, ajustes: telaAjustes };
     view().innerHTML = telas[r]();
+    if (r === 'cadernos' && window.EstudosCadernos) window.EstudosCadernos.depoisDeRender();
     atualizarAoVivo();
+  }
+  // re-desenha só se ninguém estiver escrevendo numa página de caderno
+  function renderSuave() {
+    if (window.EstudosCadernos && window.EstudosCadernos.editando()) return;
+    if ($('#modal-root').innerHTML) return;
+    render();
   }
 
   // ====================================================================
@@ -741,6 +760,7 @@
   }
 
   function telaCadernos() {
+    if (window.EstudosCadernos) return window.EstudosCadernos.render(rotaParam());
     return '<h1>Cadernos</h1><div class="card col" style="gap:10px"><div class="row"><span class="logo" style="width:48px;height:48px;border-radius:14px">' + svg(I.caderno, 24) + '</span><div><div class="bold">Os cadernos chegam na etapa 3</div><div class="small muted">Primeiro deixamos o timer e as metas redondinhos.</div></div></div>' +
       '<div class="small">Vai ter: texto digitado, escrita à mão, PDFs, imagens, qualquer arquivo, áudio, links, flashcards, questionários, mapa mental, checklist, tabela, adesivos, modelos de página e capas com emoji, tudo igual no celular, tablet e computador.</div></div>';
   }
@@ -1216,7 +1236,7 @@
       } catch (e) {
         // sem internet: usa o último usuário deste aparelho
         const ult = localStorage.getItem(BASE_CHAVE + ':ultimo-usuario');
-        if (ult) { this.offline = true; this.user = null; chave = BASE_CHAVE + ':' + ult; S = carregar(); }
+        if (ult) { this.offline = true; this.user = null; chave = BASE_CHAVE + ':' + ult; S = carregar(); if (window.EstudosCadernos) window.EstudosCadernos.iniciar(ult); }
       }
     },
     trocouUsuario() {
@@ -1226,6 +1246,7 @@
         S = carregar();
         const nome = (this.user.user_metadata || {}).nome;
         if (!S.perfil.nome && nome) S.perfil.nome = nome;
+        if (window.EstudosCadernos) window.EstudosCadernos.iniciar(this.user.id);
         render();
         this.puxar();
       } else if (!this.offline) {
@@ -1285,12 +1306,13 @@
           const antes = JSON.stringify(S);
           S = mesclar(S, data.dados);
           gravarLocal();
-          if (JSON.stringify(S) !== antes) { if (!$('#modal-root').innerHTML && !document.activeElement.matches('input,textarea,select')) render(); }
+          if (JSON.stringify(S) !== antes) { if (!document.activeElement.matches('input,textarea,select,[contenteditable]')) renderSuave(); }
           if (JSON.stringify(S) !== JSON.stringify(normalizar(data.dados))) await this.enviar();
           else { this.status = 'ok'; this.ultimo = Date.now(); }
         } else {
           await this.enviar();
         }
+        if (window.EstudosCadernos) window.EstudosCadernos.sincronizar();
         if (manual) toast('Sincronizado');
       } catch (e) {
         this.status = 'erro';
@@ -1319,7 +1341,7 @@
     if (document.visibilityState === 'visible') {
       if (S && S.atual) { pedirTelaLigada(); }
       if (Sync.user) Sync.puxar();
-      if (S) { tick(); if (!$('#modal-root').innerHTML) render(); }
+      if (S) { tick(); renderSuave(); }
     }
   });
 
@@ -1337,6 +1359,7 @@
         Sync.puxar();
       }
     }
+    if (window.EstudosCadernos && (!SYNC_ATIVO || Sync.user)) window.EstudosCadernos.iniciar(Sync.user ? Sync.user.id : 'local');
     render();
     if (S.atual && S.atual.rodando) pedirTelaLigada();
     setInterval(tick, 250);
@@ -1349,6 +1372,10 @@
   }
 
   // exposto só para testes
+  window.EstudosCore = {
+    get S() { return S; }, salvar, render, renderSuave, toast, svg, I, esc, uid, abrirModal, fecharModal, confirmar,
+    PALETA, tons, diaKey, fmtDur, fmtHora, MESES, Sync, ir, rotaAtual: rota
+  };
   window.__estudos = { get S() { return S; }, set S(v) { S = v; }, render, mesclar, nivelDe, resumoXP, avancarPomodoro, estudadoAgora, conquistasObtidas };
 
   iniciar();

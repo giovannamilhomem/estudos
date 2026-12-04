@@ -50,16 +50,16 @@ Pronto: o app já abre nesse endereço, em modo local.
 3. Em **Redirect URLs**, adicione o mesmo endereço e salve.
 4. Opcional: se não quiser confirmar o e-mail ao criar conta, vá em **Authentication › Sign In / Providers › Email** e desligue **Confirm email**.
 
-### 2.4 Copiar as chaves para o app
-1. Vá em **Project Settings › API** (em alguns painéis o nome é **API Keys** ou **Data API**).
-2. Copie dois valores:
-   - **Project URL**, que começa com `https://` e termina com `.supabase.co`
-   - a chave **anon public** (pode estar com o nome **publishable**)
+### 2.4 Colar a chave no app
+O endereço do seu projeto (`https://jcsdtvgtikqpctkspepc.supabase.co`) já vem preenchido no `config.js`. Falta só a chave:
+
+1. No Supabase, vá em **Project Settings › API Keys**.
+2. Em **Publishable key**, clique no botão de copiar ao lado de `sb_publishable_...`.
+   **Nunca use a Secret key** (`sb_secret_...`).
 3. No GitHub, abra o arquivo `config.js` do repositório e clique no lápis (**Edit**).
-4. Cole os valores entre as aspas:
+4. Cole a chave entre as aspas da linha `supabaseKey`:
    ```js
-   supabaseUrl: "https://abcdxyz.supabase.co",
-   supabaseKey: "eyJhbGciOi...ou sb_publishable_..."
+   supabaseKey: "sb_publishable_...a chave inteira..."
    ```
 5. Clique em **Commit changes** e espere 1 minuto para o GitHub atualizar.
 
@@ -84,8 +84,9 @@ Depois de instalado, abra o app pelo ícone e toque em **Ajustes › Permitir no
 ## Como atualizar quando eu te mandar uma versão nova
 
 1. No GitHub, clique em **Add file › Upload files** e arraste os arquivos novos. O GitHub substitui os antigos.
-2. **Não suba o `config.js` novo por cima do seu**, porque ele está sem as suas chaves. Se subir sem querer, é só colar as chaves de novo.
-3. Feche e abra o app duas vezes para ele pegar a versão nova.
+2. **Não suba o `config.js` novo por cima do seu**, porque ele está sem a sua chave. Se subir sem querer, é só colar a chave de novo.
+3. Se a versão nova trouxer um `supabase.sql` diferente, rode ele de novo no **SQL Editor** (pode rodar quantas vezes quiser, ele não apaga nada).
+4. Feche e abra o app duas vezes para ele pegar a versão nova.
 
 ---
 
@@ -96,7 +97,17 @@ Depois de instalado, abra o app pelo ícone e toque em **Ajustes › Permitir no
 - **O Supabase grátis pode pausar o projeto** se ninguém usar o app por cerca de uma semana. Se o login parar de funcionar, entre no painel do Supabase e clique em **Restore project**. Os dados continuam lá.
 - **Cópia de segurança:** de vez em quando, use **Ajustes › Baixar cópia**.
 
+## Cadernos
+
+- **Capa:** cada caderno tem nome, categoria, cor, estampa (ou uma foto sua) e um emoji como ícone.
+- **Páginas:** cada página mistura blocos: texto digitado, folha para escrever à mão, PDF, imagem, foto, qualquer arquivo, áudio gravado, link, checklist, tabela, flashcards e questionário.
+- **Escrever à mão:** toque em **Escrever** no topo da página. Tem caneta, marca-texto, borracha, adesivos (emoji), desfazer e refazer.
+  - No iPad com Apple Pencil, ligue o botão da mãozinha: só a caneta escreve e o dedo rola a página.
+- **PDF:** cada página do PDF vira uma folha onde você escreve por cima.
+- **Questionários e flashcards** dão XP uma vez por dia cada um.
+- **Onde ficam os arquivos:** com o Supabase ligado, PDFs, fotos e áudios ficam na sua conta, até 50 MB por arquivo. No plano grátis cabe 1 GB no total.
+
 ## O que vem nas próximas etapas
 
-- **Etapa 2, dupla:** ver ao vivo o que o outro está estudando, pomodoro juntos, meta do casal, ranking e reações.
-- **Etapa 3, cadernos:** texto, escrita à mão, PDFs, imagens, arquivos, áudio, flashcards, questionários, mapa mental, capas com emoji e mais.
+- **Dupla:** ver ao vivo o que o outro está estudando, pomodoro juntos, meta do casal, ranking e reações.
+- **Mapa mental** dentro dos cadernos.
