@@ -5,7 +5,7 @@
   // ====================================================================
   const CFG = window.ESTUDOS_CONFIG || {};
   const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-  const VERSAO = '1.3.0';
+  const VERSAO = '1.3.1';
   const BASE_CHAVE = 'estudos:v1';
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -157,6 +157,7 @@
     r.sessoes = unir('sessoes').sort((x, y) => x.inicio - y.inicio);
     r.tarefas = unir('tarefas');
     r.xpExtra = unir('xpExtra');
+    const mp = new Map(); [].concat(a.planos || [], b.planos || []).forEach((x) => mp.set(x.base, x)); r.planos = Array.from(mp.values());
     const mapaC = new Map();
     [].concat(a.cadernos, b.cadernos).forEach((c) => { const x = mapaC.get(c.id); if (!x || (c.atualizadoEm || 0) > (x.atualizadoEm || 0)) mapaC.set(c.id, c); });
     r.cadernos = Array.from(mapaC.values()).sort((x, y) => (x.criadoEm || 0) - (y.criadoEm || 0));
@@ -1011,6 +1012,9 @@
       '<label class="row" style="font-size:14px"><span style="flex:1">Tocar alarme no fim do pomodoro e do intervalo</span><input type="checkbox" class="check" data-input="alarme" ' + (S.config.alarme !== false ? 'checked' : '') + '></label>' +
       '<button class="btn peq claro" style="align-self:flex-start" data-a="testar-alarme">Testar alarme</button></div>';
     h += '<div class="card col"><div class="bold">Notificações</div><div class="small muted">Para o aviso de fim de pomodoro e o lembrete da meta aparecerem quando o app está em segundo plano.</div><button class="btn peq claro" data-a="permitir-notif">Permitir notificações</button></div>';
+    h += '<div class="card col"><div class="bold">Importar plano de estudos</div><div class="small muted">Coloca no Planner as tarefas de um plano (arquivo .estudos.json) e cria a categoria, os assuntos e a meta semanal dele.</div>' +
+      '<div class="row" style="flex-wrap:wrap"><label class="btn peq claro">Escolher arquivo<input type="file" accept="application/json,.json" data-input="importar-plano" class="sr-only"></label><button class="btn peq contorno" data-a="colar-plano">Colar texto do plano</button></div>' +
+      (S.planos || []).map((pl) => '<div class="row between small" style="border-top:1px solid var(--line-2);padding-top:8px"><span><b>' + esc(pl.nome) + '</b><br><span class="muted">' + S.tarefas.filter((t) => t.id.indexOf(pl.base) === 0 && t.feita).length + ' de ' + S.tarefas.filter((t) => t.id.indexOf(pl.base) === 0).length + ' tarefas feitas</span></span><button class="link" data-a="remover-plano" data-id="' + esc(pl.base) + '">Remover pendentes</button></div>').join('') + '</div>';
     h += '<div class="card col"><div class="bold">Cópia de segurança</div><div class="small muted">Baixe um arquivo com tudo (sessões, metas, categorias) e restaure quando quiser.</div><div class="row"><button class="btn peq claro" data-a="backup">Baixar cópia</button><label class="btn peq contorno">Restaurar<input type="file" accept="application/json,.json" data-input="restaurar" class="sr-only"></label></div></div>';
     h += '<div class="small muted" style="text-align:center">Estudos · versão ' + VERSAO + '</div>';
     return h;
@@ -1104,6 +1108,59 @@
   }
 
   // ====================================================================
+  // Importar plano de estudos
+  // ====================================================================
+  function lerPlano(texto) {
+    const pl = JSON.parse(texto);
+    if (!pl || pl.tipo !== 'estudos-plano' || !Array.isArray(pl.tarefas)) throw new Error('formato');
+    return pl;
+  }
+  function resumoPlano(pl) {
+    const datas = pl.tarefas.map((t) => t.data).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+    const f = (k) => { const d = keyParaData(k); return d.getDate() + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); };
+    return pl.tarefas.length + ' tarefas' + (datas.length ? ' de ' + f(datas[0]) + ' a ' + f(datas[datas.length - 1]) : '') + ' em "' + ((pl.categoria && pl.categoria.nome) || 'Plano') + '"' + (pl.categoria && pl.categoria.metaSemanalMin ? ', com meta de ' + fmtDur(pl.categoria.metaSemanalMin * 60) + ' por semana' : '');
+  }
+  function importarPlano(pl) {
+    const nomeCat = String((pl.categoria && pl.categoria.nome) || 'Plano').trim().slice(0, 40) || 'Plano';
+    let cat = S.categorias.find((c) => c.nome.trim().toLowerCase() === nomeCat.toLowerCase());
+    if (!cat) {
+      const cor = (PALETA.find((x) => x.cor === (pl.categoria && pl.categoria.cor)) || PALETA[S.categorias.length % PALETA.length]).cor;
+      cat = { id: uid(), nome: nomeCat, cor, metaSemanalMin: 0, assuntos: [] };
+      S.categorias.push(cat);
+    }
+    if (pl.categoria && pl.categoria.metaSemanalMin) cat.metaSemanalMin = clamp(parseInt(pl.categoria.metaSemanalMin, 10) || 0, 0, 6000);
+    const mapa = {};
+    (pl.assuntos || []).concat(pl.tarefas.map((t) => t.assunto)).filter(Boolean).forEach((n0) => {
+      const n = String(n0).trim().slice(0, 60), k = n.toLowerCase();
+      if (!n || mapa[k]) return;
+      let a = cat.assuntos.find((x) => x.nome.trim().toLowerCase() === k);
+      if (!a) { a = { id: uid(), nome: n }; cat.assuntos.push(a); }
+      mapa[k] = a.id;
+    });
+    const base = 'plano-' + String(pl.id || uid()).replace(/[^\w-]/g, '').slice(0, 40) + '-';
+    let novas = 0;
+    pl.tarefas.forEach((t, i) => {
+      const id = base + i;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(t.data || '') || S.tarefas.some((x) => x.id === id)) return;
+      S.tarefas.push({ id, texto: String(t.texto || 'Tarefa').slice(0, 200), data: t.data, feita: false, assuntoId: t.assunto ? (mapa[String(t.assunto).trim().toLowerCase()] || '') : '', estMin: clamp(parseInt(t.estMin, 10) || 0, 0, 600) });
+      novas++;
+    });
+    S.removidos = S.removidos.filter((x) => x.indexOf(base) !== 0);
+    S.planos = (S.planos || []).filter((x) => x.base !== base).concat([{ base, nome: String(pl.nome || nomeCat).slice(0, 80), em: Date.now() }]);
+    salvar();
+    return novas;
+  }
+  async function perguntarEImportar(texto) {
+    let pl;
+    try { pl = lerPlano(texto); } catch (e) { toast('Esse arquivo não parece um plano do app'); return; }
+    if (!(await confirmar('Importar "' + (pl.nome || 'plano') + '"? ' + resumoPlano(pl) + '.', 'Importar plano'))) return;
+    const n = importarPlano(pl);
+    fecharModal();
+    toast(n ? n + ' tarefas adicionadas ao Planner' : 'Esse plano já estava importado');
+    render();
+  }
+
+  // ====================================================================
   // Ações
   // ====================================================================
   function verificarNovidades(xpAntes, nivelAntes) {
@@ -1140,6 +1197,16 @@
       ir('timer');
     },
     'meta-modo': (el) => modalMeta(el.dataset.v),
+    'colar-plano': () => abrirModal('<div class="row between"><h2>Colar plano</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(I.x) + '</button></div><form class="col" data-form="plano-texto"><label class="campo">Texto do plano (começa com {)<textarea name="txt" rows="8" spellcheck="false" style="font-family:ui-monospace,Menlo,monospace;font-size:13px" required></textarea></label><button class="btn bloco" type="submit">Continuar</button></form>'),
+    'remover-plano': async (el) => {
+      const base = el.dataset.id;
+      const pend = S.tarefas.filter((t) => t.id.indexOf(base) === 0 && !t.feita);
+      if (!(await confirmar('Remover as ' + pend.length + ' tarefas ainda não feitas deste plano? As feitas continuam.', 'Remover pendentes'))) return;
+      S.tarefas = S.tarefas.filter((t) => !(t.id.indexOf(base) === 0 && !t.feita));
+      S.removidos = S.removidos.concat(pend.map((t) => t.id));
+      if (!S.tarefas.some((t) => t.id.indexOf(base) === 0)) S.planos = (S.planos || []).filter((x) => x.base !== base);
+      salvar(); render(); toast('Tarefas pendentes removidas');
+    },
     'encerrar': () => { encerrarSessao(); fecharModal(); ir('encerrar'); },
     'foco': (el) => { S.pendente.nota = ($('#nota') || {}).value || S.pendente.nota; S.pendente.foco = el.dataset.v; gravarLocal(); render(); },
     'salvar-sessao': () => {
@@ -1275,6 +1342,13 @@
     else if (tipo === 'tela-ligada') { S.config.telaLigada = el.checked; salvar(); }
     else if (tipo === 'alarme') { S.config.alarme = el.checked; salvar(); }
     else if (tipo === 'tarefa') { const t = S.tarefas.find((x) => x.id === el.dataset.id); if (t) { t.feita = el.checked; t.atualizadoEm = Date.now(); salvar(); render(); } }
+    else if (tipo === 'importar-plano') {
+      const f = el.files && el.files[0]; if (!f) return;
+      el.value = '';
+      const rd = new FileReader();
+      rd.onload = () => perguntarEImportar(String(rd.result || ''));
+      rd.readAsText(f);
+    }
     else if (tipo === 'restaurar') {
       const f = el.files && el.files[0]; if (!f) return;
       const rd = new FileReader();
@@ -1303,6 +1377,8 @@
       S.tarefas.push({ id: uid(), texto: texto.slice(0, 200), data: ui.plannerDia || diaKey(), feita: false, assuntoId: fd.get('assunto') || '', estMin: parseInt(fd.get('est'), 10) || 0 });
       salvar(); render();
       const inp = $('[data-form="tarefa"] [name=texto]'); if (inp) inp.focus();
+    } else if (tipo === 'plano-texto') {
+      await perguntarEImportar(String(fd.get('txt') || '').trim());
     } else if (tipo === 'nome') {
       const nome = String(fd.get('nome') || '').trim(); if (!nome) return;
       S.perfil.nome = nome.slice(0, 40); salvar(); render();

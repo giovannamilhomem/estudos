@@ -106,6 +106,10 @@ Depois de instalado, abra o app pelo ícone e toque em **Ajustes › Permitir no
 - **Tempo estimado:** cada tarefa pode ter um tempo, e o Planner mostra quanto do dia já está planejado.
 - **Meta por dia da semana:** em **Meta do dia › Editar › Uma por dia**.
 
+## Importar plano de estudos
+
+Em **Ajustes › Importar plano de estudos**, escolha um arquivo `.estudos.json` (ou cole o texto dele). O app cria a categoria, os assuntos, a meta semanal e as tarefas de cada dia. Importar de novo não duplica nada. Para desistir de um plano, use **Remover pendentes**: as tarefas já feitas ficam.
+
 ## Cadernos
 
 - **Capa:** cada caderno tem nome, categoria, cor, estampa (ou uma foto sua) e um emoji como ícone.
