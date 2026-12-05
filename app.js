@@ -5,7 +5,7 @@
   // ====================================================================
   const CFG = window.ESTUDOS_CONFIG || {};
   const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-  const VERSAO = '1.3.1';
+  const VERSAO = '1.4.0';
   const BASE_CHAVE = 'estudos:v1';
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -66,6 +66,8 @@
     star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
     check: '<path d="M5 13l4 4L19 7"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    amigos: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
+    refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     edit: '<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
     bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
@@ -587,7 +589,7 @@
     toast._t = setTimeout(() => t.classList.remove('on'), 2600);
   }
 
-  const ROTAS = ['inicio', 'timer', 'encerrar', 'planner', 'cadernos', 'stats', 'conquistas', 'ajustes'];
+  const ROTAS = ['inicio', 'timer', 'encerrar', 'planner', 'cadernos', 'stats', 'conquistas', 'ajustes', 'amigos'];
   function rota() {
     const r = (location.hash || '#inicio').slice(1).split('?')[0];
     if (/^(caderno|pagina)-/.test(r)) return 'cadernos';
@@ -620,10 +622,11 @@
     renderNav(r);
     const pag = r === 'cadernos' && rotaParam().indexOf('pagina-') === 0;
     view().className = 'view' + (r === 'timer' || r === 'encerrar' ? ' full' : '') + (pag ? ' larga' : '');
-    const telas = { inicio: telaInicio, timer: telaTimer, encerrar: telaEncerrar, planner: telaPlanner, cadernos: telaCadernos, stats: telaStats, conquistas: telaConquistas, ajustes: telaAjustes };
+    const telas = { inicio: telaInicio, timer: telaTimer, encerrar: telaEncerrar, planner: telaPlanner, cadernos: telaCadernos, stats: telaStats, conquistas: telaConquistas, ajustes: telaAjustes, amigos: telaAmigos };
     view().innerHTML = telas[r]();
     if (r === 'cadernos' && window.EstudosCadernos) window.EstudosCadernos.depoisDeRender();
     atualizarAoVivo();
+    if (r === 'inicio' && amigosOk() && !AMG.carregando && (!AMG.carregado || Date.now() - AMG.ultimo > 120000)) setTimeout(() => Amigos.carregar(true), 0);
     if (S.atual && S.atual.aguardando && r !== 'timer' && r !== 'encerrar') setTimeout(modalFimPomodoro, 50);
   }
   // re-desenha só se ninguém estiver escrevendo numa página de caderno
@@ -651,9 +654,9 @@
     const nv = nivelDe(resumoXP().xp);
     const seq = sequenciaAtual();
     let h = '';
-    h += '<div class="row between"><div><div class="small muted">' + capital(DIAS_LONGOS[d.getDay()]) + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()] + '</div><h1>Oi' + (S.perfil.nome ? ', ' + esc(S.perfil.nome) : '') + '</h1></div>' +
+    h += '<div class="row between topo-inicio"><div style="min-width:0"><div class="small muted">' + capital(DIAS_LONGOS[d.getDay()]) + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()] + '</div><h1>Oi' + (S.perfil.nome ? ', ' + esc(S.perfil.nome) : '') + '</h1></div>' +
       '<div class="row" style="gap:8px"><span class="pill amarelo">' + svg(I.flame, 16) + seq + (seq === 1 ? ' dia' : ' dias') + '</span><span class="pill roxo">Nv ' + nv.nivel + '</span>' +
-      '<a class="icon-btn" href="#ajustes" aria-label="Ajustes">' + svg(I.gear) + '</a></div></div>';
+      (amigosOk() ? '<a class="icon-btn" href="#amigos" aria-label="Amigos">' + svg(I.amigos) + '</a>' : '') + '<a class="icon-btn" href="#ajustes" aria-label="Ajustes">' + svg(I.gear) + '</a></div></div>';
 
     if (!S.perfil.nome) {
       h += '<form class="card col" data-form="nome"><label class="campo">Como você quer ser chamada?<input name="nome" autocomplete="given-name" placeholder="Seu nome ou apelido" required></label><button class="btn peq" type="submit" style="align-self:flex-start">Salvar</button></form>';
@@ -669,6 +672,7 @@
     }
 
     h += '<a href="#conquistas" class="card col" style="gap:6px"><div class="row between small"><span class="bold">Nível ' + nv.nivel + ' · ' + nv.titulo + '</span><span class="muted">' + nv.atual + ' / ' + nv.prox + ' XP</span></div><div class="barra"><div style="width:' + (100 * nv.atual / nv.prox).toFixed(1) + '%"></div></div></a>';
+    h += cardAmigosInicio();
 
     const faltam = Math.max(0, meta - totalHoje);
     h += '<div class="hero"><span id="anel-hoje">' + anel(meta ? totalHoje / meta : 0, 80, ['#7D70E6', '#FFC46B']) + '</span><div class="col" style="gap:2px"><div class="small muted">Estudado hoje</div><div class="display" style="font-size:32px;line-height:1.1" id="total-hoje">' + fmtDur(totalHoje) + '</div><div class="small muted" id="meta-hoje">' +
@@ -1161,6 +1165,301 @@
   }
 
   // ====================================================================
+  // Amigos (resumo, estudando agora, reações, ranking, meta em dupla)
+  // ====================================================================
+  const EMOJIS = ['👏', '🔥', '💪', '❤️'];
+  const AMG = { eu: null, lista: [], perfis: {}, resumos: {}, reacoes: [], enviadasHoje: {}, carregado: false, carregando: false, erro: '', ultimo: 0, pubT: null };
+
+  function resetAmigos() {
+    Object.assign(AMG, { eu: null, lista: [], perfis: {}, resumos: {}, reacoes: [], enviadasHoje: {}, carregado: false, carregando: false, erro: '', ultimo: 0 });
+  }
+  const meuId = () => (Sync.user ? Sync.user.id : '');
+  const outroDe = (row) => (row.de === meuId() ? row.para : row.de);
+  const amigosOk = () => SYNC_ATIVO && !!Sync.user && !!Sync.cli;
+
+  function erroAmigos(e) {
+    const m = String((e && e.message) || e || '');
+    if (/does not exist|schema cache|relation|function/i.test(m)) return 'A parte de amigos ainda não foi ligada no Supabase. Rode o arquivo supabase-amigos.sql (veja o GUIA).';
+    if (/permission denied/i.test(m)) return 'Faltam permissões no Supabase. Rode de novo o arquivo supabase-amigos.sql.';
+    if (/fetch|network/i.test(m)) return 'Sem internet agora.';
+    return 'Não deu certo: ' + m.slice(0, 120);
+  }
+
+  // o que os amigos veem sobre mim
+  function meuResumo() {
+    const now = Date.now();
+    const hoje = diaKey(now);
+    const seg = segunda(new Date(now));
+    const semSessoes = somaSeg(sessoesEntre(seg.getTime(), addDias(seg, 7).getTime()));
+    const nv = nivelDe(resumoXP().xp);
+    const a = S.atual;
+    let agora = null;
+    if (a && a.rodando && !a.aguardando) {
+      const cat = S.categorias.find((c) => c.id === a.categoriaId);
+      agora = { pub: now, base: Math.round(estudadoAgora(now)), fase: a.fase, cat: cat ? cat.nome : '', cor: cat ? cat.cor : '' };
+    }
+    return { v: 1, nome: S.perfil.nome || '', nivel: nv.nivel, titulo: nv.titulo, seq: sequenciaAtual(), dia: hoje, hojeSeg: totalDiaSeg(hoje, false), semana: diaKey(seg), semanaSeg: semSessoes, agora };
+  }
+  // segundos "ao vivo" de um resumo (só conta tempo de foco, e no máximo 6h depois do último envio)
+  function vivoDe(r) {
+    const a = r && r.agora;
+    if (!a || (a.fase !== 'foco' && a.fase !== 'livre')) return 0;
+    const idade = (Date.now() - a.pub) / 1000;
+    if (idade < 0 || idade > 6 * 3600) return 0;
+    return (a.base || 0) + (a.fase === 'foco' ? Math.min(idade, faseDur('foco')) : idade);
+  }
+  const estudandoAgora = (r) => !!(r && r.agora && (Date.now() - r.agora.pub) < 6 * 3600e3);
+  const hojeDe = (r) => (r && r.dia === diaKey() ? (r.hojeSeg || 0) + vivoDe(r) : 0);
+  const semanaDe = (r) => (r && r.semana === semanaKey(Date.now()) ? (r.semanaSeg || 0) + vivoDe(r) : 0);
+  const minhaSemana = () => { const seg = segunda(new Date()); return somaSeg(sessoesEntre(seg.getTime(), addDias(seg, 7).getTime())) + vivoSeg(); };
+
+  const Amigos = {
+    async carregar(silencioso) {
+      if (!amigosOk() || AMG.carregando) return;
+      AMG.carregando = true;
+      try {
+        const eu = meuId();
+        if (AMG.eu) this.publicar(true);
+        const rp = await Sync.cli.from('perfis').select('id,usuario,nome').eq('id', eu).maybeSingle();
+        if (rp.error) throw rp.error;
+        AMG.eu = rp.data || null;
+        const ra = await Sync.cli.from('amizades').select('*');
+        if (ra.error) throw ra.error;
+        AMG.lista = ra.data || [];
+        const ids = AMG.lista.map(outroDe);
+        AMG.perfis = {}; AMG.resumos = {};
+        if (ids.length) {
+          const [pp, rr] = await Promise.all([
+            Sync.cli.from('perfis').select('id,usuario,nome').in('id', ids),
+            Sync.cli.from('resumos').select('id,dados').in('id', ids)
+          ]);
+          if (pp.error) throw pp.error;
+          (pp.data || []).forEach((p) => { AMG.perfis[p.id] = p; });
+          (rr.data || []).forEach((r) => { AMG.resumos[r.id] = r.dados || {}; });
+        }
+        const desde = diaKey(addDias(new Date(), -6));
+        const rc = await Sync.cli.from('reacoes').select('id,de,para,dia,emoji,criado_em').gte('dia', desde).order('id', { ascending: false }).limit(200);
+        if (rc.error) throw rc.error;
+        AMG.reacoes = (rc.data || []).filter((x) => x.para === eu);
+        AMG.enviadasHoje = {};
+        (rc.data || []).filter((x) => x.de === eu).forEach((x) => { AMG.enviadasHoje[x.para + '|' + x.dia + '|' + x.emoji] = true; });
+        AMG.erro = ''; AMG.ultimo = Date.now();
+        this.avisarReacoes();
+      } catch (e) {
+        AMG.erro = erroAmigos(e);
+      }
+      AMG.carregado = true; AMG.carregando = false;
+      const r = rota();
+      if (r === 'amigos' || (r === 'inicio' && !silencioso)) renderSuave();
+      else if (r === 'inicio') { const el = $('#card-amigos'); if (el) el.outerHTML = cardAmigosInicio(); }
+    },
+    avisarReacoes() {
+      const k = BASE_CHAVE + ':reacao-vista:' + meuId();
+      let vista = 0;
+      try { vista = parseInt(localStorage.getItem(k), 10) || 0; } catch (e) { /* */ }
+      const novas = AMG.reacoes.filter((x) => x.id > vista);
+      if (!novas.length) return;
+      try { localStorage.setItem(k, String(novas[0].id)); } catch (e) { /* */ }
+      if (!vista && novas.length > 3) return; // primeira vez neste aparelho: não enche de avisos
+      const x = novas[0];
+      const p = AMG.perfis[x.de];
+      toast((p ? (p.nome || '@' + p.usuario) : 'Um amigo') + ' mandou ' + x.emoji + (novas.length > 1 ? ' (+' + (novas.length - 1) + ')' : ''));
+    },
+    publicar(ja) {
+      if (!amigosOk()) return;
+      clearTimeout(AMG.pubT);
+      AMG.pubT = setTimeout(async () => {
+        try { await Sync.cli.from('resumos').upsert({ id: meuId(), dados: meuResumo(), atualizado_em: new Date().toISOString() }); } catch (e) { /* tenta de novo no próximo envio */ }
+      }, ja ? 0 : 800);
+    },
+    async escolherUsuario(u) {
+      u = String(u || '').trim().toLowerCase().replace(/^@/, '');
+      if (!/^[a-z0-9_.]{3,20}$/.test(u)) { toast('Use de 3 a 20 letras minúsculas, números, _ ou .'); return false; }
+      const { error } = await Sync.cli.from('perfis').upsert({ id: meuId(), usuario: u, nome: (S.perfil.nome || '').slice(0, 40) });
+      if (error) { toast(/duplicate|unique/i.test(error.message) ? '@' + u + ' já é de outra pessoa' : erroAmigos(error)); return false; }
+      this.publicar(true);
+      toast('Agora você é @' + u);
+      await this.carregar();
+      return true;
+    },
+    async adicionar(u) {
+      u = String(u || '').trim().toLowerCase().replace(/^@/, '');
+      if (!u) return;
+      if (AMG.eu && u === AMG.eu.usuario) { toast('Esse é o seu próprio @'); return; }
+      const { data, error } = await Sync.cli.rpc('buscar_perfil', { u });
+      if (error) { toast(erroAmigos(error)); return; }
+      const p = (data || [])[0];
+      if (!p) { toast('Não achei @' + u + '. Confira com a pessoa.'); return; }
+      const ja = AMG.lista.find((x) => outroDe(x) === p.id);
+      if (ja) {
+        if (ja.status === 'aceita') toast('Vocês já são amigos');
+        else if (ja.para === meuId()) await this.aceitar(ja.de);
+        else toast('Pedido já enviado. Falta @' + u + ' aceitar.');
+        return;
+      }
+      const r = await Sync.cli.from('amizades').insert({ de: meuId(), para: p.id });
+      if (r.error) { toast(erroAmigos(r.error)); return; }
+      toast('Pedido enviado para @' + p.usuario);
+      await this.carregar();
+    },
+    async aceitar(de) {
+      const r = await Sync.cli.from('amizades').update({ status: 'aceita' }).eq('de', de).eq('para', meuId());
+      if (r.error) { toast(erroAmigos(r.error)); return; }
+      this.publicar(true);
+      toast('Amizade aceita');
+      await this.carregar();
+    },
+    async remover(outro) {
+      const row = AMG.lista.find((x) => outroDe(x) === outro); if (!row) return;
+      const r = await Sync.cli.from('amizades').delete().eq('de', row.de).eq('para', row.para);
+      if (r.error) { toast(erroAmigos(r.error)); return; }
+      await this.carregar();
+    },
+    async metaDupla(outro, min) {
+      const row = AMG.lista.find((x) => outroDe(x) === outro); if (!row) return;
+      const r = await Sync.cli.from('amizades').update({ meta_dupla_min: min || null }).eq('de', row.de).eq('para', row.para);
+      if (r.error) { toast(erroAmigos(r.error)); return; }
+      toast(min ? 'Meta em dupla salva' : 'Meta em dupla desligada');
+      await this.carregar();
+    },
+    async reagir(outro, emoji) {
+      const r0 = AMG.resumos[outro] || {};
+      const dia = r0.dia === diaKey() ? r0.dia : diaKey();
+      const k = outro + '|' + dia + '|' + emoji;
+      if (AMG.enviadasHoje[k]) { toast('Você já mandou ' + emoji + ' hoje'); return; }
+      AMG.enviadasHoje[k] = true; render();
+      const r = await Sync.cli.from('reacoes').insert({ de: meuId(), para: outro, dia, emoji });
+      if (r.error && !/duplicate|unique/i.test(r.error.message)) { delete AMG.enviadasHoje[k]; render(); toast(erroAmigos(r.error)); return; }
+      const p = AMG.perfis[outro];
+      toast(emoji + ' enviado para ' + (p ? (p.nome || '@' + p.usuario) : 'seu amigo'));
+    }
+  };
+
+  const nomeAmigo = (id) => { const p = AMG.perfis[id]; const r = AMG.resumos[id]; return (r && r.nome) || (p && p.nome) || (p ? '@' + p.usuario : 'Amigo'); };
+  const inicial = (n) => esc((String(n || '?').replace(/^@/, '').charAt(0) || '?').toUpperCase());
+  function avatar(nome, cor, tam) {
+    return '<span class="avatar" style="width:' + (tam || 40) + 'px;height:' + (tam || 40) + 'px;background:' + (cor || '#ECE9FF') + '">' + inicial(nome) + '</span>';
+  }
+  const amigosAceitos = () => AMG.lista.filter((x) => x.status === 'aceita').map(outroDe);
+
+  function linhaAgora(r, id) {
+    if (!estudandoAgora(r)) return '';
+    const a = r.agora;
+    const pausa = a.fase !== 'foco' && a.fase !== 'livre';
+    return '<div class="agora-amigo"><span class="dot vivo"></span><span style="flex:1">' + (pausa ? 'No intervalo' : 'Estudando agora') + (a.cat ? ' · ' + esc(a.cat) : '') + '</span>' +
+      (pausa ? '' : '<span class="display" data-amigo-vivo="' + esc(id) + '">' + fmtRelogio(vivoDe(r)) + '</span>') + '</div>';
+  }
+
+  function telaAmigos() {
+    let h = '<div class="row between"><div class="row"><a class="icon-btn" href="#inicio" aria-label="Voltar">' + svg(I.back) + '</a><h1>Amigos</h1></div>' +
+      (amigosOk() && AMG.eu ? '<button class="icon-btn" data-a="amigos-atualizar" aria-label="Atualizar">' + svg(I.refresh) + '</button>' : '') + '</div>';
+    if (!SYNC_ATIVO) return h + '<div class="card vazio">Para ter amigos, o app precisa estar ligado ao Supabase (veja o GUIA).</div>';
+    if (!Sync.user) return h + '<div class="card vazio">Sem conexão agora. Os amigos aparecem quando a internet voltar.</div>';
+    if (!AMG.carregado) { Amigos.carregar(); return h + '<div class="vazio">Carregando…</div>'; }
+    if (AMG.erro) h += '<div class="aviso" role="alert">' + esc(AMG.erro) + '</div>';
+    if (!AMG.eu) {
+      if (AMG.erro) return h;
+      return h + '<form class="card col" data-form="amigo-usuario"><div class="bold">Escolha seu @</div><div class="small muted">É como seus amigos vão te achar. Eles veem só o resumo: tempo de hoje e da semana, nível, sequência e se você está estudando agora.</div>' +
+        '<label class="campo">Seu @<input name="u" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ex.: giovanna.estuda" pattern="@?[a-zA-Z0-9_.]{3,20}" required></label><button class="btn bloco" type="submit">Salvar</button></form>';
+    }
+    const eu = meuId();
+    const aceitos = amigosAceitos();
+    const recebidos = AMG.lista.filter((x) => x.status === 'pendente' && x.para === eu);
+    const enviados = AMG.lista.filter((x) => x.status === 'pendente' && x.de === eu);
+
+    h += '<form class="card col" data-form="amigo-add"><div class="row between"><span class="bold">Adicionar amigo</span><button type="button" class="link small" data-a="amigo-meu-usuario">Você é @' + esc(AMG.eu.usuario) + '</button></div>' +
+      '<div class="row"><input name="u" aria-label="@ do amigo" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@ do amigo" style="flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid #D8D5E3;padding:0 12px;font-size:16px" required><button class="btn peq" type="submit">Adicionar</button></div></form>';
+
+    if (recebidos.length) {
+      h += '<div class="card col"><div class="bold">Pedidos para você</div>' + recebidos.map((x) =>
+        '<div class="lista-item">' + avatar(nomeAmigo(x.de), '#FBE3ED', 36) + '<span style="flex:1"><b>' + esc(nomeAmigo(x.de)) + '</b><br><span class="small muted">@' + esc((AMG.perfis[x.de] || {}).usuario || '') + '</span></span>' +
+        '<button class="btn peq" data-a="amigo-aceitar" data-id="' + esc(x.de) + '">Aceitar</button><button class="icon-btn" style="background:var(--bg)" data-a="amigo-recusar" data-id="' + esc(x.de) + '" aria-label="Recusar">' + svg(I.x, 18) + '</button></div>').join('') + '</div>';
+    }
+
+    const hoje = diaKey();
+    const recHoje = AMG.reacoes.filter((x) => x.dia === hoje);
+    if (recHoje.length) {
+      const por = {};
+      recHoje.forEach((x) => { (por[x.de] = por[x.de] || []).push(x.emoji); });
+      h += '<div class="card col" style="gap:6px"><div class="bold">Reações de hoje para você</div>' + Object.keys(por).map((id) =>
+        '<div class="row small"><span style="flex:1">' + esc(nomeAmigo(id)) + '</span><span style="font-size:20px">' + por[id].join(' ') + '</span></div>').join('') + '</div>';
+    }
+
+    // metas em dupla
+    AMG.lista.filter((x) => x.status === 'aceita' && x.meta_dupla_min).forEach((x) => {
+      const id = outroDe(x);
+      const meta = x.meta_dupla_min * 60;
+      const mio = minhaSemana(), dele = semanaDe(AMG.resumos[id]);
+      const tot = mio + dele;
+      h += '<div class="card col dupla"><div class="row between"><span class="bold">Meta em dupla com ' + esc(nomeAmigo(id)) + '</span><button class="link small" data-a="amigo-dupla" data-id="' + esc(id) + '">Editar</button></div>' +
+        '<div class="display" style="font-size:26px">' + fmtDur(tot) + ' <span class="small muted" style="font-family:inherit">de ' + fmtDur(meta) + ' na semana</span></div>' +
+        '<div class="barra dupla-barra"><div style="width:' + (100 * Math.min(1, mio / meta)).toFixed(1) + '%;background:var(--roxo,#5B4BDB)"></div><div style="width:' + (100 * Math.min(1 - Math.min(1, mio / meta), dele / meta)).toFixed(1) + '%;background:#C2417A"></div></div>' +
+        '<div class="row small" style="gap:14px"><span><span class="dot" style="background:#5B4BDB"></span> Você ' + fmtDur(mio) + '</span><span><span class="dot" style="background:#C2417A"></span> ' + esc(nomeAmigo(id)) + ' ' + fmtDur(dele) + '</span>' +
+        (tot >= meta ? '<span class="pill verde" style="margin-left:auto">Batida!</span>' : '<span class="muted" style="margin-left:auto">faltam ' + fmtDur(meta - tot) + '</span>') + '</div></div>';
+    });
+
+    if (!aceitos.length) {
+      h += '<div class="card vazio">Quando alguém aceitar seu pedido, aparece aqui o resumo do dia dessa pessoa e o ranking da semana.</div>';
+    } else {
+      // ranking da semana
+      const linhas = aceitos.map((id) => ({ id, nome: nomeAmigo(id), seg: semanaDe(AMG.resumos[id]) }))
+        .concat([{ id: eu, nome: 'Você', seg: minhaSemana(), eu: true }]).sort((a, b) => b.seg - a.seg);
+      const max = Math.max(1, linhas[0].seg);
+      h += '<div class="card col" style="gap:10px"><div class="row between"><span class="bold">Ranking da semana</span><span class="tiny muted">segunda a domingo</span></div>' + linhas.map((l, i) =>
+        '<div class="rank' + (l.eu ? ' eu' : '') + '"><span class="pos">' + (i === 0 && l.seg > 0 ? '🏆' : i + 1) + '</span><span class="rank-nome">' + esc(l.nome) + '</span><span class="rank-barra"><span style="width:' + (100 * l.seg / max).toFixed(1) + '%"></span></span><span class="small bold" data-rank-id="' + esc(l.id) + '">' + fmtDur(l.seg) + '</span></div>').join('') + '</div>';
+
+      // cartões dos amigos (quem está estudando primeiro)
+      const ordem = aceitos.slice().sort((a, b) => (estudandoAgora(AMG.resumos[b]) ? 1 : 0) - (estudandoAgora(AMG.resumos[a]) ? 1 : 0) || hojeDe(AMG.resumos[b]) - hojeDe(AMG.resumos[a]));
+      h += '<h2>Seus amigos</h2>';
+      ordem.forEach((id) => {
+        const r = AMG.resumos[id] || {};
+        const row = AMG.lista.find((x) => outroDe(x) === id);
+        const p = AMG.perfis[id] || {};
+        const diaR = r.dia === hoje ? r.dia : hoje;
+        h += '<div class="card col amigo"><div class="row">' + avatar(nomeAmigo(id), estudandoAgora(r) ? '#DDF3EC' : '#ECE9FF') +
+          '<span style="flex:1"><b>' + esc(nomeAmigo(id)) + '</b><br><span class="small muted">@' + esc(p.usuario || '') + (r.nivel ? ' · Nv ' + r.nivel + ' ' + esc(r.titulo || '') : '') + '</span></span>' +
+          (r.seq ? '<span class="pill amarelo">' + svg(I.flame, 14) + r.seq + '</span>' : '') + '</div>' +
+          linhaAgora(r, id) +
+          (r.v ? '<div class="grid2 small"><div><span class="muted">Hoje</span><br><b data-amigo-hoje="' + esc(id) + '">' + fmtDur(hojeDe(r)) + '</b></div><div><span class="muted">Semana</span><br><b>' + fmtDur(semanaDe(r)) + '</b></div></div>' : '<div class="small muted">Ainda não abriu o app desde que vocês viraram amigos.</div>') +
+          '<div class="row reacoes">' + EMOJIS.map((em) => '<button class="reagir' + (AMG.enviadasHoje[id + '|' + diaR + '|' + em] ? ' on' : '') + '" data-a="amigo-reagir" data-id="' + esc(id) + '" data-v="' + em + '" aria-label="Mandar ' + em + '">' + em + '</button>').join('') +
+          '<button class="link small" style="margin-left:auto" data-a="amigo-menu" data-id="' + esc(id) + '">' + (row && row.meta_dupla_min ? 'Dupla ✓' : 'Mais') + '</button></div></div>';
+      });
+    }
+
+    if (enviados.length) {
+      h += '<div class="card col"><div class="bold">Esperando aceitar</div>' + enviados.map((x) =>
+        '<div class="lista-item small"><span style="flex:1">@' + esc((AMG.perfis[x.para] || {}).usuario || '…') + '</span><button class="link" data-a="amigo-cancelar" data-id="' + esc(x.para) + '">Cancelar</button></div>').join('') + '</div>';
+    }
+    h += '<div class="tiny muted" style="text-align:center">Seus amigos veem só o resumo: tempo de hoje e da semana, nível, sequência e a categoria que você está estudando agora.</div>';
+    return h;
+  }
+
+  // cartão pequeno no Início
+  function cardAmigosInicio() {
+    if (!amigosOk()) return '';
+    if (!AMG.carregado) return '<span id="card-amigos"></span>';
+    if (AMG.erro) return '<span id="card-amigos"></span>';
+    if (!AMG.eu) return '<a id="card-amigos" href="#amigos" class="card pad-s row"><span class="pill rosa" style="padding:4px 8px">Novo</span><span style="flex:1" class="small">Estude junto com amigos: escolha seu @</span>' + svg(I.chevR, 18) + '</a>';
+    const ac = amigosAceitos();
+    const pend = AMG.lista.filter((x) => x.status === 'pendente' && x.para === meuId()).length;
+    const agora = ac.filter((id) => estudandoAgora(AMG.resumos[id]));
+    const rec = AMG.reacoes.filter((x) => x.dia === diaKey()).length;
+    let txt;
+    if (pend) txt = pend + (pend === 1 ? ' pedido de amizade' : ' pedidos de amizade');
+    else if (agora.length) txt = agora.map(nomeAmigo).slice(0, 2).join(' e ') + (agora.length > 2 ? ' e mais ' + (agora.length - 2) : '') + (agora.length === 1 ? ' está' : ' estão') + ' estudando agora';
+    else if (ac.length) {
+      const pos = ac.map((id) => semanaDe(AMG.resumos[id])).filter((s) => s > minhaSemana()).length + 1;
+      txt = 'Você está em ' + pos + 'º no ranking da semana';
+    } else txt = 'Adicione amigos pelo @';
+    return '<a id="card-amigos" href="#amigos" class="card pad-s row">' + (agora.length ? '<span class="dot vivo"></span>' : svg(I.amigos, 20)) + '<span style="flex:1" class="small">' + esc(txt) + (rec ? ' · ' + rec + ' reaç' + (rec === 1 ? 'ão' : 'ões') + ' hoje' : '') + '</span>' + svg(I.chevR, 18) + '</a>';
+  }
+
+  function atualizarAmigosVivo() {
+    document.querySelectorAll('[data-amigo-vivo]').forEach((el) => { const r = AMG.resumos[el.dataset.amigoVivo]; if (r) el.textContent = fmtRelogio(vivoDe(r)); });
+    document.querySelectorAll('[data-amigo-hoje]').forEach((el) => { const r = AMG.resumos[el.dataset.amigoHoje]; if (r) el.textContent = fmtDur(hojeDe(r)); });
+  }
+
+  // ====================================================================
   // Ações
   // ====================================================================
   function verificarNovidades(xpAntes, nivelAntes) {
@@ -1197,6 +1496,28 @@
       ir('timer');
     },
     'meta-modo': (el) => modalMeta(el.dataset.v),
+    'amigos-atualizar': () => { Amigos.carregar(); toast('Atualizando…'); },
+    'amigo-aceitar': (el) => Amigos.aceitar(el.dataset.id),
+    'amigo-recusar': async (el) => { if (await confirmar('Recusar o pedido de ' + nomeAmigo(el.dataset.id) + '?', 'Recusar')) Amigos.remover(el.dataset.id); },
+    'amigo-cancelar': (el) => Amigos.remover(el.dataset.id),
+    'amigo-reagir': (el) => Amigos.reagir(el.dataset.id, el.dataset.v),
+    'amigo-menu': (el) => {
+      const id = el.dataset.id, row = AMG.lista.find((x) => outroDe(x) === id) || {};
+      abrirModal('<div class="row between"><h2>' + esc(nomeAmigo(id)) + '</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(I.x) + '</button></div>' +
+        '<button class="btn bloco claro" data-a="amigo-dupla" data-id="' + esc(id) + '">' + (row.meta_dupla_min ? 'Editar meta em dupla (' + fmtDur(row.meta_dupla_min * 60) + ')' : 'Criar meta em dupla') + '</button>' +
+        '<button class="btn bloco contorno" data-a="amigo-remover" data-id="' + esc(id) + '">Desfazer amizade</button>');
+    },
+    'amigo-dupla': (el) => {
+      const id = el.dataset.id, row = AMG.lista.find((x) => outroDe(x) === id) || {};
+      abrirModal('<div class="row between"><h2>Meta em dupla</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(I.x) + '</button></div>' +
+        '<div class="small muted">O tempo de vocês dois na semana é somado. ' + esc(nomeAmigo(id)) + ' vê e pode editar a mesma meta.</div>' +
+        '<form class="col" data-form="amigo-dupla" data-id="' + esc(id) + '"><label class="campo">Horas por semana, somando os dois<input name="h" type="number" inputmode="decimal" min="0.5" max="100" step="0.5" value="' + (row.meta_dupla_min ? row.meta_dupla_min / 60 : 10) + '" required></label><button class="btn bloco" type="submit">Salvar</button></form>' +
+        (row.meta_dupla_min ? '<button class="btn bloco contorno" data-a="amigo-dupla-off" data-id="' + esc(id) + '">Desligar meta em dupla</button>' : ''));
+    },
+    'amigo-dupla-off': (el) => { fecharModal(); Amigos.metaDupla(el.dataset.id, 0); },
+    'amigo-remover': async (el) => { const id = el.dataset.id; if (await confirmar('Desfazer a amizade com ' + nomeAmigo(id) + '? Vocês param de ver o resumo um do outro.', 'Desfazer')) { Amigos.remover(id); toast('Amizade desfeita'); } },
+    'amigo-meu-usuario': () => abrirModal('<div class="row between"><h2>Seu @</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(I.x) + '</button></div><div class="small muted">Mande seu @ para quem quiser adicionar você.</div>' +
+      '<form class="col" data-form="amigo-usuario"><label class="campo">Seu @<input name="u" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(AMG.eu ? AMG.eu.usuario : '') + '" required></label><button class="btn bloco" type="submit">Salvar</button></form>'),
     'colar-plano': () => abrirModal('<div class="row between"><h2>Colar plano</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(I.x) + '</button></div><form class="col" data-form="plano-texto"><label class="campo">Texto do plano (começa com {)<textarea name="txt" rows="8" spellcheck="false" style="font-family:ui-monospace,Menlo,monospace;font-size:13px" required></textarea></label><button class="btn bloco" type="submit">Continuar</button></form>'),
     'remover-plano': async (el) => {
       const base = el.dataset.id;
@@ -1377,6 +1698,14 @@
       S.tarefas.push({ id: uid(), texto: texto.slice(0, 200), data: ui.plannerDia || diaKey(), feita: false, assuntoId: fd.get('assunto') || '', estMin: parseInt(fd.get('est'), 10) || 0 });
       salvar(); render();
       const inp = $('[data-form="tarefa"] [name=texto]'); if (inp) inp.focus();
+    } else if (tipo === 'amigo-usuario') {
+      if (await Amigos.escolherUsuario(fd.get('u'))) fecharModal();
+    } else if (tipo === 'amigo-add') {
+      await Amigos.adicionar(fd.get('u'));
+    } else if (tipo === 'amigo-dupla') {
+      const h = parseFloat(String(fd.get('h') || '').replace(',', '.')) || 0;
+      fecharModal();
+      await Amigos.metaDupla(f.dataset.id, clamp(Math.round(h * 60), 30, 6000));
     } else if (tipo === 'plano-texto') {
       await perguntarEImportar(String(fd.get('txt') || '').trim());
     } else if (tipo === 'nome') {
@@ -1454,6 +1783,7 @@
       }
     },
     trocouUsuario() {
+      resetAmigos();
       if (this.user) {
         chave = BASE_CHAVE + ':' + this.user.id;
         try { localStorage.setItem(BASE_CHAVE + ':ultimo-usuario', this.user.id); } catch (e) { /* */ }
@@ -1493,7 +1823,7 @@
     async sair() {
       try { await this.cli.auth.signOut(); } catch (e) { /* */ }
       try { localStorage.removeItem(BASE_CHAVE + ':ultimo-usuario'); } catch (e) { /* */ }
-      this.user = null; this.offline = false; render();
+      this.user = null; this.offline = false; resetAmigos(); render();
     },
     agendar() {
       if (!this.cli || !this.user) return;
@@ -1508,6 +1838,7 @@
         const { error } = await this.cli.from('estados').upsert({ user_id: this.user.id, dados: S, atualizado_em: new Date().toISOString() });
         if (error) throw error;
         this.status = 'ok'; this.ultimo = Date.now(); this.erro = '';
+        Amigos.publicar();
       } catch (e) { this.status = 'erro'; this.erro = String((e && e.message) || e).slice(0, 120); }
       this.enviando = false; this.mostrar();
     },
@@ -1548,6 +1879,7 @@
       if (t) { if (rota() === 'timer') render(); avisarTroca(t); }
       atualizarAoVivo();
     }
+    if (rota() === 'amigos') atualizarAmigosVivo();
     if (now - ultimoSeg > 30000) { ultimoSeg = now; if (S) checarLembrete(); }
   }
 
@@ -1555,6 +1887,7 @@
     if (document.visibilityState === 'visible') {
       if (S && S.atual) { pedirTelaLigada(); }
       if (Sync.user) Sync.puxar();
+      if (amigosOk() && (rota() === 'amigos' || rota() === 'inicio')) Amigos.carregar(true);
       if (S) { tick(); renderSuave(); }
     }
   });
@@ -1577,7 +1910,7 @@
     render();
     if (S.atual && S.atual.rodando) pedirTelaLigada();
     setInterval(tick, 250);
-    setInterval(() => { if (Sync.user && document.visibilityState === 'visible') Sync.puxar(); }, 60000);
+    setInterval(() => { if (Sync.user && document.visibilityState === 'visible') { Sync.puxar(); if (rota() === 'amigos') Amigos.carregar(true); } }, 60000);
     let emMoldura = true;
     try { emMoldura = window.top !== window; } catch (e) { emMoldura = true; }
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !emMoldura) {
@@ -1588,7 +1921,7 @@
   // exposto só para testes
   window.EstudosCore = {
     get S() { return S; }, salvar, render, renderSuave, toast, svg, I, esc, uid, abrirModal, fecharModal, confirmar,
-    PALETA, tons, diaKey, fmtDur, fmtHora, MESES, Sync, ir, rotaAtual: rota
+    PALETA, tons, diaKey, fmtDur, fmtHora, MESES, Sync, ir, rotaAtual: rota, Amigos, AMG
   };
   window.__estudos = { Alarme: () => Alarme, get S() { return S; }, set S(v) { S = v; }, render, mesclar, nivelDe, resumoXP, avancarPomodoro, estudadoAgora, conquistasObtidas };
 

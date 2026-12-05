@@ -389,3 +389,29 @@ body:has(.view.larga) .toast { bottom: calc(170px + var(--safe-bottom)); }
 .tarefa-meta svg { vertical-align: -2px; }
 .tag-atraso { font-size: 12px; font-weight: 700; background: var(--amarelo-claro); color: var(--amarelo-texto); padding: 2px 8px; border-radius: 999px; }
 .meta-linha input { min-height: 40px; border-radius: 10px; border: 1px solid #D8D5E3; padding: 0 8px; font-size: 16px; text-align: center; }
+
+/* ===== Amigos (1.4) ===== */
+.pill.rosa { background: #FBE3ED; color: #A3315F; }
+.avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 700; color: var(--roxo-escuro, #3B2FA8); flex-shrink: 0; font-size: 16px; }
+.dot.vivo { background: #1FB57F; box-shadow: 0 0 0 0 rgba(31,181,127,.5); animation: pulso 1.6s infinite; }
+@keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(31,181,127,.55); } 70% { box-shadow: 0 0 0 8px rgba(31,181,127,0); } 100% { box-shadow: 0 0 0 0 rgba(31,181,127,0); } }
+@media (prefers-reduced-motion: reduce) { .dot.vivo { animation: none; } }
+.agora-amigo { display: flex; align-items: center; gap: 8px; background: #DDF3EC; color: #0E6B55; border-radius: 12px; padding: 8px 12px; font-size: 14px; font-weight: 600; }
+.agora-amigo .display { font-size: 18px; }
+.reacoes { gap: 6px; }
+.reagir { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-2, #E6E3EF); background: #fff; font-size: 20px; cursor: pointer; transition: transform .12s; }
+.reagir:active { transform: scale(.9); }
+.reagir.on { background: var(--roxo-claro, #ECE9FF); border-color: transparent; }
+.rank { display: grid; grid-template-columns: 26px minmax(60px, 34%) 1fr auto; align-items: center; gap: 8px; font-size: 14px; }
+.rank .pos { text-align: center; font-weight: 700; color: var(--muted, #6B6880); }
+.rank-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank.eu .rank-nome { font-weight: 700; }
+.rank-barra { height: 8px; background: var(--roxo-claro, #ECE9FF); border-radius: 999px; overflow: hidden; }
+.rank-barra span { display: block; height: 100%; background: #8B7FEA; border-radius: 999px; }
+.rank.eu .rank-barra span { background: #5B4BDB; }
+.dupla-barra { display: flex; height: 12px; }
+.dupla-barra > div { height: 100%; border-radius: 0; }
+.pill { white-space: nowrap; }
+.topo-inicio { align-items: flex-start; }
+.topo-inicio > .row { gap: 6px !important; flex-shrink: 0; }
+@media (max-width: 420px) { .topo-inicio h1 { font-size: 26px; } .topo-inicio .icon-btn { width: 40px; height: 40px; } }

@@ -106,6 +106,19 @@ Depois de instalado, abra o app pelo ícone e toque em **Ajustes › Permitir no
 - **Tempo estimado:** cada tarefa pode ter um tempo, e o Planner mostra quanto do dia já está planejado.
 - **Meta por dia da semana:** em **Meta do dia › Editar › Uma por dia**.
 
+## Amigos (versão 1.4)
+
+**Uma vez só, no Supabase:** abra SQL Editor › New query, cole todo o arquivo `supabase-amigos.sql`, clique em **Run**. Pode rodar de novo sem problema.
+
+**No app:** toque no ícone de pessoas no Início (ao lado da engrenagem), escolha seu @ e adicione amigos pelo @ deles. A pessoa precisa aceitar o pedido.
+
+O que os amigos veem: só o resumo — tempo de hoje e da semana, nível, sequência e a categoria que você está estudando agora. Nada de assuntos, anotações, cadernos ou tarefas.
+
+- **Estudando agora:** aparece com o tempo correndo enquanto o cronômetro está ligado.
+- **Reações:** 👏 🔥 💪 ❤️, uma de cada por amigo por dia.
+- **Ranking da semana:** de segunda a domingo.
+- **Meta em dupla:** no cartão do amigo, toque em Mais › Criar meta em dupla. O tempo dos dois é somado; os dois veem e podem editar.
+
 ## Importar plano de estudos
 
 Em **Ajustes › Importar plano de estudos**, escolha um arquivo `.estudos.json` (ou cole o texto dele). O app cria a categoria, os assuntos, a meta semanal e as tarefas de cada dia. Importar de novo não duplica nada. Para desistir de um plano, use **Remover pendentes**: as tarefas já feitas ficam.
