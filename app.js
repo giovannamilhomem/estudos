@@ -5,7 +5,7 @@
   // ====================================================================
   const CFG = window.ESTUDOS_CONFIG || {};
   const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-  const VERSAO = '1.4.0';
+  const VERSAO = '1.4.1';
   const BASE_CHAVE = 'estudos:v1';
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -536,7 +536,7 @@
 
   function avisarTroca(t) {
     const atraso = Date.now() - t.quando;
-    const msg = t.acabou === 'foco' ? 'Pomodoro concluído! Hora do intervalo.' : 'Fim do intervalo. Bora para o próximo pomodoro?';
+    const msg = t.acabou === 'foco' ? 'Pomodoro concluído! O tempo está parado: abra o app para iniciar o intervalo.' : 'Fim do intervalo. Abra o app para começar o próximo pomodoro.';
     Alarme.tocar(atraso > 60000 ? 6 : 45);
     notificar('Pomodoro', msg);
     if (rota() !== 'timer') modalFimPomodoro();
@@ -1496,6 +1496,7 @@
       ir('timer');
     },
     'meta-modo': (el) => modalMeta(el.dataset.v),
+    'atualizar-app': () => { gravarLocal(); location.reload(); },
     'amigos-atualizar': () => { Amigos.carregar(); toast('Atualizando…'); },
     'amigo-aceitar': (el) => Amigos.aceitar(el.dataset.id),
     'amigo-recusar': async (el) => { if (await confirmar('Recusar o pedido de ' + nomeAmigo(el.dataset.id) + '?', 'Recusar')) Amigos.remover(el.dataset.id); },
@@ -1883,8 +1884,27 @@
     if (now - ultimoSeg > 30000) { ultimoSeg = now; if (S) checarLembrete(); }
   }
 
+  // avisa quando tem versão nova publicada (o iPhone pode manter a versão antiga aberta por dias)
+  let ultimaChecagem = 0;
+  async function checarVersao(forcar) {
+    if (!forcar && Date.now() - ultimaChecagem < 5 * 60000) return;
+    ultimaChecagem = Date.now();
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const v = (await r.json()).versao;
+      if (v && v !== VERSAO && !$('#aviso-versao')) {
+        const d = document.createElement('div');
+        d.id = 'aviso-versao'; d.setAttribute('role', 'status');
+        d.innerHTML = '<span>Nova versão do app (' + esc(v) + ')</span><button data-a="atualizar-app">Atualizar</button>';
+        document.body.appendChild(d);
+      }
+    } catch (e) { /* sem internet */ }
+  }
+
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
+      checarVersao();
       if (S && S.atual) { pedirTelaLigada(); }
       if (Sync.user) Sync.puxar();
       if (amigosOk() && (rota() === 'amigos' || rota() === 'inicio')) Amigos.carregar(true);
@@ -1910,6 +1930,8 @@
     render();
     if (S.atual && S.atual.rodando) pedirTelaLigada();
     setInterval(tick, 250);
+    checarVersao(true);
+    setInterval(() => { if (document.visibilityState === 'visible') checarVersao(); }, 30 * 60000);
     setInterval(() => { if (Sync.user && document.visibilityState === 'visible') { Sync.puxar(); if (rota() === 'amigos') Amigos.carregar(true); } }, 60000);
     let emMoldura = true;
     try { emMoldura = window.top !== window; } catch (e) { emMoldura = true; }
