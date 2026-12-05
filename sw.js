@@ -1,5 +1,5 @@
 // Service worker: deixa o app abrir mesmo sem internet.
-const VERSAO = 'estudos-v1.2.0';
+const VERSAO = 'estudos-v1.3.0';
 const ARQUIVOS = [
   './',
   'index.html',

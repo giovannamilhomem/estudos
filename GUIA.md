@@ -97,6 +97,15 @@ Depois de instalado, abra o app pelo ícone e toque em **Ajustes › Permitir no
 - **O Supabase grátis pode pausar o projeto** se ninguém usar o app por cerca de uma semana. Se o login parar de funcionar, entre no painel do Supabase e clique em **Restore project**. Os dados continuam lá.
 - **Cópia de segurança:** de vez em quando, use **Ajustes › Baixar cópia**.
 
+## Pomodoro e Planner
+
+- **Fim do pomodoro:** toca um alarme e aparece a escolha: **Iniciar intervalo**, **Pular intervalo e começar outro pomodoro** ou **Encerrar sessão**. No fim do intervalo, você escolhe se começa o próximo pomodoro ou fica mais 5 minutos de intervalo.
+- **Som do alarme:** no iPhone, o alarme só toca com o app aberto na tela. Ele toca mesmo no modo silencioso, desde que o volume esteja alto. Se a tela estiver bloqueada, o aviso aparece quando você voltar ao app. Em **Ajustes** dá para testar ou desligar o alarme.
+- **Tarefas atrasadas:** as que você não fez em dias anteriores aparecem no dia de hoje com a etiqueta "de ontem" (ou a data).
+- **▶ na tarefa:** abre o cronômetro no assunto da tarefa. Ao encerrar a sessão, o app pergunta se você concluiu a tarefa.
+- **Tempo estimado:** cada tarefa pode ter um tempo, e o Planner mostra quanto do dia já está planejado.
+- **Meta por dia da semana:** em **Meta do dia › Editar › Uma por dia**.
+
 ## Cadernos
 
 - **Capa:** cada caderno tem nome, categoria, cor, estampa (ou uma foto sua) e um emoji como ícone.

@@ -5,7 +5,7 @@
   // ====================================================================
   const CFG = window.ESTUDOS_CONFIG || {};
   const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-  const VERSAO = '1.2.0';
+  const VERSAO = '1.3.0';
   const BASE_CHAVE = 'estudos:v1';
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -101,7 +101,7 @@
       cadernos: [],
       xpExtra: [],
       metas: { diariaMin: 180 },
-      config: { pomodoro: { foco: 25, pausa: 5, longa: 15, ciclos: 4 }, lembrete: { ativo: false, hora: '20:00' }, telaLigada: true },
+      config: { pomodoro: { foco: 25, pausa: 5, longa: 15, ciclos: 4 }, lembrete: { ativo: false, hora: '20:00' }, telaLigada: true, alarme: true },
       atual: null,
       pendente: null,
       avisos: { lembrete: '', localFechado: false },
@@ -219,6 +219,14 @@
     return t;
   }
 
+  // meta do dia: a mesma todos os dias, ou uma para cada dia da semana (segunda = 0)
+  function metaMin(key) {
+    const m = S.metas;
+    if (Array.isArray(m.porDia) && m.porDia.length === 7) return m.porDia[(keyParaData(key).getDay() + 6) % 7] || 0;
+    return m.diariaMin || 0;
+  }
+  const metaSeg = (key) => metaMin(key) * 60;
+
   function diasEstudados() {
     const set = new Set();
     const porDia = {};
@@ -263,8 +271,7 @@
       porSemCat[k] = (porSemCat[k] || 0) + s.duracaoSeg;
     });
     let diasMeta = 0, semanasMeta = 0;
-    const meta = (S.metas.diariaMin || 0) * 60;
-    if (meta > 0) Object.keys(porDia).forEach((d) => { if (porDia[d] >= meta) { diasMeta++; xp += XP_META_DIA; } });
+    Object.keys(porDia).forEach((d) => { const meta = metaSeg(d); if (meta > 0 && porDia[d] >= meta) { diasMeta++; xp += XP_META_DIA; } });
     Object.keys(porSemCat).forEach((k) => {
       const cat = S.categorias.find((c) => c.id === k.split('|')[1]);
       if (cat && cat.metaSemanalMin > 0 && porSemCat[k] >= cat.metaSemanalMin * 60) { semanasMeta++; xp += XP_META_SEMANA; }
@@ -351,28 +358,32 @@
     return t;
   }
   // processa as trocas de fase do pomodoro; devolve a última troca (ou null)
+  // no fim de cada fase o pomodoro para e espera você escolher o que fazer
   function avancarPomodoro(now) {
     const a = S.atual;
     if (!a || a.modo !== 'pomodoro' || !a.rodando) return null;
-    let troca = null, guarda = 0;
-    while (guarda++ < 200) {
-      const dur = faseDur(a.fase);
-      const dec = faseDecorrida(now);
-      if (dec < dur) break;
-      const fimFase = a.faseInicio + (dur - a.faseAcum) * 1000;
-      if (a.fase === 'foco') {
-        a.estudadoSeg += dur;
-        a.pomodoros += 1;
-        a.fase = a.pomodoros % S.config.pomodoro.ciclos === 0 ? 'longa' : 'pausa';
-      } else {
-        a.fase = 'foco';
-      }
-      a.faseAcum = 0;
-      a.faseInicio = fimFase;
-      troca = { fase: a.fase, quando: fimFase };
+    const dur = faseDur(a.fase);
+    if (faseDecorrida(now) < dur) return null;
+    const fimFase = a.faseInicio + (dur - a.faseAcum) * 1000;
+    const acabou = a.fase;
+    if (a.fase === 'foco') {
+      a.estudadoSeg += dur;
+      a.pomodoros += 1;
+      a.fase = a.pomodoros % S.config.pomodoro.ciclos === 0 ? 'longa' : 'pausa';
+    } else {
+      a.fase = 'foco';
     }
-    if (troca) salvar();
-    return troca;
+    a.faseAcum = 0; a.faseInicio = null; a.rodando = false;
+    a.aguardando = { acabou, quando: fimFase };
+    salvar();
+    return { acabou, fase: a.fase, quando: fimFase };
+  }
+  function comecarFase(fase) {
+    const a = S.atual; if (!a) return;
+    a.fase = fase; a.faseAcum = 0; a.faseInicio = Date.now(); a.rodando = true; a.aguardando = null;
+    Alarme.parar();
+    salvar();
+    pedirTelaLigada();
   }
 
   function iniciarSessao(assuntoId, modo) {
@@ -390,6 +401,7 @@
   }
   function pausarRetomar() {
     const a = S.atual; if (!a) return;
+    if (a.aguardando) { comecarFase(a.fase); return; }
     const now = Date.now();
     avancarPomodoro(now);
     if (a.rodando) { a.faseAcum = faseDecorrida(now); a.faseInicio = null; a.rodando = false; }
@@ -401,7 +413,7 @@
     const now = Date.now();
     avancarPomodoro(now);
     a.estudadoSeg = estudadoAgora(now);
-    a.modo = modo;
+    a.modo = modo; a.aguardando = null; Alarme.parar();
     a.fase = modo === 'pomodoro' ? 'foco' : 'livre';
     a.faseAcum = 0;
     a.faseInicio = a.rodando ? now : null;
@@ -410,6 +422,7 @@
   function pularFase() {
     const a = S.atual; if (!a || a.modo !== 'pomodoro') return;
     const now = Date.now();
+    a.aguardando = null; Alarme.parar();
     if (a.fase === 'foco') {
       a.estudadoSeg += Math.min(faseDecorrida(now), faseDur('foco'));
       a.fase = 'pausa';
@@ -428,9 +441,10 @@
     S.pendente = {
       id: uid(), assuntoId: a.assuntoId, categoriaId: a.categoriaId,
       assuntoNome: info ? info.assunto.nome : '', categoriaNome: info ? info.cat.nome : '', cor: info ? info.cat.cor : '',
-      inicio: a.inicio, fim: now, duracaoSeg: dur, modo: a.modo, pomodoros: a.pomodoros, nota: '', foco: ''
+      inicio: a.inicio, fim: now, duracaoSeg: dur, modo: a.modo, pomodoros: a.pomodoros, nota: '', foco: '', tarefaId: a.tarefaId || ''
     };
     S.atual = null;
+    Alarme.parar();
     salvar();
     soltarTelaLigada();
   }
@@ -438,6 +452,7 @@
   // som, vibração e notificação nas trocas de fase
   let audioCtx = null;
   function desbloquearAudio() {
+    try { Alarme.preparar(); } catch (e) { /* */ }
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -469,13 +484,84 @@
       }
     } catch (e) { /* sem notificação */ }
   }
+  // alarme: usa um elemento de áudio (toca mesmo com o iPhone no modo silencioso, se o volume estiver alto)
+  const Alarme = {
+    el: null, tocando: false, t: null,
+    criarWav() {
+      const sr = 22050, dur = 1.5, n = Math.floor(sr * dur);
+      const buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+      const str = (o, x) => { for (let i = 0; i < x.length; i++) v.setUint8(o + i, x.charCodeAt(i)); };
+      str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true);
+      v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true);
+      const bips = [[0, 0.16, 988], [0.22, 0.38, 1319], [0.44, 0.6, 1568], [0.75, 0.91, 988], [0.97, 1.13, 1319]];
+      for (let i = 0; i < n; i++) {
+        const t = i / sr; let x = 0;
+        for (const b of bips) if (t >= b[0] && t < b[1]) { const env = Math.min(1, (t - b[0]) / 0.008, (b[1] - t) / 0.02); x = (Math.sin(2 * Math.PI * b[2] * t) + 0.3 * Math.sin(4 * Math.PI * b[2] * t)) * 0.62 * env; }
+        v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true);
+      }
+      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    },
+    preparar() {
+      if (this.el) return;
+      try {
+        this.el = new Audio(this.criarWav());
+        this.el.loop = true; this.el.preload = 'auto';
+        this.el.muted = true;
+        const pr = this.el.play();
+        const fim = () => { if (!this.tocando) { this.el.pause(); this.el.currentTime = 0; } this.el.muted = false; };
+        if (pr && pr.then) pr.then(fim).catch(fim); else fim();
+      } catch (e) { this.el = null; }
+    },
+    tocar(seg) {
+      if (S.config.alarme === false) return;
+      this.preparar();
+      this.tocando = true;
+      try {
+        if (this.el) { this.el.muted = false; this.el.currentTime = 0; const pr = this.el.play(); if (pr && pr.catch) pr.catch(() => tocar(4)); }
+        else tocar(4);
+      } catch (e) { tocar(4); }
+      try { if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500]); } catch (e) { /* */ }
+      clearTimeout(this.t);
+      this.t = setTimeout(() => this.parar(), (seg || 45) * 1000);
+    },
+    parar() {
+      this.tocando = false; clearTimeout(this.t);
+      try { if (this.el) { this.el.pause(); this.el.currentTime = 0; } } catch (e) { /* */ }
+    }
+  };
+
   function avisarTroca(t) {
-    if (Date.now() - t.quando > 10000) return;
-    const msg = t.fase === 'foco' ? 'Hora de voltar ao foco' : t.fase === 'longa' ? 'Pausa longa! Você merece' : 'Pausa! Levanta, bebe uma água';
-    tocar(t.fase === 'foco' ? 2 : 3);
-    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) { /* */ }
+    const atraso = Date.now() - t.quando;
+    const msg = t.acabou === 'foco' ? 'Pomodoro concluído! Hora do intervalo.' : 'Fim do intervalo. Bora para o próximo pomodoro?';
+    Alarme.tocar(atraso > 60000 ? 6 : 45);
     notificar('Pomodoro', msg);
-    toast(msg);
+    if (rota() !== 'timer') modalFimPomodoro();
+  }
+
+  function htmlFimPomodoro(escuro) {
+    const a = S.atual; if (!a || !a.aguardando) return '';
+    const acabouFoco = a.aguardando.acabou === 'foco';
+    const atrasado = Date.now() - a.aguardando.quando > 60000;
+    const durPausa = Math.round(faseDur(a.fase === 'foco' ? 'pausa' : a.fase) / 60);
+    const sec = escuro ? 'btn bloco contorno" style="color:#fff;border-color:var(--noite-3)' : 'btn bloco claro';
+    let h = '<div class="col" style="align-items:center;text-align:center;gap:6px"><div class="logo" style="width:64px;height:64px;border-radius:20px">' + svg(acabouFoco ? I.tomate : I.clock, 32) + '</div>' +
+      '<div class="display" style="font-size:22px">' + (acabouFoco ? 'Pomodoro concluído!' : 'Fim do intervalo') + '</div>' +
+      '<div class="small" style="' + (escuro ? 'color:var(--noite-texto)' : 'color:var(--ink-2)') + '">' + (acabouFoco ? a.pomodoros + (a.pomodoros === 1 ? ' pomodoro' : ' pomodoros') + ' nesta sessão' : 'Pronta para mais um?') + (atrasado ? ' · acabou às ' + fmtHora(a.aguardando.quando) : '') + '</div></div>';
+    if (acabouFoco) {
+      h += '<button class="btn amarelo bloco" data-a="pomo-intervalo">' + svg(I.play, 16) + 'Iniciar intervalo (' + durPausa + ' min' + (a.fase === 'longa' ? ', pausa longa' : '') + ')</button>' +
+        '<button class="' + sec + '" data-a="pomo-foco">' + svg(I.skip, 16) + 'Pular intervalo e começar outro pomodoro</button>';
+    } else {
+      h += '<button class="btn amarelo bloco" data-a="pomo-foco">' + svg(I.play, 16) + 'Começar próximo pomodoro (' + S.config.pomodoro.foco + ' min)</button>' +
+        '<button class="' + sec + '" data-a="pomo-mais">Mais ' + S.config.pomodoro.pausa + ' min de intervalo</button>';
+    }
+    h += '<button class="link" style="align-self:center;' + (escuro ? 'color:var(--noite-texto)' : '') + '" data-a="encerrar">Encerrar sessão</button>';
+    return h;
+  }
+  function modalFimPomodoro() {
+    if (!S.atual || !S.atual.aguardando) return;
+    if ($('#modal-root [data-fim-pomodoro]')) return;
+    abrirModal('<div data-fim-pomodoro class="col" style="gap:10px">' + htmlFimPomodoro(false) + '</div>');
   }
 
   // manter a tela ligada durante a sessão
@@ -537,6 +623,7 @@
     view().innerHTML = telas[r]();
     if (r === 'cadernos' && window.EstudosCadernos) window.EstudosCadernos.depoisDeRender();
     atualizarAoVivo();
+    if (S.atual && S.atual.aguardando && r !== 'timer' && r !== 'encerrar') setTimeout(modalFimPomodoro, 50);
   }
   // re-desenha só se ninguém estiver escrevendo numa página de caderno
   function renderSuave() {
@@ -559,7 +646,7 @@
     const hoje = diaKey();
     const d = new Date();
     const totalHoje = totalDiaSeg(hoje, true);
-    const meta = S.metas.diariaMin * 60;
+    const meta = metaSeg(hoje);
     const nv = nivelDe(resumoXP().xp);
     const seq = sequenciaAtual();
     let h = '';
@@ -577,16 +664,16 @@
 
     if (S.atual) {
       const info = acharAssunto(S.atual.assuntoId);
-      h += '<a href="#timer" class="card row" style="background:var(--noite);color:#fff"><span class="dot" style="background:#FF8A7A;width:10px;height:10px"></span><span style="flex:1"><span class="bold">' + (S.atual.rodando ? 'Estudando agora' : 'Sessão pausada') + '</span><br><span class="small" style="color:var(--noite-texto)">' + esc(info ? info.assunto.nome : 'Sessão') + ' · ' + (S.atual.modo === 'pomodoro' ? 'pomodoro' : 'cronômetro') + '</span></span><span class="display" style="font-size:22px" id="vivo-mini">' + fmtRelogio(estudadoAgora(Date.now())) + '</span>' + svg(I.chevR, 18) + '</a>';
+      h += '<a href="#timer" class="card row" style="background:var(--noite);color:#fff"><span class="dot" style="background:#FF8A7A;width:10px;height:10px"></span><span style="flex:1"><span class="bold">' + (S.atual.aguardando ? (S.atual.aguardando.acabou === 'foco' ? 'Pomodoro concluído · escolha o próximo passo' : 'Intervalo acabou') : S.atual.rodando ? 'Estudando agora' : 'Sessão pausada') + '</span><br><span class="small" style="color:var(--noite-texto)">' + esc(info ? info.assunto.nome : 'Sessão') + ' · ' + (S.atual.modo === 'pomodoro' ? 'pomodoro' : 'cronômetro') + '</span></span><span class="display" style="font-size:22px" id="vivo-mini">' + fmtRelogio(estudadoAgora(Date.now())) + '</span>' + svg(I.chevR, 18) + '</a>';
     }
 
     h += '<a href="#conquistas" class="card col" style="gap:6px"><div class="row between small"><span class="bold">Nível ' + nv.nivel + ' · ' + nv.titulo + '</span><span class="muted">' + nv.atual + ' / ' + nv.prox + ' XP</span></div><div class="barra"><div style="width:' + (100 * nv.atual / nv.prox).toFixed(1) + '%"></div></div></a>';
 
     const faltam = Math.max(0, meta - totalHoje);
     h += '<div class="hero"><span id="anel-hoje">' + anel(meta ? totalHoje / meta : 0, 80, ['#7D70E6', '#FFC46B']) + '</span><div class="col" style="gap:2px"><div class="small muted">Estudado hoje</div><div class="display" style="font-size:32px;line-height:1.1" id="total-hoje">' + fmtDur(totalHoje) + '</div><div class="small muted" id="meta-hoje">' +
-      (meta ? 'Meta do dia: ' + fmtDur(meta) + ' · ' + (faltam ? 'faltam ' + fmtDur(faltam) : 'batida!') : 'Sem meta diária') + '</div></div></div>';
+      (meta ? 'Meta do dia: ' + fmtDur(meta) + ' · ' + (faltam ? 'faltam ' + fmtDur(faltam) : 'batida!') : 'Sem meta hoje') + '</div></div></div>';
 
-    const tarefasHoje = S.tarefas.filter((t) => t.data === hoje && !t.feita);
+    const tarefasHoje = S.tarefas.filter((t) => t.data <= hoje && !t.feita);
     if (tarefasHoje.length) {
       h += '<a href="#planner" class="card pad-s row"><span class="pill roxo" style="padding:4px 8px">' + tarefasHoje.length + '</span><span style="flex:1" class="small">' + (tarefasHoje.length === 1 ? 'tarefa' : 'tarefas') + ' para hoje: ' + esc(tarefasHoje.slice(0, 2).map((t) => t.texto).join(', ')) + (tarefasHoje.length > 2 ? '…' : '') + '</span>' + svg(I.chevR, 18) + '</a>';
     }
@@ -637,6 +724,7 @@
     }
     h += '<div class="xp-faixa">' + svg(I.star, 18) + '<span id="t-xp"></span></div>';
     h += '<div class="spacer"></div>';
+    if (a.aguardando) { h += htmlFimPomodoro(true); return h; }
     h += '<div class="row" style="justify-content:center;gap:16px"><button class="ctrl-grande" data-a="pausar" aria-label="' + (a.rodando ? 'Pausar' : 'Continuar') + '">' + svg(a.rodando ? I.pause : I.play) + '</button>' +
       (pomo ? '<button class="ctrl-grande" data-a="pular" aria-label="Pular fase" title="Pular fase">' + svg(I.skip) + '</button>' : '') +
       '<button class="btn amarelo" style="height:72px;border-radius:999px;padding:0 28px" data-a="encerrar">' + svg(I.stop, 18) + 'Encerrar</button></div>';
@@ -654,7 +742,7 @@
       const hoje = diaKey();
       const tot = totalDiaSeg(hoje, true);
       const el = $('#total-hoje'); if (el) el.textContent = fmtDur(tot);
-      const meta = S.metas.diariaMin * 60;
+      const meta = metaSeg(hoje);
       const mh = $('#meta-hoje'); if (mh && meta) { const f = Math.max(0, meta - tot); mh.textContent = 'Meta do dia: ' + fmtDur(meta) + ' · ' + (f ? 'faltam ' + fmtDur(f) : 'batida!'); }
       const an = $('#anel-hoje'); if (an && meta) an.innerHTML = anel(tot / meta, 80, ['#7D70E6', '#FFC46B']);
       const va = document.querySelector('[data-vivo-assunto="' + a.assuntoId + '"]'); if (va) va.textContent = fmtDur(totalAssuntoDia(a.assuntoId, hoje));
@@ -663,7 +751,12 @@
     const C = 691.15;
     const est = estudadoAgora(now);
     let tempo, sub, pct, fase = '', info = '';
-    if (a.modo === 'pomodoro') {
+    if (a.modo === 'pomodoro' && a.aguardando) {
+      tempo = '00:00'; pct = 1; sub = a.aguardando.acabou === 'foco' ? 'foco concluído' : 'intervalo concluído';
+      fase = ''; info = 'Estudado nesta sessão: ' + fmtDur(est);
+      const ci = $('#t-ciclos');
+      if (ci) { let s2 = ''; const n = S.config.pomodoro.ciclos; const feitos = a.pomodoros % n || (a.pomodoros ? n : 0); for (let i = 0; i < n; i++) s2 += '<span class="' + (i < feitos ? 'feito' : '') + '"></span>'; ci.innerHTML = s2; }
+    } else if (a.modo === 'pomodoro') {
       const dur = faseDur(a.fase), dec = Math.min(faseDecorrida(now), dur);
       tempo = fmtRelogio(dur - dec);
       pct = dec / dur;
@@ -685,7 +778,7 @@
     set('t-tempo', tempo); set('t-sub', sub); set('t-fase', fase); set('t-info', info);
     const an = $('#t-anel'); if (an) an.setAttribute('stroke-dasharray', (C * clamp(pct, 0, 1)).toFixed(1) + ' ' + C);
     const xpAgora = Math.floor(est / 60) + XP_POMODORO * a.pomodoros;
-    const meta = S.metas.diariaMin * 60;
+    const meta = metaSeg(diaKey());
     const falta = meta ? meta - totalDiaSeg(diaKey(), true) : 0;
     set('t-xp', '+' + xpAgora + ' XP até agora' + (meta ? (falta > 0 ? ' · faltam ' + fmtDur(falta) + ' para a meta do dia' : ' · meta do dia batida!') : ''));
     document.title = tempo + ' · Estudos';
@@ -695,7 +788,7 @@
     const p = S.pendente;
     const nome = nomeAssuntoSessao(p);
     const xp = xpSessao(p);
-    const meta = S.metas.diariaMin * 60;
+    const meta = metaSeg(diaKey(p.inicio));
     const totalComEsta = totalDiaSeg(diaKey(p.inicio), false) + p.duracaoSeg;
     const antes = totalComEsta - p.duracaoSeg;
     const bonus = meta && antes < meta && totalComEsta >= meta;
@@ -703,6 +796,8 @@
     let h = '<div class="col" style="align-items:center;text-align:center;gap:10px;margin-top:20px"><div class="logo">' + svg(I.star, 42) + '</div><h1 style="font-size:28px;color:#fff">Sessão concluída</h1><div style="color:var(--noite-texto)">' + esc(nome) + ' · ' + fmtDur(p.duracaoSeg) + (p.pomodoros ? ' · ' + p.pomodoros + (p.pomodoros === 1 ? ' pomodoro' : ' pomodoros') : '') + '</div></div>';
     h += '<div class="grid2"><div class="caixa-escura"><div class="small">XP ganho</div><div class="display" style="font-size:24px;color:#FFD08A">+' + (xp + (bonus ? XP_META_DIA : 0)) + ' XP</div></div><div class="caixa-escura"><div class="small">Meta do dia</div><div class="display" style="font-size:24px;color:#fff">' + (!meta ? '—' : totalComEsta >= meta ? 'Batida!' : 'Faltam ' + fmtDur(meta - totalComEsta)) + '</div></div></div>';
     if (curta) h += '<div class="caixa-escura">Sessões com menos de 1 minuto não contam tempo, mas você pode salvar a anotação mesmo assim.</div>';
+    const tarefa = p.tarefaId ? S.tarefas.find((t) => t.id === p.tarefaId && !t.feita) : null;
+    if (tarefa) h += '<label class="caixa-escura row" style="color:#fff;font-size:15px"><input type="checkbox" id="concluir-tarefa" class="check" checked style="accent-color:#8B7FEA"><span style="flex:1">Concluí a tarefa: <b>' + esc(tarefa.texto) + '</b></span></label>';
     h += '<label class="campo" style="color:#fff">O que você fez nesta sessão?<textarea id="nota" placeholder="Ex.: li 2 artigos e fiz um resumo" style="background:var(--noite-2);border-color:var(--noite-3);color:#fff">' + esc(p.nota) + '</textarea></label>';
     h += '<div class="small" style="color:var(--noite-texto)">Vai para o seu diário, na aba Dia das estatísticas.</div>';
     h += '<div class="col"><div class="bold" style="font-size:15px">Como foi o foco?</div><div class="cfg-pomo" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
@@ -724,11 +819,14 @@
       h += '<button class="' + (k === dia ? 'on ' : '') + (k === hoje ? 'hoje' : '') + '" data-a="planner-dia" data-k="' + k + '" aria-pressed="' + (k === dia) + '">' + DIAS_CURTOS[i] + '<b>' + d.getDate() + '</b></button>';
     }
     h += '</div>';
-    const meta = S.metas.diariaMin * 60;
+    const meta = metaSeg(dia);
     const tot = totalDiaSeg(dia, true);
+    const tarefas = S.tarefas.filter((t) => t.data === dia || (dia === hoje && t.data < hoje && !t.feita)).sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0));
+    const planejado = tarefas.filter((t) => !t.feita).reduce((x, t) => x + (t.estMin || 0), 0) * 60;
     h += '<div class="card col"><div class="row between"><span class="bold">Meta do dia</span><button class="link" data-a="editar-meta">Editar</button></div>' +
-      '<div class="row" style="align-items:baseline;gap:6px"><span class="display" style="font-size:26px">' + fmtDur(tot) + '</span><span class="small muted">' + (meta ? 'de ' + fmtDur(meta) : 'sem meta') + '</span></div>' +
+      '<div class="row" style="align-items:baseline;gap:6px"><span class="display" style="font-size:26px">' + fmtDur(tot) + '</span><span class="small muted">' + (meta ? 'de ' + fmtDur(meta) : 'sem meta neste dia') + '</span>' + (Array.isArray(S.metas.porDia) ? '<span class="tiny muted" style="margin-left:auto">meta de ' + DIAS_LONGOS[keyParaData(dia).getDay()] + '</span>' : '') + '</div>' +
       (meta ? '<div class="barra"><div style="width:' + clamp(100 * tot / meta, 0, 100).toFixed(1) + '%"></div></div>' : '') +
+      (planejado ? '<div class="small ' + (meta && planejado > Math.max(0, meta - tot) ? '' : 'muted') + '" style="' + (meta && planejado > Math.max(0, meta - tot) ? 'color:var(--amarelo-texto);font-weight:700' : '') + '">Planejado nas tarefas: ' + fmtDur(planejado) + (meta ? (planejado > Math.max(0, meta - tot) ? ' · passa do que falta para a meta' : ' · cabe na meta') : '') + '</div>' : '') +
       '<label class="row" style="border-top:1px solid var(--line-2);padding-top:10px;margin-top:4px;font-size:14px">' + svg(I.bell, 18) + '<span style="flex:1">Lembrete às <input type="time" value="' + esc(S.config.lembrete.hora) + '" data-input="lembrete-hora" style="border:1px solid var(--line);border-radius:8px;padding:2px 6px;font-weight:700" aria-label="Hora do lembrete"> se a meta não estiver batida</span><input type="checkbox" class="check" data-input="lembrete-ativo" ' + (S.config.lembrete.ativo ? 'checked' : '') + ' aria-label="Ligar lembrete"></label></div>';
 
     const seg = segunda(keyParaData(dia));
@@ -744,20 +842,25 @@
     if (!S.categorias.length) h += '<div class="small muted">Crie categorias no Início.</div>';
     h += '</div>';
 
-    const tarefas = S.tarefas.filter((t) => t.data === dia);
     h += '<div class="card col" style="gap:2px"><div class="bold" style="padding-bottom:6px">Para estudar ' + (dia === hoje ? 'hoje' : 'em ' + keyParaData(dia).getDate() + '/' + pad(keyParaData(dia).getMonth() + 1)) + '</div>';
     if (!tarefas.length) h += '<div class="small muted" style="padding:4px 0 8px">Nada planejado ainda.</div>';
     tarefas.forEach((t) => {
       const info = t.assuntoId ? acharAssunto(t.assuntoId) : null;
       const tt = info ? tons(info.cat.cor) : null;
-      h += '<div class="lista-item"><input type="checkbox" class="check" data-input="tarefa" data-id="' + t.id + '" ' + (t.feita ? 'checked' : '') + ' aria-label="Concluir: ' + esc(t.texto) + '"><span style="flex:1;' + (t.feita ? 'text-decoration:line-through;color:var(--ink-3)' : '') + '">' + esc(t.texto) + '</span>' +
+      const atrasada = t.data < dia;
+      const rodando = S.atual && S.atual.tarefaId === t.id;
+      h += '<div class="lista-item tarefa"><input type="checkbox" class="check" data-input="tarefa" data-id="' + t.id + '" ' + (t.feita ? 'checked' : '') + ' aria-label="Concluir: ' + esc(t.texto) + '">' +
+        '<span style="flex:1;min-width:0"><span style="display:block;' + (t.feita ? 'text-decoration:line-through;color:var(--ink-3)' : '') + '">' + esc(t.texto) + '</span>' +
+        '<span class="tarefa-meta">' + (atrasada ? '<span class="tag-atraso">de ' + (diaKey(addDias(keyParaData(dia), -1)) === t.data ? 'ontem' : keyParaData(t.data).getDate() + '/' + pad(keyParaData(t.data).getMonth() + 1)) + '</span>' : '') +
         (info ? '<span class="tiny" style="background:' + tt.claro + ';color:' + tt.escuro + ';padding:2px 8px;border-radius:999px">' + esc(info.assunto.nome) + '</span>' : '') +
+        (t.estMin ? '<span class="tiny muted">' + svg(I.clock, 12) + ' ' + fmtDur(t.estMin * 60) + '</span>' : '') + '</span></span>' +
+        (info && !t.feita ? '<button class="play" style="background:' + (rodando ? info.cat.cor : tt.claro) + ';color:' + (rodando ? '#fff' : tt.escuro) + '" data-a="play-tarefa" data-id="' + t.id + '" aria-label="Estudar agora: ' + esc(t.texto) + '">' + svg(rodando ? I.clock : I.play) + '</button>' : '') +
         '<button class="icon-btn" style="width:36px;height:36px;background:transparent" data-a="apagar-tarefa" data-id="' + t.id + '" aria-label="Apagar tarefa">' + svg(I.x, 16) + '</button></div>';
     });
     h += '<form class="col" data-form="tarefa" style="border-top:1px solid var(--line-2);padding-top:10px;margin-top:4px"><input name="texto" placeholder="Nova tarefa, ex.: ler capítulo 2" aria-label="Nova tarefa" style="min-height:44px;border-radius:12px;border:1px solid #D8D5E3;padding:0 12px;font-size:16px" required>' +
       '<div class="row"><select name="assunto" aria-label="Assunto (opcional)" style="flex:1;min-height:44px;border-radius:12px;border:1px solid #D8D5E3;padding:0 10px;background:#fff"><option value="">Sem assunto</option>' +
       S.categorias.map((c) => '<optgroup label="' + esc(c.nome) + '">' + c.assuntos.map((a) => '<option value="' + a.id + '">' + esc(a.nome) + '</option>').join('') + '</optgroup>').join('') +
-      '</select><button class="btn peq" type="submit">Adicionar</button></div></form></div>';
+      '</select><select name="est" aria-label="Tempo estimado" style="width:96px;min-height:44px;border-radius:12px;border:1px solid #D8D5E3;padding:0 6px;background:#fff"><option value="">Tempo</option>' + [15, 25, 30, 40, 45, 60, 90, 120, 180].map((n) => '<option value="' + n + '">' + fmtDur(n * 60) + '</option>').join('') + '</select></div><button class="btn peq" type="submit" style="align-self:flex-start">Adicionar tarefa</button></form></div>';
     return h;
   }
 
@@ -851,7 +954,7 @@
     const nDias = Math.round((prox - base) / 86400000);
     let h = navPeriodo('stats-mes', capital(MESES[base.getMonth()]) + ' ' + base.getFullYear(), ui.statsMes < 0);
     h += '<div class="grid2"><div class="card"><div class="small muted">Total no mês</div><div class="display" style="font-size:24px">' + fmtDur(somaSeg(lista)) + '</div></div><div class="card"><div class="small muted">Dias estudados</div><div class="display" style="font-size:24px">' + estudados.length + ' de ' + nDias + '</div></div></div>';
-    const meta = S.metas.diariaMin * 60 || 3600;
+    
     const cores = ['#F1EFF7', '#CFC9FA', '#9A8FF0', '#5B4BDB'], txt = ['#6B6785', '#3B2FA8', '#1E1B3A', '#FFFFFF'];
     h += '<div class="card"><div class="cal" style="margin-bottom:6px">' + ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((l) => '<div style="height:auto;color:var(--ink-2);font-size:11px">' + l + '</div>').join('') + '</div><div class="cal">';
     const vazios = (base.getDay() + 6) % 7;
@@ -860,6 +963,7 @@
     for (let dd = 1; dd <= nDias; dd++) {
       const k = diaKey(new Date(base.getFullYear(), base.getMonth(), dd));
       const v = porDia[k] || 0;
+      const meta = metaSeg(k) || 3600;
       const nvl = v < 60 ? 0 : v < meta * 0.5 ? 1 : v < meta ? 2 : 3;
       h += '<div style="background:' + cores[nvl] + ';color:' + txt[nvl] + (k === hojeK ? ';box-shadow:inset 0 0 0 2px #1E1B3A' : '') + '" title="' + dd + ': ' + fmtDur(v) + '">' + dd + '</div>';
     }
@@ -903,7 +1007,9 @@
     h += '</div>';
     h += '<div class="card col"><div class="bold">Pomodoro padrão</div><div class="grid2">' +
       [['foco', 'Foco (min)', 1, 180], ['pausa', 'Pausa (min)', 1, 60], ['longa', 'Pausa longa (min)', 1, 90], ['ciclos', 'Pausa longa a cada', 2, 12]].map((c) => '<label class="campo">' + c[1] + '<input type="number" inputmode="numeric" min="' + c[2] + '" max="' + c[3] + '" value="' + p[c[0]] + '" data-cfg-pomo="' + c[0] + '"></label>').join('') + '</div>' +
-      '<label class="row" style="font-size:14px"><span style="flex:1">Manter a tela ligada durante a sessão</span><input type="checkbox" class="check" data-input="tela-ligada" ' + (S.config.telaLigada ? 'checked' : '') + '></label></div>';
+      '<label class="row" style="font-size:14px"><span style="flex:1">Manter a tela ligada durante a sessão</span><input type="checkbox" class="check" data-input="tela-ligada" ' + (S.config.telaLigada ? 'checked' : '') + '></label>' +
+      '<label class="row" style="font-size:14px"><span style="flex:1">Tocar alarme no fim do pomodoro e do intervalo</span><input type="checkbox" class="check" data-input="alarme" ' + (S.config.alarme !== false ? 'checked' : '') + '></label>' +
+      '<button class="btn peq claro" style="align-self:flex-start" data-a="testar-alarme">Testar alarme</button></div>';
     h += '<div class="card col"><div class="bold">Notificações</div><div class="small muted">Para o aviso de fim de pomodoro e o lembrete da meta aparecerem quando o app está em segundo plano.</div><button class="btn peq claro" data-a="permitir-notif">Permitir notificações</button></div>';
     h += '<div class="card col"><div class="bold">Cópia de segurança</div><div class="small muted">Baixe um arquivo com tudo (sessões, metas, categorias) e restaure quando quiser.</div><div class="row"><button class="btn peq claro" data-a="backup">Baixar cópia</button><label class="btn peq contorno">Restaurar<input type="file" accept="application/json,.json" data-input="restaurar" class="sr-only"></label></div></div>';
     h += '<div class="small muted" style="text-align:center">Estudos · versão ' + VERSAO + '</div>';
@@ -968,10 +1074,23 @@
       '<form class="col" data-form="assunto" data-cat="' + c.id + '"><label class="campo">Nome do assunto<input name="nome" placeholder="Ex.: Anatomia" required></label><button class="btn bloco" type="submit">Adicionar</button></form>');
   }
 
-  function modalMeta() {
-    const m = S.metas.diariaMin;
-    abrirModal('<div class="row between"><h2>Meta do dia</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(I.x) + '</button></div>' +
-      '<form class="col" data-form="meta"><div class="row"><label class="campo" style="flex:1">Horas<input name="h" type="number" min="0" max="16" inputmode="numeric" value="' + Math.floor(m / 60) + '"></label><label class="campo" style="flex:1">Minutos<input name="m" type="number" min="0" max="59" step="5" inputmode="numeric" value="' + (m % 60) + '"></label></div><div class="small muted">Use 0h 0min para ficar sem meta diária.</div><button class="btn bloco" type="submit">Salvar meta</button></form>');
+  function modalMeta(modo) {
+    const porDia = Array.isArray(S.metas.porDia) && S.metas.porDia.length === 7;
+    if (!modo) modo = porDia ? 'dias' : 'igual';
+    const m = S.metas.diariaMin || 0;
+    const nomes = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+    const hm = (nome, v) => '<input name="h' + nome + '" type="number" min="0" max="16" inputmode="numeric" value="' + Math.floor(v / 60) + '" aria-label="Horas" style="width:64px"> h <input name="m' + nome + '" type="number" min="0" max="59" step="5" inputmode="numeric" value="' + (v % 60) + '" aria-label="Minutos" style="width:64px"> min';
+    let h = '<div class="row between"><h2>Meta do dia</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(I.x) + '</button></div>';
+    h += '<div class="seg" role="group" aria-label="Tipo de meta"><button type="button" class="' + (modo === 'igual' ? 'on' : '') + '" data-a="meta-modo" data-v="igual">Igual todo dia</button><button type="button" class="' + (modo === 'dias' ? 'on' : '') + '" data-a="meta-modo" data-v="dias">Uma por dia</button></div>';
+    h += '<form class="col" data-form="meta" data-modo="' + modo + '">';
+    if (modo === 'igual') {
+      h += '<div class="campo meta-linha">Todos os dias<div class="row">' + hm('', m) + '</div></div>';
+    } else {
+      const arr = porDia ? S.metas.porDia : new Array(7).fill(m);
+      nomes.forEach((n, i) => { h += '<div class="row between meta-linha"><span class="bold" style="font-size:14px">' + n + '</span><span class="row" style="gap:6px;font-size:14px">' + hm(String(i), arr[i] || 0) + '</span></div>'; });
+    }
+    h += '<div class="small muted">0h 0min deixa o dia sem meta (bom para folgas e dias de estágio).</div><button class="btn bloco" type="submit">Salvar meta</button></form>';
+    abrirModal(h);
   }
 
   function modalSessao(id) {
@@ -1009,11 +1128,25 @@
     'modo': (el) => { trocarModo(el.dataset.modo); S.config.modoPadrao = el.dataset.modo; salvar(); render(); },
     'pausar': () => { pausarRetomar(); if (S.atual && S.atual.rodando) pedirTelaLigada(); render(); },
     'pular': () => { pularFase(); render(); },
-    'encerrar': () => { encerrarSessao(); ir('encerrar'); },
+    'pomo-intervalo': () => { if (!S.atual) return; comecarFase(S.atual.fase === 'foco' ? 'pausa' : S.atual.fase); fecharModal(); render(); },
+    'pomo-foco': () => { if (!S.atual) return; comecarFase('foco'); fecharModal(); render(); },
+    'pomo-mais': () => { if (!S.atual) return; comecarFase('pausa'); fecharModal(); render(); },
+    'testar-alarme': () => { Alarme.preparar(); Alarme.tocar(4); toast('Se não ouviu, aumente o volume do aparelho'); },
+    'play-tarefa': (el) => {
+      const t = S.tarefas.find((x) => x.id === el.dataset.id); if (!t || !t.assuntoId) return;
+      if (S.atual && S.atual.assuntoId !== t.assuntoId) { toast('Encerre a sessão atual antes de começar outra'); ir('timer'); return; }
+      if (!S.atual) iniciarSessao(t.assuntoId, S.config.modoPadrao || 'livre');
+      if (S.atual) { S.atual.tarefaId = t.id; salvar(); }
+      ir('timer');
+    },
+    'meta-modo': (el) => modalMeta(el.dataset.v),
+    'encerrar': () => { encerrarSessao(); fecharModal(); ir('encerrar'); },
     'foco': (el) => { S.pendente.nota = ($('#nota') || {}).value || S.pendente.nota; S.pendente.foco = el.dataset.v; gravarLocal(); render(); },
     'salvar-sessao': () => {
       const p = S.pendente;
       p.nota = (($('#nota') || {}).value || '').trim();
+      const ck = $('#concluir-tarefa');
+      if (ck && ck.checked) { const t = S.tarefas.find((x) => x.id === p.tarefaId); if (t) { t.feita = true; t.atualizadoEm = Date.now(); } }
       const nivelAntes = nivelDe(resumoXP().xp).nivel;
       const xpAntes = resumoXP().xp;
       if (p.duracaoSeg >= 60 || p.nota) {
@@ -1140,6 +1273,7 @@
       toast(el.checked ? 'Lembrete ligado' : 'Lembrete desligado');
     }
     else if (tipo === 'tela-ligada') { S.config.telaLigada = el.checked; salvar(); }
+    else if (tipo === 'alarme') { S.config.alarme = el.checked; salvar(); }
     else if (tipo === 'tarefa') { const t = S.tarefas.find((x) => x.id === el.dataset.id); if (t) { t.feita = el.checked; t.atualizadoEm = Date.now(); salvar(); render(); } }
     else if (tipo === 'restaurar') {
       const f = el.files && el.files[0]; if (!f) return;
@@ -1166,7 +1300,7 @@
     const fd = new FormData(f);
     if (tipo === 'tarefa') {
       const texto = String(fd.get('texto') || '').trim(); if (!texto) return;
-      S.tarefas.push({ id: uid(), texto: texto.slice(0, 200), data: ui.plannerDia || diaKey(), feita: false, assuntoId: fd.get('assunto') || '' });
+      S.tarefas.push({ id: uid(), texto: texto.slice(0, 200), data: ui.plannerDia || diaKey(), feita: false, assuntoId: fd.get('assunto') || '', estMin: parseInt(fd.get('est'), 10) || 0 });
       salvar(); render();
       const inp = $('[data-form="tarefa"] [name=texto]'); if (inp) inp.focus();
     } else if (tipo === 'nome') {
@@ -1177,7 +1311,9 @@
       const c = S.categorias.find((x) => x.id === f.dataset.cat); if (!c) return;
       c.assuntos.push({ id: uid(), nome: nome.slice(0, 60) }); salvar(); fecharModal(); render();
     } else if (tipo === 'meta') {
-      S.metas.diariaMin = clamp((parseInt(fd.get('h'), 10) || 0) * 60 + (parseInt(fd.get('m'), 10) || 0), 0, 1440);
+      const v = (suf) => clamp((parseInt(fd.get('h' + suf), 10) || 0) * 60 + (parseInt(fd.get('m' + suf), 10) || 0), 0, 1440);
+      if (f.dataset.modo === 'dias') { S.metas.porDia = [0, 1, 2, 3, 4, 5, 6].map((i) => v(String(i))); }
+      else { S.metas.porDia = null; S.metas.diariaMin = v(''); }
       S.avisos.lembrete = ''; salvar(); fecharModal(); render();
     } else if (tipo === 'sessao') {
       const s = S.sessoes.find((x) => x.id === f.dataset.id); if (!s) return;
@@ -1199,13 +1335,13 @@
   // ====================================================================
   function checarLembrete() {
     const L = S.config.lembrete;
-    if (!L.ativo || !S.metas.diariaMin) return;
     const hoje = diaKey();
+    if (!L.ativo || !metaMin(hoje)) return;
     if (S.avisos.lembrete === hoje) return;
     const agora = new Date();
     const [hh, mm] = (L.hora || '20:00').split(':').map(Number);
     if (agora.getHours() * 60 + agora.getMinutes() < hh * 60 + mm) return;
-    const falta = S.metas.diariaMin * 60 - totalDiaSeg(hoje, true);
+    const falta = metaSeg(hoje) - totalDiaSeg(hoje, true);
     S.avisos.lembrete = hoje; gravarLocal();
     if (falta <= 0) return;
     const msg = 'Faltam ' + fmtDur(falta) + ' para a sua meta de hoje';
@@ -1333,7 +1469,7 @@
     const now = Date.now();
     if (S && S.atual) {
       const t = avancarPomodoro(now);
-      if (t) { avisarTroca(t); if (rota() === 'timer') render(); }
+      if (t) { if (rota() === 'timer') render(); avisarTroca(t); }
       atualizarAoVivo();
     }
     if (now - ultimoSeg > 30000) { ultimoSeg = now; if (S) checarLembrete(); }
@@ -1378,7 +1514,7 @@
     get S() { return S; }, salvar, render, renderSuave, toast, svg, I, esc, uid, abrirModal, fecharModal, confirmar,
     PALETA, tons, diaKey, fmtDur, fmtHora, MESES, Sync, ir, rotaAtual: rota
   };
-  window.__estudos = { get S() { return S; }, set S(v) { S = v; }, render, mesclar, nivelDe, resumoXP, avancarPomodoro, estudadoAgora, conquistasObtidas };
+  window.__estudos = { Alarme: () => Alarme, get S() { return S; }, set S(v) { S = v; }, render, mesclar, nivelDe, resumoXP, avancarPomodoro, estudadoAgora, conquistasObtidas };
 
   iniciar();
 })();
