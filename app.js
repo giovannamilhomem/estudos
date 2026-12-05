@@ -5,7 +5,7 @@
   // ====================================================================
   const CFG = window.ESTUDOS_CONFIG || {};
   const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-  const VERSAO = '1.1.1';
+  const VERSAO = '1.2.0';
   const BASE_CHAVE = 'estudos:v1';
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -98,6 +98,8 @@
       sessoes: [],
       tarefas: [],
       removidos: [],
+      cadernos: [],
+      xpExtra: [],
       metas: { diariaMin: 180 },
       config: { pomodoro: { foco: 25, pausa: 5, longa: 15, ciclos: 4 }, lembrete: { ativo: false, hora: '20:00' }, telaLigada: true },
       atual: null,

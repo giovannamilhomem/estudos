@@ -1,5 +1,5 @@
 // Service worker: deixa o app abrir mesmo sem internet.
-const VERSAO = 'estudos-v1.1.1';
+const VERSAO = 'estudos-v1.2.0';
 const ARQUIVOS = [
   './',
   'index.html',
@@ -8,6 +8,7 @@ const ARQUIVOS = [
   'cadernos.js',
   'lib/pdf.min.js',
   'lib/pdf.worker.min.js',
+  'lib/highlight.min.js',
   'config.js',
   'manifest.webmanifest',
   'icons/icon-192.png',

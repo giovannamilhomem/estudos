@@ -34,6 +34,10 @@
     cima: '<path d="M12 19V5M6 11l6-6 6 6"/>',
     baixo: '<path d="M12 5v14M6 13l6 6 6-6"/>',
     lixo: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    codigo: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
+    desafio: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>',
+    rodar: '<path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/>',
+    copiar: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
     mao: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3 14a1.5 1.5 0 0 1 2.5-1.7L8 15"/>'
   };
 
@@ -42,6 +46,8 @@
   const EMOJIS_PADRAO = ['📚', '🩺', '🧠', '✏️', '💡', '🎮', '🎨', '🧪', '🌍', '💻', '🌿', '☕', '⭐', '❤️', '🎵', '📐'];
   const CORES_TINTA = ['#1E1B3A', '#5B4BDB', '#C2412F', '#1E7A4F', '#2F6FB5', '#E08A00'];
   const CORES_MARCA = ['#FFE066', '#9BE7A1', '#FFB3C7', '#A7D3FF', '#D6C2FF', '#FFC48A'];
+  const LINGUAGENS = [['python', 'Python'], ['javascript', 'JavaScript'], ['cpp', 'C++'], ['c', 'C'], ['java', 'Java'], ['csharp', 'C#'], ['xml', 'HTML'], ['css', 'CSS'], ['sql', 'SQL'], ['bash', 'Terminal'], ['json', 'JSON'], ['plaintext', 'Texto']];
+  const RODA = { python: true, javascript: true };
   const ESP = { caneta: [0.0022, 0.0038, 0.0065], marca: [0.018, 0.028, 0.042] };
 
   // ------------------------------------------------------------------
@@ -301,7 +307,7 @@
   }
 
   function textoDaPagina(p) {
-    return (p.titulo || '') + ' ' + p.blocos.map((b) => b.t === 'texto' ? String(b.html || '').replace(/<[^>]+>/g, ' ') : b.t === 'checklist' ? (b.itens || []).map((i) => i.t).join(' ') : b.t === 'flashcards' ? (b.cards || []).map((c) => c.f + ' ' + c.v).join(' ') : b.t === 'arquivo' || b.t === 'imagem' ? (b.nome || b.legenda || '') : '').join(' ');
+    return (p.titulo || '') + ' ' + p.blocos.map((b) => b.t === 'texto' ? String(b.html || '').replace(/<[^>]+>/g, ' ') : b.t === 'checklist' ? (b.itens || []).map((i) => i.t).join(' ') : b.t === 'flashcards' ? (b.cards || []).map((c) => c.f + ' ' + c.v).join(' ') : b.t === 'arquivo' || b.t === 'imagem' ? (b.nome || b.legenda || '') : b.t === 'codigo' ? (b.codigo || '') : b.t === 'desafio' ? (b.enunciado || '') + ' ' + (b.codigo || '') : '').join(' ');
   }
 
   function telaLista() {
@@ -329,6 +335,7 @@
     const tipos = p.blocos.map((b) => b.t);
     if (tipos.some((t) => t === 'folha' && p.blocos.find((b) => b.t === 'folha' && b.fundo))) return ['pdf', '#FDE7E4', '#A33A2A'];
     if (tipos.includes('folha')) return ['folha', '#ECE9FF', '#3B2FA8'];
+    if (tipos.includes('codigo') || tipos.includes('desafio')) return ['codigo', '#1E1B3A', '#C9C4F0'];
     if (tipos.includes('quiz')) return ['quiz', '#FFF1DC', '#7A4A00'];
     if (tipos.includes('flashcards')) return ['flash', '#FFF1DC', '#7A4A00'];
     if (tipos.includes('imagem')) return ['imagem', '#DDF3EC', '#0E6B55'];
@@ -378,9 +385,9 @@
   }
 
   // ---------- página ----------
-  let ui = { modo: 'digitar', ferr: 'caneta', corCaneta: '#1E1B3A', corMarca: '#FFE066', esp: 1, emoji: '⭐', soCaneta: false, blocoAtual: null };
-  try { const s = JSON.parse(localStorage.getItem('estudos:cadernos-ui') || '{}'); Object.assign(ui, s, { blocoAtual: null }); } catch (e) { /* */ }
-  const guardarUi = () => { try { localStorage.setItem('estudos:cadernos-ui', JSON.stringify({ modo: ui.modo, ferr: ui.ferr, corCaneta: ui.corCaneta, corMarca: ui.corMarca, esp: ui.esp, emoji: ui.emoji, soCaneta: ui.soCaneta })); } catch (e) { /* */ } };
+  let ui = { modo: 'digitar', ferr: 'caneta', corCaneta: '#1E1B3A', corMarca: '#FFE066', esp: 1, emoji: '⭐', soCaneta: false, blocoAtual: null, zoom: 1 };
+  try { const s = JSON.parse(localStorage.getItem('estudos:cadernos-ui') || '{}'); Object.assign(ui, s, { blocoAtual: null }); ui.zoom = Math.min(4, Math.max(1, Number(ui.zoom) || 1)); } catch (e) { /* */ }
+  const guardarUi = () => { try { localStorage.setItem('estudos:cadernos-ui', JSON.stringify({ ultimaLang: ui.ultimaLang, modo: ui.modo, ferr: ui.ferr, corCaneta: ui.corCaneta, corMarca: ui.corMarca, esp: ui.esp, emoji: ui.emoji, soCaneta: ui.soCaneta, zoom: ui.zoom })); } catch (e) { /* */ } };
   let desfazer = [], refazer = [];
 
   function telaPagina(id) {
@@ -406,7 +413,8 @@
     if (ui.modo === 'digitar') {
       h += '<button class="fbtn" data-fmt="bold" aria-label="Negrito"><b>B</b></button><button class="fbtn" data-fmt="italic" aria-label="Itálico"><i>I</i></button><button class="fbtn" data-fmt="underline" aria-label="Sublinhado"><u>U</u></button>' +
         '<button class="fbtn" data-fmt="h3" aria-label="Título">H</button><button class="fbtn" data-fmt="insertUnorderedList" aria-label="Lista">' + svg('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>', 18) + '</button>' +
-        '<button class="fbtn" data-fmt="mark" aria-label="Destacar"><span style="background:#FFE066;padding:0 4px;border-radius:3px;color:#1E1B3A">A</span></button>';
+        '<button class="fbtn" data-fmt="mark" aria-label="Destacar"><span style="background:#FFE066;padding:0 4px;border-radius:3px;color:#1E1B3A">A</span></button>' +
+        '<button class="fbtn" data-fmt="code" aria-label="Código no meio do texto">' + svg(IC.codigo, 18) + '</button>';
     } else {
       [['caneta', 'Caneta'], ['marca', 'Marca-texto'], ['borracha', 'Borracha'], ['adesivo', 'Adesivo']].forEach((f) => {
         h += '<button class="fbtn' + (ui.ferr === f[0] ? ' on' : '') + '" data-c="ferr" data-v="' + f[0] + '" aria-label="' + f[1] + '" aria-pressed="' + (ui.ferr === f[0]) + '">' + (f[0] === 'adesivo' ? '<span style="font-size:18px">' + esc(ui.emoji) + '</span>' : svg(IC[f[0]], 18)) + '</button>';
@@ -420,6 +428,9 @@
       h += '<span class="sep"></span><button class="fbtn" data-c="desfazer" aria-label="Desfazer">' + svg(IC.desfazer, 18) + '</button><button class="fbtn" data-c="refazer" aria-label="Refazer">' + svg(IC.refazer, 18) + '</button>' +
         '<button class="fbtn' + (ui.soCaneta ? ' on' : '') + '" data-c="so-caneta" aria-label="Só a caneta escreve (o dedo rola a página)" title="Só a caneta escreve">' + svg(IC.mao, 18) + '</button>';
     }
+    if (editando && editando.blocos.some((b) => b.t === 'folha')) {
+      h += '<span class="sep"></span><button class="fbtn" data-c="zoom" data-v="-1" aria-label="Diminuir zoom">−</button><button class="fbtn zoom-txt" data-c="zoom" data-v="0" aria-label="Voltar o zoom para 100%" id="zoom-txt">' + Math.round(ui.zoom * 100) + '%</button><button class="fbtn" data-c="zoom" data-v="1" aria-label="Aumentar zoom">+</button>';
+    }
     h += '<span class="spacer"></span><button class="btn peq amarelo" data-c="inserir">+ Inserir</button></div>';
     return h;
   }
@@ -431,7 +442,7 @@
     if (b.t === 'texto') {
       h += '<div class="txt" contenteditable="true" data-txt="' + b.id + '" data-placeholder="Escreva aqui…">' + limparHTML(b.html) + '</div>';
     } else if (b.t === 'folha') {
-      h += '<div class="folha" data-folha="' + b.id + '" style="aspect-ratio:1/' + (b.prop || 1.414) + '"><canvas class="fundo"></canvas><canvas class="tinta"></canvas>' + (b.fundo ? '<span class="pdf-carregando">Carregando PDF…</span>' : '') + '</div>';
+      h += '<div class="folha-wrap" data-wrap="' + b.id + '"><div class="folha" data-folha="' + b.id + '" style="aspect-ratio:1/' + (b.prop || 1.414) + ';width:' + (ui.zoom * 100) + '%"><canvas class="fundo"></canvas><canvas class="tinta"></canvas>' + (b.fundo ? '<span class="pdf-carregando">Carregando PDF…</span>' : '') + '</div></div>';
       if (b.fundo) h += '<div class="tiny muted" style="text-align:right;padding-top:4px">' + esc(b.fundo.nome || 'PDF') + ' · página ' + b.fundo.pagina + '</div>';
     } else if (b.t === 'imagem') {
       h += '<figure><img data-arq-img="' + esc(b.arquivoId) + '" alt="' + esc(b.legenda || 'Imagem') + '"><figcaption><input data-campo="legenda" data-id="' + b.id + '" value="' + esc(b.legenda || '') + '" placeholder="Legenda (opcional)" aria-label="Legenda"></figcaption></figure>';
@@ -452,8 +463,21 @@
     } else if (b.t === 'flashcards') {
       const cards = b.cards || [];
       h += '<div class="row between"><span class="bold">' + svg(IC.flash, 18) + ' Flashcards</span><button class="btn peq amarelo" data-c="revisar" data-id="' + b.id + '" ' + (cards.filter((c) => c.f.trim()).length ? '' : 'disabled') + '>Revisar (' + cards.filter((c) => c.f.trim()).length + ')</button></div>' +
-        cards.map((c, j) => '<div class="fc-item"><input data-campo="fc-f" data-id="' + b.id + '" data-i="' + j + '" value="' + esc(c.f) + '" placeholder="Frente (pergunta)"><input data-campo="fc-v" data-id="' + b.id + '" data-i="' + j + '" value="' + esc(c.v) + '" placeholder="Verso (resposta)"><button class="icon-btn mini" data-c="fc-del" data-id="' + b.id + '" data-i="' + j + '" aria-label="Remover card">' + svg(C().I.x, 14) + '</button></div>').join('') +
+        '<label class="row tiny muted" style="gap:6px;margin-top:2px"><input type="checkbox" data-fc-codigo="' + b.id + '" ' + (b.codigo ? 'checked' : '') + ' style="width:18px;height:18px;accent-color:#5B4BDB">Cards com código</label>' +
+        cards.map((c, j) => '<div class="fc-item' + (b.codigo ? ' fc-cod' : '') + '">' + (b.codigo
+          ? '<textarea data-campo="fc-f" data-id="' + b.id + '" data-i="' + j + '" rows="3" spellcheck="false" placeholder="Frente (ex.: um trecho de código)">' + esc(c.f) + '</textarea><textarea data-campo="fc-v" data-id="' + b.id + '" data-i="' + j + '" rows="3" spellcheck="false" placeholder="Verso (o que ele faz)">' + esc(c.v) + '</textarea>'
+          : '<input data-campo="fc-f" data-id="' + b.id + '" data-i="' + j + '" value="' + esc(c.f) + '" placeholder="Frente (pergunta)"><input data-campo="fc-v" data-id="' + b.id + '" data-i="' + j + '" value="' + esc(c.v) + '" placeholder="Verso (resposta)">') +
+          '<button class="icon-btn mini" data-c="fc-del" data-id="' + b.id + '" data-i="' + j + '" aria-label="Remover card">' + svg(C().I.x, 14) + '</button></div>').join('') +
         '<button class="link small" data-c="fc-add" data-id="' + b.id + '">+ Card</button>';
+    } else if (b.t === 'codigo') {
+      h += editorCodigo(b, true);
+    } else if (b.t === 'desafio') {
+      h += '<div class="row" style="gap:8px"><span class="bold">' + svg(IC.desafio, 18) + ' Desafio</span>' + (b.resolvido ? '<span class="pill verde" style="padding:2px 8px;font-size:12px">resolvido</span>' : '') + '</div>' +
+        '<textarea class="dsf-enun" data-campo="dsf-enun" data-id="' + b.id + '" rows="2" placeholder="Enunciado. Ex.: escreva um código que mostre os números de 1 a 5">' + esc(b.enunciado || '') + '</textarea>' +
+        editorCodigo(b, false) +
+        '<label class="campo" style="margin-top:8px">Saída esperada<textarea class="dsf-esp" data-campo="dsf-esp" data-id="' + b.id + '" rows="3" spellcheck="false" placeholder="O que o código deve mostrar na tela">' + esc(b.esperado || '') + '</textarea></label>' +
+        '<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn peq amarelo" data-c="dsf-conferir" data-id="' + b.id + '">' + svg(IC.rodar, 14) + 'Conferir</button><span class="tiny muted">Python ou JavaScript · +10 XP na primeira vez do dia</span></div>' +
+        (b.resultado ? '<div class="' + (b.resultado.ok ? 'aviso' : 'erro') + '" style="margin-top:8px;display:block"><b>' + (b.resultado.ok ? 'Certinho!' : 'Ainda não.') + '</b>' + (b.resultado.ok ? '' : '<div class="dsf-dif"><span class="tiny bold">Esperado</span><pre>' + esc(b.esperado || '') + '</pre><span class="tiny bold">Seu código mostrou</span><pre>' + esc(b.resultado.saida || '(nada)') + '</pre></div>') + '</div>' : '');
     } else if (b.t === 'quiz') {
       const qs = b.perguntas || [];
       h += '<div class="row between"><input class="quiz-titulo" data-campo="quiz-titulo" data-id="' + b.id + '" value="' + esc(b.titulo || '') + '" placeholder="Nome do questionário"><button class="btn peq amarelo" data-c="treinar" data-id="' + b.id + '" ' + (qs.some(quizValida) ? '' : 'disabled') + '>Treinar</button></div>';
@@ -470,8 +494,163 @@
   }
   const quizValida = (q) => q.p.trim() && q.opcoes.filter((o) => o.trim()).length >= 2 && q.opcoes[q.certa] && q.opcoes[q.certa].trim();
 
+  // ------------------------------------------------------------------
+  // Código: editor com cores, rodar Python e JavaScript
+  // ------------------------------------------------------------------
+  function editorCodigo(b, comBarra) {
+    const lang = b.lang || 'python';
+    const linhas = String(b.codigo || '').split('\n').length;
+    const opcoes = (comBarra ? LINGUAGENS : LINGUAGENS.filter((l) => RODA[l[0]])).map((l) => '<option value="' + l[0] + '" ' + (l[0] === lang ? 'selected' : '') + '>' + l[1] + '</option>').join('');
+    let h = '<div class="code-topo"><select data-campo="code-lang" data-id="' + b.id + '" aria-label="Linguagem">' + opcoes + '</select><span class="spacer"></span>';
+    if (comBarra) {
+      h += '<button class="btn peq claro" data-c="code-copiar" data-id="' + b.id + '">' + svg(IC.copiar, 14) + 'Copiar</button>' +
+        (RODA[lang] ? '<button class="btn peq amarelo" data-c="code-rodar" data-id="' + b.id + '">' + svg(IC.rodar, 14) + 'Rodar</button>' : '');
+    } else {
+      h += '<button class="btn peq claro" data-c="code-rodar" data-id="' + b.id + '">' + svg(IC.rodar, 14) + 'Testar</button>';
+    }
+    h += '</div>';
+    h += '<div class="code-ed"><div class="code-gutter" aria-hidden="true" data-gutter="' + b.id + '">' + Array.from({ length: linhas }, (_, i) => i + 1).join('<br>') + '</div>' +
+      '<div class="code-area" data-code-area="' + b.id + '"><pre class="code-hl" aria-hidden="true"><code class="hljs" data-hl="' + b.id + '">' + esc(b.codigo || '') + '\n</code></pre>' +
+      '<textarea class="code-in" data-code="' + b.id + '" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Código" placeholder="' + (lang === 'python' ? 'print(&quot;olá&quot;)' : 'Escreva seu código aqui') + '">' + esc(b.codigo || '') + '</textarea></div></div>';
+    if (b.saida) h += '<pre class="code-saida' + (b.saida.erro ? ' erro-saida' : '') + '" data-saida="' + b.id + '">' + esc(b.saida.texto || '(sem saída)') + '</pre>';
+    else h += '<pre class="code-saida" data-saida="' + b.id + '" hidden></pre>';
+    return h;
+  }
+
+  let hljsPronto = null;
+  function carregarHljs() {
+    if (!hljsPronto) {
+      hljsPronto = new Promise((res) => {
+        if (window.hljs) { res(window.hljs); return; }
+        const sc = document.createElement('script');
+        sc.src = 'lib/highlight.min.js';
+        sc.onload = () => res(window.hljs || null);
+        sc.onerror = () => { hljsPronto = null; res(null); };
+        document.head.appendChild(sc);
+      });
+    }
+    return hljsPronto;
+  }
+  function colorir(id) {
+    const b = acharBloco(id); if (!b) return;
+    const el = document.querySelector('[data-hl="' + id + '"]');
+    const ta = document.querySelector('[data-code="' + id + '"]');
+    const g = document.querySelector('[data-gutter="' + id + '"]');
+    if (!el || !ta) return;
+    const codigo = ta.value;
+    const lang = b.lang || 'python';
+    let html = esc(codigo);
+    if (window.hljs && lang !== 'plaintext' && window.hljs.getLanguage(lang)) {
+      try { html = window.hljs.highlight(codigo, { language: lang, ignoreIllegals: true }).value; } catch (e) { /* sem cor */ }
+    }
+    el.innerHTML = html + '\n';
+    if (g) g.innerHTML = Array.from({ length: codigo.split('\n').length }, (_, i) => i + 1).join('<br>');
+    ajustarCodigo(id);
+  }
+  function ajustarCodigo(id) {
+    const ta = document.querySelector('[data-code="' + id + '"]');
+    const area = document.querySelector('[data-code-area="' + id + '"]');
+    if (!ta || !area) return;
+    const pre = area.querySelector('.code-hl');
+    pre.style.width = 'auto'; pre.style.height = 'auto';
+    ta.style.height = '0px'; ta.style.width = '0px';
+    const w = Math.max(area.clientWidth, pre.scrollWidth, ta.scrollWidth);
+    const h = Math.max(pre.scrollHeight, ta.scrollHeight, 44);
+    ta.style.width = w + 'px'; ta.style.height = h + 'px';
+    pre.style.width = w + 'px'; pre.style.height = h + 'px';
+  }
+  async function montarCodigos() {
+    const ids = $$('[data-code]').map((t) => t.dataset.code);
+    if (!ids.length) return;
+    ids.forEach(ajustarCodigo);
+    await carregarHljs();
+    ids.forEach(colorir);
+  }
+
+  // JavaScript roda numa caixinha isolada (iframe sem acesso ao app)
+  function rodarJS(codigo) {
+    return new Promise((res) => {
+      const fr = document.createElement('iframe');
+      fr.setAttribute('sandbox', 'allow-scripts');
+      fr.style.display = 'none';
+      const saida = [];
+      let fim = false, limite = null;
+      const acabar = (erro) => {
+        if (fim) return; fim = true;
+        window.removeEventListener('message', ouvir);
+        clearTimeout(limite);
+        setTimeout(() => fr.remove(), 50);
+        res({ texto: saida.join('\n'), erro: !!erro });
+      };
+      const ouvir = (ev) => {
+        if (ev.source !== fr.contentWindow || !ev.data || ev.data.__estudos !== 1) return;
+        if (ev.data.tipo === 'log') saida.push(String(ev.data.txt));
+        else if (ev.data.tipo === 'pronto') fr.contentWindow.postMessage({ __estudos: 1, codigo }, '*');
+        else if (ev.data.tipo === 'erro') { saida.push(String(ev.data.txt)); acabar(true); }
+        else if (ev.data.tipo === 'fim') setTimeout(() => acabar(false), 250);
+      };
+      window.addEventListener('message', ouvir);
+      limite = setTimeout(() => { saida.push('Parou: demorou mais de 5 segundos (será um loop infinito?)'); acabar(true); }, 5000);
+      fr.srcdoc = '<!doctype html><meta charset="utf-8"><script>' +
+        'const P=(t,x)=>parent.postMessage({__estudos:1,tipo:t,txt:x},"*");' +
+        'const F=a=>a.map(v=>{if(typeof v==="string")return v;try{return JSON.stringify(v)}catch(e){return String(v)}}).join(" ");' +
+        'console.log=(...a)=>P("log",F(a));console.info=console.log;console.warn=console.log;console.error=console.log;' +
+        'window.alert=m=>P("log",String(m));window.prompt=()=>null;' +
+        'window.onerror=(m,s,l)=>{P("erro",String(m)+(l?" (linha "+l+")":""));return true};' +
+        'window.addEventListener("unhandledrejection",e=>P("erro",String(e.reason)));' +
+        'window.addEventListener("message",async e=>{if(!e.data||e.data.__estudos!==1)return;try{const r=(0,eval)(e.data.codigo);if(r&&typeof r.then==="function")await r;P("fim")}catch(err){P("erro",(err&&err.name?err.name+": ":"")+(err&&err.message?err.message:String(err)))}});' +
+        'P("pronto");<\/script>';
+      document.body.appendChild(fr);
+    });
+  }
+
+  // Python roda no próprio navegador (Pyodide), num "trabalhador" separado para não travar o app
+  const PY_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+  let pyWorker = null, pyPronto = false;
+  function criarPyWorker() {
+    const fonte = 'let py=null;importScripts("' + PY_URL + 'pyodide.js");' +
+      'onmessage=async(e)=>{const out=[];try{if(!py){postMessage({tipo:"status",txt:"carregando"});py=await loadPyodide({indexURL:"' + PY_URL + '"});}' +
+      'postMessage({tipo:"status",txt:"pronto"});' +
+      'py.setStdout({batched:s=>out.push(s)});py.setStderr({batched:s=>out.push(s)});' +
+      'try{await py.loadPackagesFromImports(e.data.codigo)}catch(x){}' +
+      'const ns=py.globals.get("dict")();await py.runPythonAsync(e.data.codigo,{globals:ns});ns.destroy();postMessage({tipo:"fim",out:out.join("\\n")});}' +
+      'catch(err){let m=String(err&&err.message||err);const l=m.trim().split("\\n");const i=l.findIndex(x=>x.indexOf("File \\"<exec>\\"")>=0);m=(i>=0?l.slice(i):l.slice(-3)).join("\\n").replace(/File "<exec>", /g,"");if(/input\\(/.test(e.data.codigo))m="Dica: input() não funciona aqui, coloque os valores direto no código.\\n"+m;postMessage({tipo:"fim",out:out.join("\\n"),erro:m});}};';
+    const w = new Worker(URL.createObjectURL(new Blob([fonte], { type: 'text/javascript' })));
+    pyPronto = false;
+    return w;
+  }
+  function rodarPython(codigo, aoStatus) {
+    return new Promise((res) => {
+      if (!pyWorker) pyWorker = criarPyWorker();
+      const w = pyWorker;
+      let limite = null;
+      const parar = (msg) => { w.terminate(); if (pyWorker === w) pyWorker = null; res({ texto: msg, erro: true }); };
+      const armar = () => { clearTimeout(limite); limite = setTimeout(() => parar('Parou: demorou mais de 15 segundos (será um loop infinito?)'), 15000); };
+      if (pyPronto) armar(); else limite = setTimeout(() => parar('O Python demorou demais para carregar. Verifique a internet e tente de novo.'), 120000);
+      w.onmessage = (ev) => {
+        const d = ev.data;
+        if (d.tipo === 'status') {
+          if (d.txt === 'carregando' && aoStatus) aoStatus('Baixando o Python (só na primeira vez, uns 10 MB)…');
+          if (d.txt === 'pronto') { pyPronto = true; armar(); if (aoStatus) aoStatus('Rodando…'); }
+          return;
+        }
+        clearTimeout(limite);
+        res({ texto: [d.out, d.erro].filter(Boolean).join('\n'), erro: !!d.erro });
+      };
+      w.onerror = (ev) => { clearTimeout(limite); w.terminate(); if (pyWorker === w) pyWorker = null; res({ texto: 'Não foi possível carregar o Python (sem internet?). ' + (ev.message || ''), erro: true }); };
+      w.postMessage({ codigo });
+    });
+  }
+  async function executar(b, aoStatus) {
+    const lang = b.lang || 'python';
+    if (lang === 'javascript') return rodarJS(b.codigo || '');
+    if (lang === 'python') return rodarPython(b.codigo || '', aoStatus);
+    return { texto: 'Rodar só funciona com Python e JavaScript.', erro: true };
+  }
+  const normalizarSaida = (t) => String(t || '').replace(/\r/g, '').split('\n').map((l) => l.replace(/\s+$/, '')).join('\n').trim();
+
   // HTML seguro para os blocos de texto
-  const PERMITIDAS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'H3', 'UL', 'OL', 'LI', 'BR', 'P', 'DIV', 'MARK', 'SPAN']);
+  const PERMITIDAS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'H3', 'UL', 'OL', 'LI', 'BR', 'P', 'DIV', 'MARK', 'SPAN', 'CODE']);
   function limparHTML(html) {
     const tpl = document.createElement('template');
     tpl.innerHTML = String(html || '');
@@ -501,6 +680,7 @@
     if (!editando) return;
     $$('[data-txt]').forEach((el) => { const b = acharBloco(el.dataset.txt); if (b) b.html = limparHTML(el.innerHTML); });
     $$('[data-tb]').forEach((el) => { const b = acharBloco(el.dataset.tb); if (b && b.linhas[el.dataset.r]) b.linhas[el.dataset.r][el.dataset.col] = el.textContent; });
+    $$('[data-code]').forEach((el) => { const b = acharBloco(el.dataset.code); if (b) b.codigo = el.value; });
     const t = $('[data-pg-titulo]'); if (t) editando.titulo = t.value;
   }
 
@@ -534,45 +714,93 @@
     for (const img of $$('[data-arq-img]')) { const u = await urlDe(img.dataset.arqImg); if (u) img.src = u; else img.alt = 'Imagem indisponível sem internet'; }
     for (const au of $$('[data-arq-audio]')) { const u = await urlDe(au.dataset.arqAudio); if (u) au.src = u; }
     montarFolhas();
+    montarCodigos();
+    $$('.dsf-enun').forEach((t) => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; });
   }
 
   // ------------------------------------------------------------------
   // Folha para escrever à mão
   // ------------------------------------------------------------------
   const folhas = new Map();
-  let ro = null, io = null;
+  let ro = null, io = null, pinchando = false;
   function pararFolhas() { if (ro) ro.disconnect(); if (io) io.disconnect(); ro = null; io = null; folhas.clear(); }
+
+  // limita o tamanho do desenho para não estourar a memória do celular quando o zoom é grande
+  function dprPara(W, H) {
+    const base = Math.min(window.devicePixelRatio || 1, 2.5);
+    const max = Math.sqrt(10e6 / Math.max(1, W * H));
+    return Math.max(0.6, Math.min(base, max));
+  }
 
   function montarFolhas() {
     pararFolhas();
     if (!editando) return;
-    ro = new ResizeObserver((ents) => ents.forEach((e) => { const f = folhas.get(e.target.dataset.folha); if (f) dimensionar(f); }));
-    io = new IntersectionObserver((ents) => ents.forEach((e) => { const f = folhas.get(e.target.dataset.folha); if (f && e.isIntersecting && !f.fundoPronto) desenharFundo(f); }), { rootMargin: '600px 0px' });
+    ro = new ResizeObserver((ents) => { if (pinchando) return; ents.forEach((e) => { const f = folhas.get(e.target.dataset.folha); if (f) dimensionar(f); }); });
+    io = new IntersectionObserver((ents) => ents.forEach((e) => {
+      const f = folhas.get(e.target.dataset.folha); if (!f) return;
+      f.visivel = e.isIntersecting;
+      if (f.visivel) alocar(f); else liberar(f);
+    }), { rootMargin: '900px 0px' });
     $$('[data-folha]').forEach((el) => {
       const b = acharBloco(el.dataset.folha); if (!b) return;
-      const f = { el, b, fundo: el.querySelector('.fundo'), tinta: el.querySelector('.tinta'), W: 0, H: 0, fundoPronto: false, traco: null };
+      const f = { el, b, wrap: el.parentElement, fundo: el.querySelector('.fundo'), tinta: el.querySelector('.tinta'), W: 0, H: 0, dpr: 1, fundoPronto: false, alocado: false, visivel: false, traco: null };
       folhas.set(b.id, f);
       ligarCaneta(f);
       ro.observe(el); io.observe(el);
     });
   }
-  function dimensionar(f) {
+  function dimensionar(f, forcar) {
     const r = f.el.getBoundingClientRect();
     const W = Math.round(r.width), H = Math.round(r.height);
-    if (!W || (W === f.W && H === f.H)) return;
-    f.W = W; f.H = H;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    [f.tinta].forEach((cv) => { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); });
-    f.fundoPronto = false;
-    desenharTinta(f);
-    const vis = f.el.getBoundingClientRect();
-    if (vis.bottom > -600 && vis.top < window.innerHeight + 600) desenharFundo(f);
+    if (!W) return;
+    if (!forcar && W === f.W && H === f.H && f.alocado) return;
+    f.W = W; f.H = H; f.dpr = dprPara(W, H);
+    f.alocado = false;
+    if (f.visivel) alocar(f);
+  }
+  function alocar(f) {
+    if (!f.W) { const r = f.el.getBoundingClientRect(); f.W = Math.round(r.width); f.H = Math.round(r.height); f.dpr = dprPara(f.W, f.H); }
+    if (!f.W) return;
+    if (!f.alocado) {
+      f.tinta.width = Math.round(f.W * f.dpr); f.tinta.height = Math.round(f.H * f.dpr);
+      f.alocado = true; f.fundoPronto = false;
+      desenharTinta(f);
+    }
+    if (!f.fundoPronto) desenharFundo(f);
+  }
+  function liberar(f) {
+    if (!f.alocado && !f.fundoPronto) return;
+    f.tinta.width = 1; f.tinta.height = 1; f.fundo.width = 1; f.fundo.height = 1;
+    f.alocado = false; f.fundoPronto = false;
+  }
+
+  function aplicarZoom(novo, foco) {
+    novo = Math.min(4, Math.max(1, Math.round(novo * 100) / 100));
+    if (novo === ui.zoom) return;
+    const alvo = foco && foco.f ? foco.f : null;
+    let antes = null;
+    if (alvo) { const r = alvo.el.getBoundingClientRect(); antes = { fx: (foco.x - r.left) / r.width, fy: (foco.y - r.top) / r.height }; }
+    ui.zoom = novo;
+    folhas.forEach((f) => { f.el.style.width = (novo * 100) + '%'; });
+    if (alvo && antes) {
+      const r2 = alvo.el.getBoundingClientRect();
+      window.scrollBy(0, (r2.top + antes.fy * r2.height) - foco.y);
+      if (alvo.wrap) alvo.wrap.scrollLeft += (r2.left + antes.fx * r2.width) - foco.x;
+    }
+    const t = $('#zoom-txt'); if (t) t.textContent = Math.round(novo * 100) + '%';
+    guardarUi();
+  }
+  function zoomCentro(delta) {
+    let f = null, melhor = Infinity;
+    folhas.forEach((x) => { const r = x.el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - window.innerHeight / 2); if (r.bottom > 0 && r.top < window.innerHeight && d < melhor) { melhor = d; f = x; } });
+    const novo = delta === 0 ? 1 : ui.zoom * (delta > 0 ? 1.25 : 0.8);
+    aplicarZoom(novo, f ? { f, x: Math.max(f.wrap.getBoundingClientRect().left, 0) + Math.min(window.innerWidth, f.wrap.clientWidth) / 2, y: window.innerHeight / 2 } : null);
   }
 
   function desenharFundo(f) {
-    if (!f.W) return;
+    if (!f.W || !f.alocado) return;
     f.fundoPronto = true;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const dpr = f.dpr;
     const cv = f.fundo, W = f.W, H = f.H;
     if (f.b.fundo) { renderizarPdf(f); return; }
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
@@ -640,9 +868,10 @@
       const doc = await docPdf(f.b.fundo.arquivoId);
       const pg = await doc.getPage(f.b.fundo.pagina);
       const v1 = pg.getViewport({ scale: 1 });
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(f.dpr, 2);
       const vp = pg.getViewport({ scale: (f.W * dpr) / v1.width });
       const cv = f.fundo;
+      if (!f.alocado) { f.fundoPronto = false; return; }
       cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
       await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
       if (aviso) aviso.remove();
@@ -653,7 +882,8 @@
   }
 
   function desenharTinta(f) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    if (!f.alocado) return;
+    const dpr = f.dpr;
     const ctx = f.tinta.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, f.W, f.H);
@@ -691,17 +921,35 @@
 
   function ligarCaneta(f) {
     const cv = f.tinta;
-    let rolando = null;
+    let rolando = null, pinca = null;
+    const dedos = new Map();
     const pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / f.W, (e.clientY - r.top) / f.W, e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.5]; };
+    const iniciarPinca = () => {
+      const [a, b] = Array.from(dedos.values());
+      if (f.traco) { f.traco = null; desenharTinta(f); }
+      rolando = null;
+      pinca = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: ui.zoom, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+      pinchando = true;
+    };
+    cv.addEventListener('wheel', (e) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      aplicarZoom(ui.zoom * (e.deltaY < 0 ? 1.1 : 0.9), { f, x: e.clientX, y: e.clientY });
+    }, { passive: false });
     cv.addEventListener('pointerdown', (e) => {
       if (ui.modo !== 'escrever') return;
-      if (ui.soCaneta && e.pointerType === 'touch') { rolando = { y: e.clientY, id: e.pointerId }; return; }
+      if (e.pointerType === 'touch') {
+        dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (dedos.size === 2) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) { /* */ } iniciarPinca(); return; }
+        if (dedos.size > 2) return;
+      }
+      if (ui.soCaneta && e.pointerType === 'touch') { rolando = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { cv.setPointerCapture(e.pointerId); } catch (er) { /* */ } return; }
       e.preventDefault();
       ui.blocoAtual = f.b.id;
       try { cv.setPointerCapture(e.pointerId); } catch (er) { /* */ }
       const pt = pos(e);
       if (ui.ferr === 'adesivo') {
-        const a = { e: ui.emoji, x: pt[0], y: pt[1], s: 0.09 };
+        const a = { e: ui.emoji, x: pt[0], y: pt[1], s: Math.round((0.09 / ui.zoom) * 1000) / 1000 };
         (f.b.adesivos = f.b.adesivos || []).push(a);
         desfazer.push({ bid: f.b.id, lista: 'adesivos', tipo: 'add', item: a }); refazer = [];
         desenharTinta(f); gravarDepois(editando);
@@ -713,24 +961,44 @@
       if (ehMarca) desenharTinta(f);
     });
     cv.addEventListener('pointermove', (e) => {
-      if (rolando && e.pointerId === rolando.id) { window.scrollBy(0, rolando.y - e.clientY); rolando.y = e.clientY; return; }
+      if (dedos.has(e.pointerId)) dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinca && dedos.size >= 2) {
+        e.preventDefault();
+        const [a, b] = Array.from(dedos.values());
+        const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        window.scrollBy(0, pinca.my - my);
+        if (f.wrap) f.wrap.scrollLeft += pinca.mx - mx;
+        pinca.mx = mx; pinca.my = my;
+        aplicarZoom(pinca.z0 * d / pinca.d0, { f, x: mx, y: my });
+        return;
+      }
+      if (rolando && e.pointerId === rolando.id) { window.scrollBy(0, rolando.y - e.clientY); if (f.wrap) f.wrap.scrollLeft += rolando.x - e.clientX; rolando.y = e.clientY; rolando.x = e.clientX; return; }
       const tr = f.traco;
       if (!tr || e.pointerId !== tr.id) return;
       e.preventDefault();
       const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
       if (tr.borracha) { evs.forEach((ev) => apagarEm(f, pos(ev))); return; }
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      if (!f.alocado) return;
+      const dpr = f.dpr;
       const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       evs.forEach((ev) => {
         const pt = pos(ev).map((n) => Math.round(n * 10000) / 10000);
         const ult = tr.t.p[tr.t.p.length - 1];
-        if (Math.abs(pt[0] - ult[0]) + Math.abs(pt[1] - ult[1]) < 0.0012) return;
+        if (Math.abs(pt[0] - ult[0]) + Math.abs(pt[1] - ult[1]) < 0.0012 / ui.zoom) return;
         tr.t.p.push(pt);
       });
       if (tr.t.f === 'marca') { desenharTinta(f); desenharTraco(ctx, tr.t, f.W); }
       else { const n = tr.t.p.length; desenharTraco(ctx, { f: tr.t.f, c: tr.t.c, w: tr.t.w, p: tr.t.p.slice(Math.max(0, n - 3)) }, f.W); }
     });
     const fim = (e) => {
+      if (dedos.has(e.pointerId)) {
+        dedos.delete(e.pointerId);
+        if (pinca) {
+          if (dedos.size < 2) { pinca = null; pinchando = false; folhas.forEach((x) => dimensionar(x, true)); }
+          return;
+        }
+      }
       if (rolando && e.pointerId === rolando.id) { rolando = null; return; }
       const tr = f.traco;
       if (!tr || e.pointerId !== tr.id) return;
@@ -745,7 +1013,7 @@
     cv.addEventListener('pointercancel', fim);
   }
   function apagarEm(f, pt) {
-    const raio = 0.018;
+    const raio = 0.018 / ui.zoom;
     let mudou = false;
     ['tracos', 'adesivos'].forEach((lista) => {
       const arr = f.b[lista] || [];
@@ -803,6 +1071,7 @@
     h += sec('Escrever', [['texto', 'Texto', 'roxo'], ['folha', 'Folha para escrever', 'roxo']]);
     h += '<div class="tiny muted" style="margin-top:-4px">Modelo da folha: ' + MODELOS.map((m) => '<button class="chip-mod" data-c="ins-folha" data-v="' + m[0] + '">' + m[1] + '</button>').join(' ') + '</div>';
     h += sec('Anexar', [['pdf', 'PDF', 'verde', 'accept="application/pdf,.pdf"'], ['imagem', 'Imagem', 'verde', 'accept="image/*"'], ['camera', 'Escanear folha', 'verde', 'accept="image/*" capture="environment"'], ['arquivo', 'Qualquer arquivo', 'verde', 'multiple'], ['audio', 'Gravar áudio', 'verde'], ['link', 'Link ou vídeo', 'verde']]);
+    h += sec('Programação', [['codigo', 'Código', 'roxo'], ['desafio', 'Desafio de código', 'roxo'], ['flashcod', 'Flashcards de código', 'roxo', '', 'flash']]);
     h += sec('Estudar e criar', [['flashcards', 'Flashcards', 'amarelo', '', 'flash'], ['quiz', 'Questionário', 'amarelo'], ['checklist', 'Checklist', 'rosa', '', 'check'], ['tabela', 'Tabela', 'rosa'], ['adesivo', 'Adesivos', 'rosa']]);
     C().abrirModal(h);
   }
@@ -874,7 +1143,7 @@
       h += '<div class="col" style="align-items:center;text-align:center;gap:10px;padding:10px 0"><div class="display" style="font-size:30px">' + r.acertos + ' de ' + r.fila.length + '</div><div class="muted">' + (r.acertos === r.fila.length ? 'Gabaritou!' : 'Bora revisar de novo depois.') + '</div>' + (ganho ? '<div class="pill amarelo">+' + ganho + ' XP</div>' : '<div class="small muted">XP de revisão deste baralho já contou hoje.</div>') + '</div><button class="btn bloco" data-c="revisar" data-id="' + r.bid + '">Revisar de novo</button>';
     } else {
       const c = r.fila[r.i];
-      h += '<div class="small muted">' + (r.i + 1) + ' de ' + r.fila.length + '</div><button class="flashcard' + (r.virado ? ' virado' : '') + '" data-c="virar">' + '<span class="tiny muted">' + (r.virado ? 'Resposta' : 'Pergunta · toque para virar') + '</span><span class="fc-texto">' + esc(r.virado ? (c.v || '(sem resposta)') : c.f) + '</span></button>';
+      h += '<div class="small muted">' + (r.i + 1) + ' de ' + r.fila.length + '</div><button class="flashcard' + (r.virado ? ' virado' : '') + '" data-c="virar">' + '<span class="tiny muted">' + (r.virado ? 'Resposta' : 'Pergunta · toque para virar') + '</span>' + (acharBloco(r.bid) && acharBloco(r.bid).codigo ? '<pre class="fc-pre">' + esc(r.virado ? (c.v || '(sem resposta)') : c.f) + '</pre>' : '<span class="fc-texto">' + esc(r.virado ? (c.v || '(sem resposta)') : c.f) + '</span>') + '</button>';
       if (r.virado) h += '<div class="grid2"><button class="btn perigo" data-c="rev-resp" data-v="0">Errei</button><button class="btn" style="background:var(--verde)" data-c="rev-resp" data-v="1">Acertei</button></div>';
     }
     C().abrirModal(h);
@@ -1014,6 +1283,7 @@
     'so-caneta': () => { ui.soCaneta = !ui.soCaneta; guardarUi(); const pb = $('#pg-blocos'); if (pb) pb.classList.toggle('so-caneta', ui.soCaneta); trocarBarra(); C().toast(ui.soCaneta ? 'Só a caneta escreve. Use o dedo para rolar.' : 'Dedo e caneta escrevem'); },
     'escolher-adesivo': () => modalAdesivo(),
     'usar-adesivo': (el) => { ui.emoji = el.dataset.v; ui.ferr = 'adesivo'; ui.modo = 'escrever'; guardarUi(); C().fecharModal(); rerenderPagina(); },
+    'zoom': (el) => zoomCentro(Number(el.dataset.v)),
     'desfazer': () => { const op = desfazer.pop(); if (op) { aplicarOp(op, true); refazer.push(op); } },
     'refazer': () => { const op = refazer.pop(); if (op) { aplicarOp(op, false); desfazer.push(op); } },
     'inserir': () => modalInserir(),
@@ -1024,6 +1294,9 @@
       else if (v === 'audio') modalAudio();
       else if (v === 'link') modalLink();
       else if (v === 'flashcards') inserirBlocos([{ id: uid(), t: 'flashcards', cards: [{ f: '', v: '' }] }]);
+      else if (v === 'codigo') { ui.modo = 'digitar'; guardarUi(); inserirBlocos([{ id: uid(), t: 'codigo', lang: ui.ultimaLang || 'python', codigo: '' }]); }
+      else if (v === 'desafio') { ui.modo = 'digitar'; guardarUi(); inserirBlocos([{ id: uid(), t: 'desafio', lang: ui.ultimaLang === 'javascript' ? 'javascript' : 'python', enunciado: '', codigo: '', esperado: '' }]); }
+      else if (v === 'flashcod') inserirBlocos([{ id: uid(), t: 'flashcards', codigo: true, cards: [{ f: '', v: '' }] }]);
       else if (v === 'quiz') inserirBlocos([{ id: uid(), t: 'quiz', titulo: '', perguntas: [{ p: '', opcoes: ['', '', '', ''], certa: 0 }] }]);
       else if (v === 'checklist') inserirBlocos([{ id: uid(), t: 'checklist', itens: [{ t: '', ok: false }] }]);
       else if (v === 'tabela') inserirBlocos([{ id: uid(), t: 'tabela', linhas: [['', '', ''], ['', '', ''], ['', '', '']] }]);
@@ -1085,6 +1358,35 @@
     'treinar': (el) => { gravarAgora(); abrirQuiz(el.dataset.id); },
     'qz-responder': (el) => { if (!qz || qz.resp != null) return; qz.resp = Number(el.dataset.v); if (qz.resp === qz.qs[qz.i].certa) qz.acertos++; desenharQuiz(); },
     'qz-prox': () => { if (!qz) return; qz.i++; qz.resp = null; desenharQuiz(); },
+    'code-copiar': async (el) => {
+      const b = acharBloco(el.dataset.id); if (!b) return;
+      try { await navigator.clipboard.writeText(b.codigo || ''); C().toast('Código copiado'); }
+      catch (e) { const ta = document.querySelector('[data-code="' + b.id + '"]'); if (ta) { ta.focus(); ta.select(); } C().toast('Selecionei o código: use Ctrl+C para copiar'); }
+    },
+    'code-rodar': async (el) => {
+      const b = acharBloco(el.dataset.id); if (!b) return;
+      const out = document.querySelector('[data-saida="' + b.id + '"]');
+      if (!RODA[b.lang || 'python']) { C().toast('Rodar só funciona com Python e JavaScript'); return; }
+      el.disabled = true;
+      if (out) { out.hidden = false; out.className = 'code-saida'; out.textContent = 'Rodando…'; }
+      const r = await executar(b, (msg) => { if (out) out.textContent = msg; });
+      el.disabled = false;
+      b.saida = { texto: r.texto, erro: !!r.erro };
+      if (out) { out.textContent = r.texto || '(sem saída)'; out.className = 'code-saida' + (r.erro ? ' erro-saida' : ''); }
+      gravarDepois(editando);
+    },
+    'dsf-conferir': async (el) => {
+      const b = acharBloco(el.dataset.id); if (!b) return;
+      if (!(b.esperado || '').trim()) { C().toast('Escreva a saída esperada primeiro'); return; }
+      el.disabled = true; el.textContent = 'Conferindo…';
+      const r = await executar(b);
+      const ok = !r.erro && normalizarSaida(r.texto) === normalizarSaida(b.esperado);
+      b.resultado = { ok, saida: r.texto };
+      b.saida = null;
+      if (ok) { b.resolvido = true; const g = darXP(b, 'desafio', 10, 'Desafio de código'); C().toast(g ? 'Certinho! +' + g + ' XP' : 'Certinho!'); }
+      gravarPagina(editando);
+      rerenderPagina();
+    },
     'gravar': () => alternarGravacao(),
     'cancelar-audio': () => { if (gravador) { gravador.cancelado = true; try { gravador.rec.stop(); } catch (e) { /* */ } } C().fecharModal(); }
   };
@@ -1112,6 +1414,7 @@
     try {
       if (cmd === 'h3') { const atual = document.queryCommandValue('formatBlock'); document.execCommand('formatBlock', false, /h3/i.test(atual) ? 'div' : 'h3'); }
       else if (cmd === 'mark') document.execCommand('hiliteColor', false, '#FFE066');
+      else if (cmd === 'code') { const sel = String(window.getSelection() || ''); document.execCommand('insertHTML', false, '<code>' + esc(sel || 'código') + '</code>&nbsp;'); }
       else document.execCommand(cmd, false, null);
     } catch (er) { /* */ }
     const ativo = document.activeElement && document.activeElement.closest('[data-txt]');
@@ -1131,6 +1434,7 @@
     if (el.matches('[data-pg-titulo]')) { editando.titulo = el.value.slice(0, 120); gravarDepois(editando); return; }
     if (el.dataset.txt) { const b = acharBloco(el.dataset.txt); if (b) { b.html = el.innerHTML; gravarDepois(editando); } return; }
     if (el.dataset.tb) { const b = acharBloco(el.dataset.tb); if (b && b.linhas[el.dataset.r]) { b.linhas[el.dataset.r][el.dataset.col] = el.textContent; gravarDepois(editando); } return; }
+    if (el.dataset.code) { const b = acharBloco(el.dataset.code); if (b) { b.codigo = el.value; colorir(b.id); gravarDepois(editando); } return; }
     const campo = el.dataset.campo;
     if (!campo) return;
     const b = acharBloco(el.dataset.id); if (!b) return;
@@ -1142,6 +1446,8 @@
     else if (campo === 'quiz-titulo') b.titulo = el.value;
     else if (campo === 'qz-p') b.perguntas[i].p = el.value;
     else if (campo === 'qz-o') b.perguntas[i].opcoes[Number(el.dataset.k)] = el.value;
+    else if (campo === 'dsf-enun') { b.enunciado = el.value; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+    else if (campo === 'dsf-esp') b.esperado = el.value;
     if (b.t === 'flashcards') {
       const n = b.cards.filter((c) => c.f.trim()).length;
       const bt = document.querySelector('[data-c="revisar"][data-id="' + b.id + '"]');
@@ -1157,6 +1463,29 @@
   document.addEventListener('keydown', (e) => {
     if (!editando) return;
     const el = e.target;
+    if (el.dataset && el.dataset.code && (e.key === 'Tab' || e.key === 'Enter') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const ini = el.selectionStart, fimSel = el.selectionEnd, v = el.value;
+      const py = (acharBloco(el.dataset.code) || {}).lang === 'python';
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        if (e.shiftKey) {
+          const li = v.lastIndexOf('\n', ini - 1) + 1;
+          const tira = v.slice(li, li + 4).match(/^ {1,4}/);
+          if (tira) { el.value = v.slice(0, li) + v.slice(li + tira[0].length); el.selectionStart = el.selectionEnd = Math.max(li, ini - tira[0].length); }
+        } else {
+          const n = py ? '    ' : '  ';
+          el.value = v.slice(0, ini) + n + v.slice(fimSel); el.selectionStart = el.selectionEnd = ini + n.length;
+        }
+      } else {
+        e.preventDefault();
+        const li = v.lastIndexOf('\n', ini - 1) + 1;
+        let ind = (v.slice(li, ini).match(/^[ \t]*/) || [''])[0];
+        if (/[:{(\[]\s*$/.test(v.slice(li, ini))) ind += py ? '    ' : '  ';
+        el.value = v.slice(0, ini) + '\n' + ind + v.slice(fimSel); el.selectionStart = el.selectionEnd = ini + 1 + ind.length;
+      }
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
     if (e.key === 'Enter' && el.dataset && el.dataset.campo === 'ck') { e.preventDefault(); acoes['ck-add']({ dataset: { id: el.dataset.id } }); }
     if (e.key === 'Enter' && el.dataset && el.dataset.campo === 'fc-v') { e.preventDefault(); acoes['fc-add']({ dataset: { id: el.dataset.id } }); }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && ui.modo === 'escrever' && !el.closest('[contenteditable],input,textarea')) { e.preventDefault(); acoes[e.shiftKey ? 'refazer' : 'desfazer'](); }
@@ -1167,6 +1496,8 @@
     if (el.dataset.ck) { const b = acharBloco(el.dataset.ck); if (b) { b.itens[Number(el.dataset.i)].ok = el.checked; const t = el.parentElement.querySelector('.ck-txt'); if (t) t.classList.toggle('feito', el.checked); gravarDepois(editando); } return; }
     if (el.dataset.qzCerta) { const b = acharBloco(el.dataset.qzCerta); if (b) { b.perguntas[Number(el.dataset.i)].certa = Number(el.dataset.k); gravarPagina(editando); const bt = document.querySelector('[data-c="treinar"][data-id="' + b.id + '"]'); if (bt) bt.disabled = !b.perguntas.some(quizValida); } return; }
     if (el.dataset.rc === 'categoriaId' && rasc) { rasc.categoriaId = el.value; return; }
+    if (el.dataset.campo === 'code-lang') { const b = acharBloco(el.dataset.id); if (b) { lerTextosAbertos(); b.lang = el.value; ui.ultimaLang = el.value; guardarUi(); b.saida = null; gravarPagina(editando); rerenderPagina(); } return; }
+    if (el.dataset.fcCodigo) { const b = acharBloco(el.dataset.fcCodigo); if (b) { lerTextosAbertos(); b.codigo = el.checked; gravarPagina(editando); rerenderPagina(); } return; }
     const tipo = el.dataset.carq;
     if (!tipo || !el.files || !el.files.length) return;
     const arquivos = Array.from(el.files);

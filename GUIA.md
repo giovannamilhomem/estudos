@@ -104,6 +104,13 @@ Depois de instalado, abra o app pelo ícone e toque em **Ajustes › Permitir no
 - **Escrever à mão:** toque em **Escrever** no topo da página. Tem caneta, marca-texto, borracha, adesivos (emoji), desfazer e refazer.
   - No iPad com Apple Pencil, ligue o botão da mãozinha: só a caneta escreve e o dedo rola a página.
 - **PDF:** cada página do PDF vira uma folha onde você escreve por cima.
+- **Zoom na folha:** use a pinça com dois dedos (dois dedos também arrastam a folha), os botões **− 100% +** na barra ou Ctrl + rodinha do mouse no computador. Tocar em **100%** volta ao normal.
+- **Programação:** em **Inserir › Programação** tem:
+  - **Código:** cores por linguagem, números de linha e botão Copiar. Python e JavaScript também têm o botão Rodar.
+  - **Desafio de código:** você escreve o enunciado e a saída esperada, e o botão Conferir diz se o código está certo (+10 XP).
+  - **Flashcards de código.**
+  - No texto, o botão `</>` marca um trecho como código.
+  - Na primeira vez que você rodar Python, o app baixa uns 10 MB. Depois fica rápido.
 - **Questionários e flashcards** dão XP uma vez por dia cada um.
 - **Onde ficam os arquivos:** com o Supabase ligado, PDFs, fotos e áudios ficam na sua conta, até 50 MB por arquivo. No plano grátis cabe 1 GB no total.
 
