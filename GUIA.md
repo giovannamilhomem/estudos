@@ -106,6 +106,18 @@ Depois de instalado, abra o app pelo ícone e toque em **Ajustes › Permitir no
 - **Tempo estimado:** cada tarefa pode ter um tempo, e o Planner mostra quanto do dia já está planejado.
 - **Meta por dia da semana:** em **Meta do dia › Editar › Uma por dia**.
 
+## Novidades da versão 1.5
+
+- **Ícone novo** (broto com relógio). No iPhone, apague o app da tela inicial e adicione de novo para o ícone trocar.
+- **Provas e prazos:** Planner › "Provas e prazos" (ou "+ Prova ou prazo" no dia). Escolha o tipo (prova, trabalho acadêmico, projeto, tarefa de casa, apresentação, entrega), a data e, se quiser, a hora e a categoria. Aparece no Início com a contagem ("Amanhã", "Em 8 dias"), com um pontinho no dia da semana do Planner, e o app avisa 7, 3 e 1 dia antes e no dia. Ao criar, pode gerar tarefas de preparação no Planner.
+- **Resumo da semana:** aparece no Início no domingo (semana atual) e na segunda e terça (semana passada). Também em Estatísticas › Semana › "Ver o resumo desta semana". Tem o botão "Compartilhar imagem" (formato de story).
+- **Mapa mental:** Inserir › Mapa mental. Escreva em lista (uma ideia por linha; "Dentro →" ou Tab põe uma ideia dentro da outra) e veja como mapa. Toque numa ideia para editar, mudar a cor ou criar outra ligada a ela. Arraste para mudar de lugar; "Reorganizar" volta ao automático. No menu "…": virar flashcards e salvar como imagem.
+- **Escrever à mão:** caneta, lápis, caneta-tinteiro, marca-texto, formas (linha, seta, retângulo, círculo, balão, com ou sem preenchimento), texto digitado na folha, laço (circula para mover, pintar, duplicar ou apagar), borracha de traço inteiro ou só onde passar, adesivos (emojis e etiquetas como IMPORTANTE e REVISAR), 12 cores e qualquer outra cor no círculo colorido, 5 espessuras. "Forma auto": desenhe um círculo, retângulo ou linha e segure a caneta parada no fim, que ele vira uma forma perfeita. Cor do papel no menu "⋮" da folha.
+- **Zoom até 800%** na escrita (botões − e + ou pinça com dois dedos). Com zoom alto, o app desenha só a parte da folha que aparece na tela, por isso a escrita e os PDFs continuam nítidos.
+- **Seleção (laço):** modo **Livre** (contorne com o dedo ou a caneta, como o laço do Photoshop) ou **Retângulo**. Depois, arraste para mover, puxe a bolinha do canto para aumentar ou diminuir, ou use Pintar, Duplicar e Apagar. Dá para desfazer tudo.
+- **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
+- **Texto digitado:** riscado, título grande (H1) e subtítulo (H2), lista numerada, citação, cor do texto, marca-texto colorido e limpar formatação.
+
 ## Amigos (versão 1.4)
 
 **Uma vez só, no Supabase:** abra SQL Editor › New query, cole todo o arquivo `supabase-amigos.sql`, clique em **Run**. Pode rodar de novo sem problema.

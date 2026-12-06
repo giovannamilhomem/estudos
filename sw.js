@@ -1,5 +1,5 @@
 // Service worker: deixa o app abrir mesmo sem internet.
-const VERSAO = 'estudos-v1.4.1';
+const VERSAO = 'estudos-v1.5.1';
 const ARQUIVOS = [
   './',
   'index.html',
@@ -13,7 +13,9 @@ const ARQUIVOS = [
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
-  'icons/apple-touch-icon.png'
+  'icons/apple-touch-icon.png',
+  'icons/icon-maskable-512.png',
+  'icons/icon.svg'
 ];
 
 self.addEventListener('install', (e) => {
