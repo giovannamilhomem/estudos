@@ -118,6 +118,18 @@ Depois de instalado, abra o app pelo ícone e toque em **Ajustes › Permitir no
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, título grande (H1) e subtítulo (H2), lista numerada, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.6
+
+- **Modo escuro:** Ajustes › botão de sol e lua (também no rodapé do menu). Até você mexer nele, o app segue o modo do aparelho.
+- **Menu lateral:** botão de três tracinhos no Início, com todas as telas (inclusive Provas e prazos, Resumo da semana e Amigos).
+- **Exportar:** botão ⬇ na página ou no caderno. PDF (pela tela de impressão › Salvar como PDF) ou Markdown (.md).
+- **Instalar o app:** cartão em Ajustes, aparece quando o app ainda não está instalado.
+
+## Novidades da versão 1.5.2
+
+- **Modo claro ou escuro:** Ajustes › Aparência › Automático (segue o aparelho), Claro ou Escuro. A escolha vale para cada aparelho.
+- **Elementos novos do Uiverse.io:** caixa de marcar animada, interruptores em Ajustes, play/pause girando, rodinha de carregamento, coração nas reações, abas com fundo que desliza, dicas com o nome dos botões (segure o dedo no botão) e estampa Grade nas capas.
+
 ## Amigos (versão 1.4)
 
 **Uma vez só, no Supabase:** abra SQL Editor › New query, cole todo o arquivo `supabase-amigos.sql`, clique em **Run**. Pode rodar de novo sem problema.

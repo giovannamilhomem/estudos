@@ -10,6 +10,8 @@
   const svg = (inner, w) => C().svg(inner, w);
   const LIMITE_ARQUIVO = 50 * 1024 * 1024;
 
+  // caixa de marcar animada (baseada em Uiverse.io, por andrew-manzyk)
+  const CK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="1.5" width="21" height="21" rx="5" ry="5" stroke-width="3"></rect><polyline points="7 10 12 16 22 2" stroke-width="4"></polyline></g></svg>';
   const IC = {
     texto: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
     folha: '<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
@@ -42,7 +44,7 @@
     mao: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3 14a1.5 1.5 0 0 1 2.5-1.7L8 15"/>'
   };
 
-  const ESTAMPAS = [['lisa', 'Lisa'], ['bolinha', 'Bolinha'], ['listra', 'Listra'], ['xadrez', 'Xadrez'], ['foto', 'Foto']];
+  const ESTAMPAS = [['lisa', 'Lisa'], ['bolinha', 'Bolinha'], ['listra', 'Listra'], ['xadrez', 'Xadrez'], ['grade', 'Grade'], ['foto', 'Foto']];
   const MODELOS = [['lisa', 'Lisa'], ['pautada', 'Pautada'], ['quadriculada', 'Quadriculada'], ['pontilhada', 'Pontilhada'], ['cornell', 'Cornell']];
   const EMOJIS_PADRAO = ['📚', '🩺', '🧠', '✏️', '💡', '🎮', '🎨', '🧪', '🌍', '💻', '🌿', '☕', '⭐', '❤️', '🎵', '📐'];
   const CORES_TINTA = ['#1E1B3A', '#6B6880', '#FFFFFF', '#5B4BDB', '#2F6FB5', '#0E8FA3', '#1E7A4F', '#7CB342', '#E08A00', '#C2412F', '#C2417A', '#8B5A2B'];
@@ -276,6 +278,8 @@
     let s = 'background-color:' + cor + ';';
     if (est === 'bolinha') s += 'background-image:radial-gradient(rgba(255,255,255,.32) 2.5px,transparent 3px);background-size:18px 18px;';
     if (est === 'listra') s += 'background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.2) 0 10px,transparent 10px 20px);';
+    // grade dupla baseada em Uiverse.io, por kennyotsu-monochromia
+    if (est === 'grade') s += 'background-image:linear-gradient(0deg,transparent 24%,rgba(255,255,255,.22) 25%,rgba(255,255,255,.22) 26%,transparent 27%,transparent 74%,rgba(255,255,255,.22) 75%,rgba(255,255,255,.22) 76%,transparent 77%,transparent),linear-gradient(90deg,transparent 24%,rgba(255,255,255,.22) 25%,rgba(255,255,255,.22) 26%,transparent 27%,transparent 74%,rgba(255,255,255,.22) 75%,rgba(255,255,255,.22) 76%,transparent 77%,transparent);background-size:44px 44px;';
     if (est === 'xadrez') s += 'background-image:linear-gradient(rgba(255,255,255,.15) 50%,transparent 50%),linear-gradient(90deg,rgba(255,255,255,.15) 50%,transparent 50%);background-size:28px 28px;';
     return s;
   }
@@ -302,7 +306,7 @@
   function render(param) {
     editando = null;
     pararFolhas();
-    if (!pronto) { iniciar(usuario); return '<h1>Cadernos</h1><div class="vazio">Abrindo seus cadernos…</div>'; }
+    if (!pronto) { iniciar(usuario); return '<h1>Cadernos</h1><div class="vazio carregando"><span class="giro grande" aria-hidden="true"></span>Abrindo seus cadernos…</div>'; }
     if (param && param.indexOf('caderno-') === 0) return telaCaderno(param.slice(8));
     if (param && param.indexOf('pagina-') === 0) return telaPagina(param.slice(7));
     return telaLista();
@@ -367,7 +371,7 @@
     const c = acharCaderno(id);
     if (!c || c.apagado) return '<div class="row"><a class="icon-btn" href="#cadernos" aria-label="Voltar">' + svg(C().I.back) + '</a><h1>Caderno não encontrado</h1></div>';
     const lista = paginasDe(id);
-    let h = '<div class="row"><a class="icon-btn" href="#cadernos" aria-label="Voltar aos cadernos">' + svg(C().I.back) + '</a><h1 style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(c.nome) + '</h1><button class="btn peq claro" data-c="editar-capa" data-id="' + c.id + '">Editar capa</button></div>';
+    let h = '<div class="row"><a class="icon-btn" href="#cadernos" aria-label="Voltar aos cadernos">' + svg(C().I.back) + '</a><h1 style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(c.nome) + '</h1><button class="icon-btn" data-c="exportar-caderno" data-id="' + c.id + '" aria-label="Exportar caderno (PDF ou Markdown)">' + svg('<path d="M12 4v11M7 10l5 5 5-5M5 19h14"/>', 20) + '</button><button class="btn peq claro" data-c="editar-capa" data-id="' + c.id + '">Editar capa</button></div>';
     h += '<div class="caderno-topo">' + capaHTML(c, true) + '<div class="col" style="flex:1;gap:8px"><div class="small muted">' + lista.length + (lista.length === 1 ? ' página' : ' páginas') + '</div>' +
       '<button class="btn bloco" data-c="nova-pagina" data-id="' + c.id + '" data-tipo="texto">' + svg(IC.texto, 18) + 'Página para digitar</button>' +
       '<button class="btn bloco claro" data-c="nova-pagina" data-id="' + c.id + '" data-tipo="folha">' + svg(IC.folha, 18) + 'Folha para escrever</button>' +
@@ -401,7 +405,8 @@
     const S = C().S;
     let h = '<div class="pg-topo"><a class="icon-btn" href="#caderno-' + p.cadernoId + '" aria-label="Voltar ao caderno">' + svg(C().I.back) + '</a>' +
       '<input class="pg-titulo" data-pg-titulo value="' + esc(p.titulo) + '" placeholder="Título da página" aria-label="Título da página">' +
-      (S.atual ? '<a href="#timer" class="pill" style="background:var(--noite);color:#fff">' + svg(C().I.clock, 14) + '<span id="vivo-mini">…</span></a>' : '') + '</div>';
+      (S.atual ? '<a href="#timer" class="pill" style="background:var(--noite);color:#fff">' + svg(C().I.clock, 14) + '<span id="vivo-mini">…</span></a>' : '') +
+      '<button class="icon-btn" data-c="exportar-pagina" data-id="' + p.id + '" aria-label="Exportar página (PDF ou Markdown)">' + svg('<path d="M12 4v11M7 10l5 5 5-5M5 19h14"/>', 20) + '</button></div>';
     h += '<div class="row between"><span class="tiny muted">' + esc(cad ? cad.nome : '') + '</span><div class="seg" style="width:220px" role="group" aria-label="Modo"><button class="' + (ui.modo === 'digitar' ? 'on' : '') + '" data-c="modo" data-v="digitar" aria-pressed="' + (ui.modo === 'digitar') + '">Digitar</button><button class="' + (ui.modo === 'escrever' ? 'on' : '') + '" data-c="modo" data-v="escrever" aria-pressed="' + (ui.modo === 'escrever') + '">Escrever</button></div></div>';
     h += '<div class="pg-blocos' + (ui.modo === 'escrever' ? ' escrevendo' : '') + (ui.soCaneta ? ' so-caneta' : '') + '" id="pg-blocos">';
     p.blocos.forEach((b, i) => { h += blocoHTML(b, i, p); });
@@ -503,7 +508,7 @@
     } else if (b.t === 'mapa') {
       h += mapaHTML(b);
     } else if (b.t === 'folha') {
-      h += '<div class="folha-wrap" data-wrap="' + b.id + '"><div class="folha" data-folha="' + b.id + '" style="aspect-ratio:1/' + (b.prop || 1.414) + ';width:' + (ui.zoom * 100) + '%"><canvas class="fundo"></canvas><canvas class="tinta"></canvas>' + (b.fundo ? '<span class="pdf-carregando">Carregando PDF…</span>' : '') + '</div></div>';
+      h += '<div class="folha-wrap" data-wrap="' + b.id + '"><div class="folha" data-folha="' + b.id + '" style="aspect-ratio:1/' + (b.prop || 1.414) + ';width:' + (ui.zoom * 100) + '%"><canvas class="fundo"></canvas><canvas class="tinta"></canvas>' + (b.fundo ? '<span class="pdf-carregando"><span class="giro" aria-hidden="true"></span> Carregando PDF…</span>' : '') + '</div></div>';
       if (b.fundo) h += '<div class="tiny muted" style="text-align:right;padding-top:4px">' + esc(b.fundo.nome || 'PDF') + ' · página ' + b.fundo.pagina + '</div>';
     } else if (b.t === 'imagem') {
       h += '<figure><img data-arq-img="' + esc(b.arquivoId) + '" alt="' + esc(b.legenda || 'Imagem') + '"><figcaption><input data-campo="legenda" data-id="' + b.id + '" value="' + esc(b.legenda || '') + '" placeholder="Legenda (opcional)" aria-label="Legenda"></figcaption></figure>';
@@ -515,7 +520,7 @@
       const url = /^https?:\/\//i.test(b.url || '') ? b.url : '';
       h += '<div class="anexo"><span class="ic-quad" style="background:#E2EEFA;color:#1F4F86">' + svg(IC.link, 20) + '</span><span style="flex:1;min-width:0">' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" class="bold" style="color:var(--roxo-link);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(b.titulo || url) + '</a><span class="small muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(url) + '</span>' : '<span class="muted">Link inválido</span>') + '</span></div>';
     } else if (b.t === 'checklist') {
-      h += (b.itens || []).map((it, j) => '<div class="ck-item"><input type="checkbox" class="check" data-ck="' + b.id + '" data-i="' + j + '" ' + (it.ok ? 'checked' : '') + ' aria-label="Concluído"><input class="ck-txt' + (it.ok ? ' feito' : '') + '" data-campo="ck" data-id="' + b.id + '" data-i="' + j + '" value="' + esc(it.t) + '" placeholder="Item"><button class="icon-btn mini" data-c="ck-del" data-id="' + b.id + '" data-i="' + j + '" aria-label="Remover item">' + svg(C().I.x, 14) + '</button></div>').join('') +
+      h += (b.itens || []).map((it, j) => '<div class="ck-item"><span class="ck"><input type="checkbox" class="check" data-ck="' + b.id + '" data-i="' + j + '" ' + (it.ok ? 'checked' : '') + ' aria-label="Concluído">' + CK_SVG + '</span><input class="ck-txt' + (it.ok ? ' feito' : '') + '" data-campo="ck" data-id="' + b.id + '" data-i="' + j + '" value="' + esc(it.t) + '" placeholder="Item"><button class="icon-btn mini" data-c="ck-del" data-id="' + b.id + '" data-i="' + j + '" aria-label="Remover item">' + svg(C().I.x, 14) + '</button></div>').join('') +
         '<button class="link small" data-c="ck-add" data-id="' + b.id + '">+ Item</button>';
     } else if (b.t === 'tabela') {
       const L = b.linhas || [['', ''], ['', '']];
@@ -524,7 +529,7 @@
     } else if (b.t === 'flashcards') {
       const cards = b.cards || [];
       h += '<div class="row between"><span class="bold">' + svg(IC.flash, 18) + ' Flashcards</span><button class="btn peq amarelo" data-c="revisar" data-id="' + b.id + '" ' + (cards.filter((c) => c.f.trim()).length ? '' : 'disabled') + '>Revisar (' + cards.filter((c) => c.f.trim()).length + ')</button></div>' +
-        '<label class="row tiny muted" style="gap:6px;margin-top:2px"><input type="checkbox" data-fc-codigo="' + b.id + '" ' + (b.codigo ? 'checked' : '') + ' style="width:18px;height:18px;accent-color:#5B4BDB">Cards com código</label>' +
+        '<label class="row tiny muted" style="gap:6px;margin-top:2px"><span class="ck peq"><input type="checkbox" class="check" data-fc-codigo="' + b.id + '" ' + (b.codigo ? 'checked' : '') + '>' + CK_SVG + '</span>Cards com código</label>' +
         cards.map((c, j) => '<div class="fc-item' + (b.codigo ? ' fc-cod' : '') + '">' + (b.codigo
           ? '<textarea data-campo="fc-f" data-id="' + b.id + '" data-i="' + j + '" rows="3" spellcheck="false" placeholder="Frente (ex.: um trecho de código)">' + esc(c.f) + '</textarea><textarea data-campo="fc-v" data-id="' + b.id + '" data-i="' + j + '" rows="3" spellcheck="false" placeholder="Verso (o que ele faz)">' + esc(c.v) + '</textarea>'
           : '<input data-campo="fc-f" data-id="' + b.id + '" data-i="' + j + '" value="' + esc(c.f) + '" placeholder="Frente (pergunta)"><input data-campo="fc-v" data-id="' + b.id + '" data-i="' + j + '" value="' + esc(c.v) + '" placeholder="Verso (resposta)">') +
@@ -1023,6 +1028,178 @@
       e.preventDefault(); document.execCommand('insertText', false, '\n' + nivel);
     }
   });
+
+  // ------------------------------------------------------------------
+  // Exportar página ou caderno (PDF pela impressão, ou Markdown)
+  // ------------------------------------------------------------------
+  let exportPend = null;
+  function modalExportar(tipo, id) {
+    exportPend = { tipo, id, formato: 'pdf', respostas: true };
+    const nome = tipo === 'pagina' ? ((paginas.get(id) || {}).titulo || 'Sem título') : ((acharCaderno(id) || {}).nome || 'Caderno');
+    const temQuiz = (tipo === 'pagina' ? [paginas.get(id)] : paginasDe(id)).some((p) => p && p.blocos.some((b) => b.t === 'quiz'));
+    C().abrirModal('<div class="row between"><h2>Exportar ' + (tipo === 'pagina' ? 'página' : 'caderno') + '</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(C().I.x) + '</button></div>' +
+      '<div class="small muted">' + esc(nome) + '</div>' +
+      '<div class="exp-opcoes">' +
+      '<button class="exp-op on" data-c="exp-formato" data-v="pdf"><span class="exp-ic">PDF</span><span><b>PDF</b><br><span class="small muted">Do jeito que está no caderno, com escrita à mão, imagens e PDFs. Abre a tela de impressão: escolha "Salvar como PDF".</span></span></button>' +
+      '<button class="exp-op" data-c="exp-formato" data-v="md"><span class="exp-ic" style="background:#E2EEFA;color:#1F4F86">MD</span><span><b>Markdown (.md)</b><br><span class="small muted">Só o texto, para Notion, Obsidian ou GitHub. Desenhos e imagens entram como um aviso.</span></span></button>' +
+      '</div>' +
+      (temQuiz ? '<label class="row small" style="gap:10px"><span class="ck"><input type="checkbox" class="check" data-exp-resp checked>' + CK_SVG + '</span><span style="flex:1">Mostrar as respostas certas dos questionários</span></label>' : '') +
+      '<div class="exp-acao">' + C().botaoBaixar('exp-ir', 'Exportar') + '<span class="small muted" id="exp-status" aria-live="polite">Toque para exportar</span></div>');
+  }
+  const paginasExport = () => exportPend.tipo === 'pagina' ? [paginas.get(exportPend.id)].filter(Boolean) : paginasDe(exportPend.id);
+  const nomeArquivo = (t) => String(t || 'estudos').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase().slice(0, 60) || 'estudos';
+
+  // --- Markdown ---
+  function htmlParaMd(html) {
+    const tpl = document.createElement('template'); tpl.innerHTML = limparHTML(html || '');
+    const inline = (no) => Array.from(no.childNodes).map((n) => {
+      if (n.nodeType === 3) return n.textContent.replace(/ /g, ' ');
+      if (n.nodeType !== 1) return '';
+      const t = inline(n);
+      switch (n.tagName) {
+        case 'B': case 'STRONG': return t.trim() ? '**' + t + '**' : t;
+        case 'I': case 'EM': return t.trim() ? '*' + t + '*' : t;
+        case 'S': return t.trim() ? '~~' + t + '~~' : t;
+        case 'U': return '<u>' + t + '</u>';
+        case 'CODE': return '`' + t + '`';
+        case 'MARK': return t.trim() ? '==' + t + '==' : t;
+        case 'BR': return '\n';
+        default: return t;
+      }
+    }).join('');
+    const out = [];
+    const bloco = (n) => {
+      if (n.nodeType === 3) { const t = n.textContent.trim(); if (t) out.push(t); return; }
+      if (n.nodeType !== 1) return;
+      const tag = n.tagName;
+      if (tag === 'H2') out.push('### ' + inline(n).trim());
+      else if (tag === 'H3') out.push('#### ' + inline(n).trim());
+      else if (tag === 'BLOCKQUOTE') out.push(inline(n).trim().split('\n').map((l) => '> ' + l).join('\n'));
+      else if (tag === 'UL' || tag === 'OL') out.push(Array.from(n.children).map((li, i) => (tag === 'OL' ? (i + 1) + '. ' : '- ') + inline(li).trim()).join('\n'));
+      else if (tag === 'DIV' || tag === 'P') { if (Array.from(n.children).some((c) => /^(UL|OL|H2|H3|BLOCKQUOTE|DIV|P)$/.test(c.tagName))) Array.from(n.childNodes).forEach(bloco); else { const t = inline(n).trim(); if (t) out.push(t); } }
+      else { const t = inline({ childNodes: [n] }).trim(); if (t) out.push(t); }
+    };
+    // texto solto no começo vira um parágrafo
+    let solto = [];
+    const fecharSolto = () => { const t = solto.map((n) => inline({ childNodes: [n] })).join('').trim(); if (t) out.push(t); solto = []; };
+    Array.from(tpl.content.childNodes).forEach((n) => { if (n.nodeType === 3 || /^(B|STRONG|I|EM|S|U|CODE|MARK|SPAN|BR)$/.test(n.tagName || '')) solto.push(n); else { fecharSolto(); bloco(n); } });
+    fecharSolto();
+    return out.join('\n\n');
+  }
+  function blocoMd(b, resp) {
+    const cerca = (lang, txt) => '```' + (lang || '') + '\n' + String(txt || '').replace(/\n+$/, '') + '\n```';
+    switch (b.t) {
+      case 'texto': return htmlParaMd(b.html);
+      case 'mapa': { const ls = []; const andar = (no, d) => { ls.push('  '.repeat(d) + '- ' + no.txt); (no.filhos || []).forEach((f) => andar(f, d + 1)); }; andar(b.raiz, 0); return '**Mapa mental**\n\n' + ls.join('\n'); }
+      case 'folha': { const txts = (b.adesivos || []).filter((a) => a.k === 'txt' || a.k === 'etq').map((a) => '- ' + a.txt.replace(/\n/g, ' ')); return '*(Folha escrita à mão' + (b.fundo ? ' sobre o PDF "' + (b.fundo.nome || 'PDF') + '", página ' + b.fundo.pagina : '') + '. Veja a versão em PDF.)*' + (txts.length ? '\n\nTextos na folha:\n' + txts.join('\n') : ''); }
+      case 'imagem': return '*(Imagem' + (b.legenda ? ': ' + b.legenda : '') + ')*';
+      case 'arquivo': return '📎 ' + (b.nome || 'Arquivo');
+      case 'audio': return '🎧 ' + (b.nome || 'Áudio');
+      case 'link': return /^https?:\/\//i.test(b.url || '') ? '[' + (b.titulo || b.url) + '](' + b.url + ')' : (b.titulo || '');
+      case 'checklist': return (b.itens || []).map((it) => '- [' + (it.ok ? 'x' : ' ') + '] ' + it.txt).join('\n');
+      case 'tabela': { const L = b.linhas || []; if (!L.length) return ''; const linha = (r) => '| ' + r.map((c) => String(c || '').replace(/\|/g, '\\|').replace(/\n/g, ' ')).join(' | ') + ' |'; return [linha(L[0]), '| ' + L[0].map(() => '---').join(' | ') + ' |'].concat(L.slice(1).map(linha)).join('\n'); }
+      case 'flashcards': return '**Flashcards**\n\n' + (b.cards || []).filter((c) => (c.f || '').trim()).map((c, i) => b.codigo ? (i + 1) + '. Frente:\n\n' + cerca('', c.f) + '\n\n   Verso: ' + c.v : (i + 1) + '. **' + c.f + '** — ' + c.v).join('\n');
+      case 'codigo': return cerca(b.lang, b.codigo) + (b.saida && b.saida.texto ? '\n\nSaída:\n\n' + cerca('', b.saida.texto) : '');
+      case 'desafio': return '**Desafio:** ' + (b.enunciado || '') + '\n\n' + cerca(b.lang, b.codigo) + (b.esperado ? '\n\nSaída esperada:\n\n' + cerca('', b.esperado) : '');
+      case 'quiz': return '**' + (b.titulo || 'Questionário') + '**\n\n' + (b.perguntas || []).filter((q) => q.p.trim()).map((q, i) => (i + 1) + '. ' + q.p + '\n' + q.opcoes.filter((o) => o.trim()).map((o) => '   - ' + (resp ? '[' + (q.opcoes[q.certa] === o ? 'x' : ' ') + '] ' : '') + o).join('\n')).join('\n');
+      default: return '';
+    }
+  }
+  function paginaMd(p, nivel, resp) {
+    const h = '#'.repeat(nivel);
+    return h + ' ' + (p.titulo || 'Sem título') + '\n\n' + p.blocos.map((b) => blocoMd(b, resp)).filter((x) => x && x.trim()).join('\n\n');
+  }
+  async function salvarArquivoTexto(nome, txt, tipo) {
+    const blob = new Blob([txt], { type: tipo });
+    const arq = new File([blob], nome, { type: tipo });
+    if (navigator.canShare && navigator.canShare({ files: [arq] }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) { try { await navigator.share({ files: [arq], title: nome }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+
+  // --- PDF (versão para impressão) ---
+  async function folhaComoImagem(b) {
+    const W = 1240, H = Math.round(W * (b.prop || 1.414));
+    const f = { b, W, H, dpr: 1, reg: { x: 0, y: 0, w: W, h: H, cheia: true }, alocado: true, fundo: document.createElement('canvas'), tinta: document.createElement('canvas'), el: document.createElement('div') };
+    f.tinta.width = W; f.tinta.height = H; f.tinta.style.cssText = '';
+    const final = document.createElement('canvas'); final.width = W; final.height = H;
+    const cx = final.getContext('2d');
+    if (b.fundo) {
+      try {
+        const doc = await docPdf(b.fundo.arquivoId); const pg = await doc.getPage(b.fundo.pagina);
+        const v1 = pg.getViewport({ scale: 1 }); const vp = pg.getViewport({ scale: W / v1.width });
+        f.fundo.width = W; f.fundo.height = H;
+        const c2 = f.fundo.getContext('2d'); c2.fillStyle = '#fff'; c2.fillRect(0, 0, W, H);
+        await pg.render({ canvasContext: c2, viewport: vp }).promise;
+      } catch (e) { const c2 = f.fundo.getContext('2d'); f.fundo.width = W; f.fundo.height = H; c2.fillStyle = '#fff'; c2.fillRect(0, 0, W, H); }
+    } else desenharFundo(f);
+    desenharTinta(f);
+    cx.drawImage(f.fundo, 0, 0, W, H); cx.drawImage(f.tinta, 0, 0, W, H);
+    return final.toDataURL('image/jpeg', 0.92);
+  }
+  async function blocoParaImpressao(b, resp) {
+    switch (b.t) {
+      case 'texto': return '<div class="ex-txt">' + limparHTML(b.html) + '</div>';
+      case 'mapa': return '<div class="ex-mapa">' + svgMapa(b, true) + '</div>';
+      case 'folha': return '<img class="ex-folha" src="' + (await folhaComoImagem(b)) + '" alt="Folha escrita à mão">';
+      case 'imagem': { const u = await urlDe(b.arquivoId); return u ? '<figure class="ex-fig"><img src="' + u + '" alt="' + esc(b.legenda || 'Imagem') + '">' + (b.legenda ? '<figcaption>' + esc(b.legenda) + '</figcaption>' : '') + '</figure>' : '<p class="ex-nota">(Imagem indisponível sem internet)</p>'; }
+      case 'arquivo': return '<p class="ex-anexo">📎 ' + esc(b.nome || 'Arquivo') + '</p>';
+      case 'audio': return '<p class="ex-anexo">🎧 ' + esc(b.nome || 'Áudio') + '</p>';
+      case 'link': return '<p class="ex-anexo">🔗 <b>' + esc(b.titulo || b.url || '') + '</b><br><span class="ex-url">' + esc(b.url || '') + '</span></p>';
+      case 'checklist': return '<ul class="ex-ck">' + (b.itens || []).map((it) => '<li class="' + (it.ok ? 'ok' : '') + '"><span>' + (it.ok ? '☑' : '☐') + '</span>' + esc(it.txt) + '</li>').join('') + '</ul>';
+      case 'tabela': return '<table class="ex-tab">' + (b.linhas || []).map((r, i) => '<tr>' + r.map((c) => (i === 0 ? '<th>' : '<td>') + esc(c) + (i === 0 ? '</th>' : '</td>')).join('') + '</tr>').join('') + '</table>';
+      case 'flashcards': return '<div class="ex-titulo-bloco">Flashcards</div><table class="ex-tab ex-fc"><tr><th>Frente</th><th>Verso</th></tr>' + (b.cards || []).filter((c) => (c.f || '').trim()).map((c) => '<tr><td>' + (b.codigo ? '<pre>' + esc(c.f) + '</pre>' : esc(c.f)) + '</td><td>' + (b.codigo ? '<pre>' + esc(c.v) + '</pre>' : esc(c.v)) + '</td></tr>').join('') + '</table>';
+      case 'codigo': return '<pre class="ex-code"><span class="ex-lang">' + esc(b.lang || '') + '</span>' + esc(b.codigo || '') + '</pre>' + (b.saida && b.saida.texto ? '<pre class="ex-saida">' + esc(b.saida.texto) + '</pre>' : '');
+      case 'desafio': return '<div class="ex-titulo-bloco">Desafio</div><p>' + esc(b.enunciado || '') + '</p><pre class="ex-code">' + esc(b.codigo || '') + '</pre>' + (b.esperado ? '<div class="ex-titulo-bloco">Saída esperada</div><pre class="ex-saida">' + esc(b.esperado) + '</pre>' : '');
+      case 'quiz': return '<div class="ex-titulo-bloco">' + esc(b.titulo || 'Questionário') + '</div><ol class="ex-quiz">' + (b.perguntas || []).filter((q) => q.p.trim()).map((q) => '<li><b>' + esc(q.p) + '</b><ul>' + q.opcoes.map((o, k) => o.trim() ? '<li class="' + (resp && q.certa === k ? 'certa' : '') + '">' + esc(o) + (resp && q.certa === k ? ' ✓' : '') + '</li>' : '').join('') + '</ul></li>').join('') + '</ol>';
+      default: return '';
+    }
+  }
+  async function imprimir(pags, titulo, cad, resp, progresso) {
+    const total = Math.max(1, pags.reduce((n, p) => n + p.blocos.length, 0)); let feitos = 0;
+    let h = '';
+    if (cad && pags.length > 1) h += '<section class="ex-capa"><div class="ex-capa-livro">' + capaHTML(cad, true) + '</div><h1>' + esc(cad.nome) + '</h1><p>' + pags.length + ' páginas</p><ol class="ex-indice">' + pags.map((p) => '<li>' + esc(p.titulo || 'Sem título') + '</li>').join('') + '</ol></section>';
+    for (const p of pags) {
+      let corpo = '';
+      for (const b of p.blocos) { corpo += '<div class="ex-bloco ex-' + b.t + '">' + (await blocoParaImpressao(b, resp)) + '</div>'; feitos++; if (progresso) progresso(0.95 * feitos / total); }
+      h += '<section class="ex-pagina"><h1>' + esc(p.titulo || 'Sem título') + '</h1>' + (cad && pags.length === 1 ? '<div class="ex-sub">' + esc(cad.nome) + '</div>' : '') + corpo + '</section>';
+    }
+    let el = document.getElementById('exportar');
+    if (!el) { el = document.createElement('div'); el.id = 'exportar'; document.body.appendChild(el); }
+    el.innerHTML = h;
+    await Promise.all(Array.from(el.querySelectorAll('img')).map((i) => (i.complete ? null : new Promise((ok) => { i.onload = ok; i.onerror = ok; }))));
+    const tituloAntes = document.title;
+    document.title = titulo;
+    document.body.classList.add('imprimindo');
+    const limpar = () => { document.body.classList.remove('imprimindo'); document.title = tituloAntes; el.innerHTML = ''; window.removeEventListener('afterprint', limpar); };
+    window.addEventListener('afterprint', limpar);
+    if (progresso) { progresso(1); await new Promise((ok) => setTimeout(ok, 380)); C().fecharModal(); }
+    try { window.print(); } catch (e) { limpar(); C().toast('Este navegador não deixou abrir a impressão'); }
+  }
+  async function exportarAgora() {
+    const ep = exportPend; if (!ep) return;
+    const chk = $('[data-exp-resp]'); ep.respostas = chk ? chk.checked : true;
+    lerTextosAbertos && editando && lerTextosAbertos();
+    const pags = paginasExport();
+    if (!pags.length) { C().toast('Nada para exportar ainda'); return; }
+    const cad = ep.tipo === 'pagina' ? acharCaderno(pags[0].cadernoId) : acharCaderno(ep.id);
+    const titulo = ep.tipo === 'pagina' ? (pags[0].titulo || 'Página') : (cad ? cad.nome : 'Caderno');
+    const btn = $('[data-c="exp-ir"]'), st = $('#exp-status');
+    if (btn && btn.disabled) return;
+    if (btn) btn.disabled = true;
+    const prog = (v) => { C().progressoBaixar(btn, v); if (st) st.textContent = v >= 1 ? 'Pronto!' : 'Preparando… ' + Math.round(v * 100) + '%'; };
+    prog(0.02);
+    await new Promise((ok) => setTimeout(ok, 120));
+    if (ep.formato === 'md') {
+      const md = ep.tipo === 'pagina' ? paginaMd(pags[0], 1, ep.respostas) : '# ' + titulo + '\n\n' + pags.map((p) => paginaMd(p, 2, ep.respostas)).join('\n\n---\n\n');
+      prog(1); await new Promise((ok) => setTimeout(ok, 450));
+      C().fecharModal();
+      await salvarArquivoTexto(nomeArquivo(titulo) + '.md', md + '\n', 'text/markdown');
+      return;
+    }
+    try { await imprimir(pags, titulo, cad, ep.respostas, prog); prog(1); } catch (e) { C().fecharModal(); C().toast('Não deu para preparar o PDF'); return; }
+    await new Promise((ok) => setTimeout(ok, 350));
+    C().fecharModal();
+  }
 
   // ------------------------------------------------------------------
   // Folha para escrever à mão
@@ -1757,7 +1934,7 @@
     h += '<div class="campo">Ícone (emoji)<div class="row"><span class="emoji-atual" id="emoji-atual">' + esc(c.emoji || '—') + '</span><input data-rc="emoji" placeholder="Toque e escolha no teclado de emojis" aria-label="Emoji" style="flex:1"></div><div class="emojis">' +
       EMOJIS_PADRAO.map((e) => '<button type="button" class="' + (c.emoji === e ? 'on' : '') + '" data-c="rc-emoji" data-v="' + e + '">' + e + '</button>').join('') + '<button type="button" data-c="rc-emoji" data-v="" style="font-size:12px">Sem</button></div></div>';
     h += '<div class="campo">Cor<div class="cores">' + C().PALETA.map((p) => '<button type="button" class="' + (c.cor === p.cor ? 'on' : '') + '" style="background:' + p.cor + '" data-c="rc-cor" data-v="' + p.cor + '" aria-label="' + p.nome + '"></button>').join('') + '</div></div>';
-    h += '<div class="campo">Estampa<div class="seg" style="grid-auto-flow:column">' + ESTAMPAS.map((e) => '<button type="button" class="' + (c.estampa === e[0] ? 'on' : '') + '" data-c="rc-estampa" data-v="' + e[0] + '">' + e[1] + '</button>').join('') + '</div></div>';
+    h += '<div class="campo">Estampa<div class="seg seg-3">' + ESTAMPAS.map((e) => '<button type="button" class="' + (c.estampa === e[0] ? 'on' : '') + '" data-c="rc-estampa" data-v="' + e[0] + '">' + e[1] + '</button>').join('') + '</div></div>';
     if (c.estampa === 'foto') h += '<label class="btn peq contorno" style="align-self:flex-start">' + svg(IC.imagem, 16) + (c.fotoId ? 'Trocar foto' : 'Escolher foto') + '<input type="file" accept="image/*" class="sr-only" data-carq="capa-foto"></label>';
     h += '<button class="btn bloco" data-c="salvar-capa">Salvar</button>';
     if (!c.novo) h += '<button class="btn perigo bloco" data-c="apagar-caderno">Apagar caderno</button>';
@@ -2045,6 +2222,10 @@
     'mno-filho': () => salvarNo('filho'),
     'mno-irmao': () => salvarNo('irmao'),
     'mno-apagar': async () => { salvarNo('apagar'); },
+    'exportar-pagina': (el) => { lerTextosAbertos(); gravarPagina(editando); modalExportar('pagina', el.dataset.id); },
+    'exportar-caderno': (el) => modalExportar('caderno', el.dataset.id),
+    'exp-formato': (el) => { if (exportPend) exportPend.formato = el.dataset.v; $$('.exp-op').forEach((b) => b.classList.toggle('on', b === el)); },
+    'exp-ir': () => exportarAgora(),
     'bloco-papel': (el) => { const b = acharBloco(el.dataset.id); if (!b) return; b.papel = el.dataset.v; gravarPagina(editando); C().fecharModal(); rerenderPagina(); },
     'so-caneta': () => { ui.soCaneta = !ui.soCaneta; guardarUi(); const pb = $('#pg-blocos'); if (pb) pb.classList.toggle('so-caneta', ui.soCaneta); trocarBarra(); C().toast(ui.soCaneta ? 'Só a caneta escreve. Use o dedo para rolar.' : 'Dedo e caneta escrevem'); },
     'escolher-adesivo': () => modalAdesivo(),
@@ -2136,8 +2317,9 @@
       const out = document.querySelector('[data-saida="' + b.id + '"]');
       if (!RODA[b.lang || 'python']) { C().toast('Rodar só funciona com Python e JavaScript'); return; }
       el.disabled = true;
-      if (out) { out.hidden = false; out.className = 'code-saida'; out.textContent = 'Rodando…'; }
-      const r = await executar(b, (msg) => { if (out) out.textContent = msg; });
+      const girando = (msg) => { if (out) out.innerHTML = '<span class="giro" aria-hidden="true"></span> ' + esc(msg); };
+      if (out) { out.hidden = false; out.className = 'code-saida'; girando('Rodando…'); }
+      const r = await executar(b, girando);
       el.disabled = false;
       b.saida = { texto: r.texto, erro: !!r.erro };
       if (out) { out.textContent = r.texto || '(sem saída)'; out.className = 'code-saida' + (r.erro ? ' erro-saida' : ''); }
@@ -2338,6 +2520,6 @@
   window.EstudosCadernos = {
     iniciar, render, depoisDeRender, sincronizar, enviar, gravarAgora,
     editando: () => !!editando,
-    paraTeste: { paginas, folhas, ui, acoes, limparHTML }
+    paraTeste: { paginas, folhas, ui, acoes, limparHTML, gravarPagina, rerenderPagina }
   };
 })();

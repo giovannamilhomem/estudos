@@ -5,7 +5,7 @@
   // ====================================================================
   const CFG = window.ESTUDOS_CONFIG || {};
   const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-  const VERSAO = '1.5.1';
+  const VERSAO = '1.6.0';
   const BASE_CHAVE = 'estudos:v1';
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -47,17 +47,63 @@
     { nome: 'Mostarda', cor: '#A86F14', claro: '#FBF0D9', escuro: '#6E4708' },
     { nome: 'Cinza', cor: '#5F5E5A', claro: '#EEEDE8', escuro: '#3F3E3A' }
   ];
-  const tons = (cor) => PALETA.find((p) => p.cor === cor) || PALETA[0];
+  // ---------- tema claro / escuro ----------
+  const temaEscuro = () => document.documentElement.getAttribute('data-tema-atual') === 'escuro';
+  const misturar = (a, b, t) => { const h = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)); const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join(''); };
+  const tonsEscuros = {};
+  const tons = (cor) => {
+    const p = PALETA.find((x) => x.cor === cor) || PALETA[0];
+    if (!temaEscuro()) return p;
+    return tonsEscuros[p.cor] || (tonsEscuros[p.cor] = Object.assign({}, p, { claro: misturar(p.cor, '#1D1A33', 0.74), escuro: misturar(p.cor, '#FFFFFF', 0.5) }));
+  };
+  function lerTema() { try { return localStorage.getItem('estudos:tema') || 'auto'; } catch (e) { return 'auto'; } }
+  function aplicarTema() {
+    const t = lerTema();
+    const escuro = t === 'escuro' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-tema-atual', escuro ? 'escuro' : 'claro');
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', escuro ? '#121022' : '#5B4BDB');
+  }
+  aplicarTema();
+  // botão de baixar com anel de progresso (baseado em Uiverse.io, por stepan_4398)
+  let idAnel = 0;
+  function botaoBaixar(acao, rotulo, extra) {
+    const m = 'anel-' + (++idAnel);
+    return '<button class="baixar-btn" type="button" data-' + (acao.indexOf('exp-') === 0 ? 'c' : 'a') + '="' + acao + '" aria-label="' + esc(rotulo) + '"' + (extra || '') + '>' +
+      '<svg class="baixar-anel" viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="' + m + '"><circle cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="39.2 13.6" stroke-linecap="round"/></mask></defs>' +
+      '<circle class="baixar-trilha" cx="50" cy="50" r="42" stroke-dasharray="39.2 13.6" stroke-linecap="round"/><circle class="baixar-enche" cx="50" cy="50" r="42" mask="url(#' + m + ')"/></svg>' +
+      '<svg class="baixar-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>';
+  }
+  function progressoBaixar(btn, v) {
+    if (!btn) return; const c = btn.querySelector('.baixar-enche'); if (!c) return;
+    btn.classList.add('ativo'); c.style.strokeDashoffset = String(264 * (1 - Math.max(0, Math.min(1, v))));
+  }
+  // instalar o app (PWA)
+  let pedidoInstalar = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedidoInstalar = e; if (S && rota() === 'ajustes') render(); });
+  window.addEventListener('appinstalled', () => { pedidoInstalar = null; toast('App instalado!'); if (S && rota() === 'ajustes') render(); });
+  const appInstalado = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const ehIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // botão sol/lua (baseado em Uiverse.io, por metanef)
+  const SOL = '<svg class="ic-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  const LUA = '<svg class="ic-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+  const botaoTema = () => '<label class="tema-sw"><input type="checkbox" class="tema-chk" role="switch" data-input="tema-sw" aria-label="Modo escuro"' + (temaEscuro() ? ' checked' : '') + '><span class="tema-trilho">' + SOL + LUA + '</span></label>';
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (lerTema() === 'auto') { aplicarTema(); if (typeof render === 'function' && S) render(); } }); } catch (e) { /* navegador antigo */ }
 
   const svg = (inner, w) => '<svg viewBox="0 0 24 24" ' + (w ? 'width="' + w + '" height="' + w + '" ' : '') + 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+  // animação de carregamento .giro baseada em Uiverse.io, por Fernando-sv
+  const CORACAO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4,4C14.6,4,13,4.9,12,6.3C11,4.9,9.4,4,7.6,4C4.5,4,2,6.5,2,9.6C2,14,12,22,12,22s10-8,10-12.4C22,6.5,19.5,4,16.4,4z"/></svg>'; // coração baseado em Uiverse.io, por andrew-demchenk0
+  const LINHAS_MENU = '<span class="gaveta-linhas" aria-hidden="true"><span class="gl gl-1"></span><span class="gl gl-2"></span></span>'; // menu lateral baseado em Uiverse.io, por santhosh_2608
+  let ultimoPP = 0; // para a animação do play/pause (baseada em Uiverse.io, por catraco)
+  // caixa de marcar animada (baseada em Uiverse.io, por andrew-manzyk); interruptor .sw baseado em Uiverse.io, por RaspberryBee
+  const CK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="1.5" width="21" height="21" rx="5" ry="5" stroke-width="3"></rect><polyline points="7 10 12 16 22 2" stroke-width="4"></polyline></g></svg>';
   const I = {
     home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     caderno: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M12 8h4M12 12h4"/>',
     stats: '<path d="M6 20V12M12 20V5M18 20v-9"/>',
     trofeu: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 21h8M9 17h6"/>',
-    play: '<path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/>',
-    pause: '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/>',
+    play: '<path transform="translate(6.2 3) scale(0.0352)" d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z" fill="currentColor" stroke="none"/>',
+    pause: '<path transform="translate(6.4 3) scale(0.0352)" d="M48 64C21.5 64 0 85.5 0 112V400c0 26.5 21.5 48 48 48H80c26.5 0 48-21.5 48-48V112c0-26.5-21.5-48-48-48H48zm192 0c-26.5 0-48 21.5-48 48V400c0 26.5 21.5 48 48 48h32c26.5 0 48-21.5 48-48V112c0-26.5-21.5-48-48-48H240z" fill="currentColor" stroke="none"/>',
     stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
     chevR: '<path d="M9 5l7 7-7 7"/>',
@@ -657,7 +703,7 @@
     const nv = nivelDe(resumoXP().xp);
     const seq = sequenciaAtual();
     let h = '';
-    h += '<div class="row between topo-inicio"><div style="min-width:0"><div class="small muted">' + capital(DIAS_LONGOS[d.getDay()]) + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()] + '</div><h1>Oi' + (S.perfil.nome ? ', ' + esc(S.perfil.nome) : '') + '</h1></div>' +
+    h += '<div class="row between topo-inicio"><div class="row" style="gap:10px;min-width:0;align-items:center"><button class="gaveta-btn" data-a="menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="gaveta">' + LINHAS_MENU + '</button><div style="min-width:0"><div class="small muted">' + capital(DIAS_LONGOS[d.getDay()]) + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()] + '</div><h1>Oi' + (S.perfil.nome ? ', ' + esc(S.perfil.nome) : '') + '</h1></div></div>' +
       '<div class="row" style="gap:8px"><span class="pill amarelo">' + svg(I.flame, 16) + seq + (seq === 1 ? ' dia' : ' dias') + '</span><span class="pill roxo">Nv ' + nv.nivel + '</span>' +
       (amigosOk() ? '<a class="icon-btn" href="#amigos" aria-label="Amigos">' + svg(I.amigos) + '</a>' : '') + '<a class="icon-btn" href="#ajustes" aria-label="Ajustes">' + svg(I.gear) + '</a></div></div>';
 
@@ -735,7 +781,7 @@
     h += '<div class="xp-faixa">' + svg(I.star, 18) + '<span id="t-xp"></span></div>';
     h += '<div class="spacer"></div>';
     if (a.aguardando) { h += htmlFimPomodoro(true); return h; }
-    h += '<div class="row" style="justify-content:center;gap:16px"><button class="ctrl-grande" data-a="pausar" aria-label="' + (a.rodando ? 'Pausar' : 'Continuar') + '">' + svg(a.rodando ? I.pause : I.play) + '</button>' +
+    h += '<div class="row" style="justify-content:center;gap:16px"><button class="ctrl-grande" data-a="pausar" aria-label="' + (a.rodando ? 'Pausar' : 'Continuar') + '"><span class="pp-ic' + (Date.now() - ultimoPP < 700 ? ' gira' : '') + '">' + svg(a.rodando ? I.pause : I.play) + '</span></button>' +
       (pomo ? '<button class="ctrl-grande" data-a="pular" aria-label="Pular fase" title="Pular fase">' + svg(I.skip) + '</button>' : '') +
       '<button class="btn amarelo" style="height:72px;border-radius:999px;padding:0 28px" data-a="encerrar">' + svg(I.stop, 18) + 'Encerrar</button></div>';
     if (!a.rodando) h += '<div class="small" style="text-align:center;color:var(--noite-texto)">Pausado</div>';
@@ -807,7 +853,7 @@
     h += '<div class="grid2"><div class="caixa-escura"><div class="small">XP ganho</div><div class="display" style="font-size:24px;color:#FFD08A">+' + (xp + (bonus ? XP_META_DIA : 0)) + ' XP</div></div><div class="caixa-escura"><div class="small">Meta do dia</div><div class="display" style="font-size:24px;color:#fff">' + (!meta ? '—' : totalComEsta >= meta ? 'Batida!' : 'Faltam ' + fmtDur(meta - totalComEsta)) + '</div></div></div>';
     if (curta) h += '<div class="caixa-escura">Sessões com menos de 1 minuto não contam tempo, mas você pode salvar a anotação mesmo assim.</div>';
     const tarefa = p.tarefaId ? S.tarefas.find((t) => t.id === p.tarefaId && !t.feita) : null;
-    if (tarefa) h += '<label class="caixa-escura row" style="color:#fff;font-size:15px"><input type="checkbox" id="concluir-tarefa" class="check" checked style="accent-color:#8B7FEA"><span style="flex:1">Concluí a tarefa: <b>' + esc(tarefa.texto) + '</b></span></label>';
+    if (tarefa) h += '<label class="caixa-escura row" style="color:#fff;font-size:15px"><span class="ck claro"><input type="checkbox" id="concluir-tarefa" class="check" checked>' + CK_SVG + '</span><span style="flex:1">Concluí a tarefa: <b>' + esc(tarefa.texto) + '</b></span></label>';
     h += '<label class="campo" style="color:#fff">O que você fez nesta sessão?<textarea id="nota" placeholder="Ex.: li 2 artigos e fiz um resumo" style="background:var(--noite-2);border-color:var(--noite-3);color:#fff">' + esc(p.nota) + '</textarea></label>';
     h += '<div class="small" style="color:var(--noite-texto)">Vai para o seu diário, na aba Dia das estatísticas.</div>';
     h += '<div class="col"><div class="bold" style="font-size:15px">Como foi o foco?</div><div class="cfg-pomo" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
@@ -839,7 +885,7 @@
       '<div class="row" style="align-items:baseline;gap:6px"><span class="display" style="font-size:26px">' + fmtDur(tot) + '</span><span class="small muted">' + (meta ? 'de ' + fmtDur(meta) : 'sem meta neste dia') + '</span>' + (Array.isArray(S.metas.porDia) ? '<span class="tiny muted" style="margin-left:auto">meta de ' + DIAS_LONGOS[keyParaData(dia).getDay()] + '</span>' : '') + '</div>' +
       (meta ? '<div class="barra"><div style="width:' + clamp(100 * tot / meta, 0, 100).toFixed(1) + '%"></div></div>' : '') +
       (planejado ? '<div class="small ' + (meta && planejado > Math.max(0, meta - tot) ? '' : 'muted') + '" style="' + (meta && planejado > Math.max(0, meta - tot) ? 'color:var(--amarelo-texto);font-weight:700' : '') + '">Planejado nas tarefas: ' + fmtDur(planejado) + (meta ? (planejado > Math.max(0, meta - tot) ? ' · passa do que falta para a meta' : ' · cabe na meta') : '') + '</div>' : '') +
-      '<label class="row" style="border-top:1px solid var(--line-2);padding-top:10px;margin-top:4px;font-size:14px">' + svg(I.bell, 18) + '<span style="flex:1">Lembrete às <input type="time" value="' + esc(S.config.lembrete.hora) + '" data-input="lembrete-hora" style="border:1px solid var(--line);border-radius:8px;padding:2px 6px;font-weight:700" aria-label="Hora do lembrete"> se a meta não estiver batida</span><input type="checkbox" class="check" data-input="lembrete-ativo" ' + (S.config.lembrete.ativo ? 'checked' : '') + ' aria-label="Ligar lembrete"></label></div>';
+      '<label class="row" style="border-top:1px solid var(--line-2);padding-top:10px;margin-top:4px;font-size:14px">' + svg(I.bell, 18) + '<span style="flex:1">Lembrete às <input type="time" value="' + esc(S.config.lembrete.hora) + '" data-input="lembrete-hora" style="border:1px solid var(--line);border-radius:8px;padding:2px 6px;font-weight:700" aria-label="Hora do lembrete"> se a meta não estiver batida</span><span class="sw"><input type="checkbox" class="check" role="switch" data-input="lembrete-ativo" ' + (S.config.lembrete.ativo ? 'checked' : '') + ' aria-label="Ligar lembrete"><span class="sw-trilho" aria-hidden="true"></span></span></label></div>';
 
     const seg = segunda(keyParaData(dia));
     h += '<div class="card col"><div class="bold">Metas da semana por categoria</div>';
@@ -863,7 +909,7 @@
       const tt = info ? tons(info.cat.cor) : null;
       const atrasada = t.data < dia;
       const rodando = S.atual && S.atual.tarefaId === t.id;
-      h += '<div class="lista-item tarefa"><input type="checkbox" class="check" data-input="tarefa" data-id="' + t.id + '" ' + (t.feita ? 'checked' : '') + ' aria-label="Concluir: ' + esc(t.texto) + '">' +
+      h += '<div class="lista-item tarefa"><span class="ck"><input type="checkbox" class="check" data-input="tarefa" data-id="' + t.id + '" ' + (t.feita ? 'checked' : '') + ' aria-label="Concluir: ' + esc(t.texto) + '">' + CK_SVG + '</span>' +
         '<span style="flex:1;min-width:0"><span style="display:block;' + (t.feita ? 'text-decoration:line-through;color:var(--ink-3)' : '') + '">' + esc(t.texto) + '</span>' +
         '<span class="tarefa-meta">' + (atrasada ? '<span class="tag-atraso">de ' + (diaKey(addDias(keyParaData(dia), -1)) === t.data ? 'ontem' : keyParaData(t.data).getDate() + '/' + pad(keyParaData(t.data).getMonth() + 1)) + '</span>' : '') +
         (info ? '<span class="tiny" style="background:' + tt.claro + ';color:' + tt.escuro + ';padding:2px 8px;border-radius:999px">' + esc(info.assunto.nome) + '</span>' : '') +
@@ -970,7 +1016,7 @@
     let h = navPeriodo('stats-mes', capital(MESES[base.getMonth()]) + ' ' + base.getFullYear(), ui.statsMes < 0);
     h += '<div class="grid2"><div class="card"><div class="small muted">Total no mês</div><div class="display" style="font-size:24px">' + fmtDur(somaSeg(lista)) + '</div></div><div class="card"><div class="small muted">Dias estudados</div><div class="display" style="font-size:24px">' + estudados.length + ' de ' + nDias + '</div></div></div>';
     
-    const cores = ['#F1EFF7', '#CFC9FA', '#9A8FF0', '#5B4BDB'], txt = ['#6B6785', '#3B2FA8', '#1E1B3A', '#FFFFFF'];
+    const cores = temaEscuro() ? ['#26223F', '#3D3577', '#6C5FE0', '#A79DFF'] : ['#F1EFF7', '#CFC9FA', '#9A8FF0', '#5B4BDB'], txt = temaEscuro() ? ['#9C98B8', '#DCD8FF', '#FFFFFF', '#1E1B3A'] : ['#6B6785', '#3B2FA8', '#1E1B3A', '#FFFFFF'];
     h += '<div class="card"><div class="cal" style="margin-bottom:6px">' + ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((l) => '<div style="height:auto;color:var(--ink-2);font-size:11px">' + l + '</div>').join('') + '</div><div class="cal">';
     const vazios = (base.getDay() + 6) % 7;
     for (let i = 0; i < vazios; i++) h += '<div></div>';
@@ -1010,11 +1056,13 @@
   function telaAjustes() {
     const p = S.config.pomodoro;
     let h = '<div class="row"><a class="icon-btn" href="#inicio" aria-label="Voltar">' + svg(I.back) + '</a><h1>Ajustes</h1></div>';
+    if (!appInstalado()) h += '<div class="card row" style="gap:14px">' + botaoBaixar('instalar', 'Instalar o app neste aparelho') + '<span style="flex:1"><span class="bold">Instalar o app</span><br><span class="small muted">Fica com ícone na tela inicial, abre em tela cheia e funciona sem internet.</span></span></div>';
+    h += '<div class="card row between"><span class="bold">Modo escuro</span>' + botaoTema() + '</div>';
     h += '<div class="card col"><label class="campo">Seu nome<input data-input="nome" value="' + esc(S.perfil.nome) + '" placeholder="Como você quer ser chamada?" autocomplete="given-name"></label></div>';
     h += '<div class="card col"><div class="bold">Conta e sincronização</div>';
     if (SYNC_ATIVO) {
       h += '<div class="small">' + (Sync.user ? 'Conectada como <b>' + esc(Sync.user.email) + '</b>' : 'Sem conexão agora (usando os dados salvos neste aparelho).') + '</div>' +
-        '<div class="small muted" id="sync-status">' + esc(Sync.textoStatus()) + '</div>' +
+        '<div class="small muted" id="sync-status">' + (Sync.status === 'enviando' ? '<span class="giro" aria-hidden="true"></span> ' : '') + esc(Sync.textoStatus()) + '</div>' +
         '<div class="row"><button class="btn peq claro" data-a="sincronizar">Sincronizar agora</button><button class="btn peq contorno" data-a="sair">Sair</button></div>';
     } else {
       h += '<div class="small">Modo local: tudo fica salvo só neste aparelho e navegador. Para usar o mesmo progresso no iPhone, no tablet e no computador (e para a dupla), siga o GUIA que veio com o app para ligar a sincronização com o Supabase.</div>';
@@ -1022,8 +1070,8 @@
     h += '</div>';
     h += '<div class="card col"><div class="bold">Pomodoro padrão</div><div class="grid2">' +
       [['foco', 'Foco (min)', 1, 180], ['pausa', 'Pausa (min)', 1, 60], ['longa', 'Pausa longa (min)', 1, 90], ['ciclos', 'Pausa longa a cada', 2, 12]].map((c) => '<label class="campo">' + c[1] + '<input type="number" inputmode="numeric" min="' + c[2] + '" max="' + c[3] + '" value="' + p[c[0]] + '" data-cfg-pomo="' + c[0] + '"></label>').join('') + '</div>' +
-      '<label class="row" style="font-size:14px"><span style="flex:1">Manter a tela ligada durante a sessão</span><input type="checkbox" class="check" data-input="tela-ligada" ' + (S.config.telaLigada ? 'checked' : '') + '></label>' +
-      '<label class="row" style="font-size:14px"><span style="flex:1">Tocar alarme no fim do pomodoro e do intervalo</span><input type="checkbox" class="check" data-input="alarme" ' + (S.config.alarme !== false ? 'checked' : '') + '></label>' +
+      '<label class="row" style="font-size:14px"><span style="flex:1">Manter a tela ligada durante a sessão</span><span class="sw"><input type="checkbox" class="check" role="switch" data-input="tela-ligada" ' + (S.config.telaLigada ? 'checked' : '') + '><span class="sw-trilho" aria-hidden="true"></span></span></label>' +
+      '<label class="row" style="font-size:14px"><span style="flex:1">Tocar alarme no fim do pomodoro e do intervalo</span><span class="sw"><input type="checkbox" class="check" role="switch" data-input="alarme" ' + (S.config.alarme !== false ? 'checked' : '') + '><span class="sw-trilho" aria-hidden="true"></span></span></label>' +
       '<button class="btn peq claro" style="align-self:flex-start" data-a="testar-alarme">Testar alarme</button></div>';
     h += '<div class="card col"><div class="bold">Notificações</div><div class="small muted">Para o aviso de fim de pomodoro e o lembrete da meta aparecerem quando o app está em segundo plano.</div><button class="btn peq claro" data-a="permitir-notif">Permitir notificações</button></div>';
     h += '<div class="card col"><div class="bold">Importar plano de estudos</div><div class="small muted">Coloca no Planner as tarefas de um plano (arquivo .estudos.json) e cria a categoria, os assuntos e a meta semanal dele.</div>' +
@@ -1045,7 +1093,7 @@
       (criar ? '<label class="campo">Seu nome<input name="nome" autocomplete="given-name" required></label>' : '') +
       '<label class="campo">E-mail<input name="email" type="email" autocomplete="email" placeholder="voce@email.com" required></label>' +
       '<label class="campo">Senha<input name="senha" type="password" autocomplete="' + (criar ? 'new-password' : 'current-password') + '" minlength="6" required></label>' +
-      '<button class="btn bloco" type="submit" ' + (ui.carregando ? 'disabled' : '') + '>' + (ui.carregando ? 'Aguarde…' : criar ? 'Criar conta' : 'Entrar') + '</button>' +
+      '<button class="btn bloco" type="submit" ' + (ui.carregando ? 'disabled' : '') + '>' + (ui.carregando ? '<span class="giro" aria-hidden="true"></span>' + (criar ? 'Criando conta…' : 'Entrando…') : criar ? 'Criar conta' : 'Entrar') + '</button>' +
       (!criar ? '<button type="button" class="link" data-a="esqueci">Esqueci a senha</button>' : '') +
       '</form></div>';
   }
@@ -1148,7 +1196,7 @@
     const t = tipoPrazo(p.tipo), c = contagem(p);
     const cat = S.categorias.find((x) => x.id === p.categoriaId);
     return '<div class="pz-item' + (p.feito ? ' feito' : '') + '" style="--pz:' + t[3] + '">' +
-      (compacta ? '' : '<input type="checkbox" class="check" data-input="prazo-feito" data-id="' + p.id + '" ' + (p.feito ? 'checked' : '') + ' aria-label="Marcar como feito: ' + esc(p.titulo) + '">') +
+      (compacta ? '' : '<span class="ck"><input type="checkbox" class="check" data-input="prazo-feito" data-id="' + p.id + '" ' + (p.feito ? 'checked' : '') + ' aria-label="Marcar como feito: ' + esc(p.titulo) + '">' + CK_SVG + '</span>') +
       '<button class="pz-corpo" data-a="prazo-editar" data-id="' + p.id + '"><span class="pz-emoji" aria-hidden="true">' + t[2] + '</span><span style="flex:1;min-width:0"><span class="pz-titulo">' + esc(p.titulo) + '</span>' +
       '<span class="tiny muted">' + t[1] + ' · ' + dataCurta(p.data) + (p.hora ? ' às ' + p.hora : '') + (cat ? ' · ' + esc(cat.nome) : '') + '</span></span>' +
       '<span class="pz-conta ' + c.cls + '">' + c.txt + '</span></button></div>';
@@ -1190,7 +1238,7 @@
       '<div class="row" style="gap:8px"><label class="campo" style="flex:1">Data<input type="date" name="data" value="' + esc(r.data) + '" required></label><label class="campo" style="width:120px">Hora (opcional)<input type="time" name="hora" value="' + esc(r.hora || '') + '"></label></div>' +
       '<label class="campo">Categoria (opcional)<select name="cat"><option value="">Nenhuma</option>' + S.categorias.map((c) => '<option value="' + c.id + '"' + (r.categoriaId === c.id ? ' selected' : '') + '>' + esc(c.nome) + '</option>').join('') + '</select></label>' +
       '<label class="campo">Anotações (opcional)<textarea name="nota" rows="2" placeholder="Conteúdo da prova, sala, o que entregar…">' + esc(r.nota || '') + '</textarea></label>' +
-      (p ? '' : '<label class="row small" style="gap:10px"><input type="checkbox" class="check" name="revisao" checked><span style="flex:1">Criar tarefas de preparação no Planner (7, 3 e 1 dia antes)</span></label>') +
+      (p ? '' : '<label class="row small" style="gap:10px"><span class="ck"><input type="checkbox" class="check" name="revisao" checked>' + CK_SVG + '</span><span style="flex:1">Criar tarefas de preparação no Planner (7, 3 e 1 dia antes)</span></label>') +
       '<button class="btn bloco" type="submit">Salvar</button></form>' +
       (p ? '<div class="row" style="gap:8px"><button class="btn contorno" style="flex:1" data-a="prazo-revisao" data-id="' + p.id + '">Criar revisões</button><button class="btn contorno" style="flex:1" data-a="prazo-apagar" data-id="' + p.id + '">Apagar</button></div>' : ''));
   }
@@ -1576,7 +1624,7 @@
       const dia = r0.dia === diaKey() ? r0.dia : diaKey();
       const k = outro + '|' + dia + '|' + emoji;
       if (AMG.enviadasHoje[k]) { toast('Você já mandou ' + emoji + ' hoje'); return; }
-      AMG.enviadasHoje[k] = true; render();
+      AMG.enviadasHoje[k] = true; AMG.ultimaReacao = k; AMG.ultimaReacaoEm = Date.now(); render();
       const r = await Sync.cli.from('reacoes').insert({ de: meuId(), para: outro, dia, emoji });
       if (r.error && !/duplicate|unique/i.test(r.error.message)) { delete AMG.enviadasHoje[k]; render(); toast(erroAmigos(r.error)); return; }
       const p = AMG.perfis[outro];
@@ -1604,7 +1652,7 @@
       (amigosOk() && AMG.eu ? '<button class="icon-btn" data-a="amigos-atualizar" aria-label="Atualizar">' + svg(I.refresh) + '</button>' : '') + '</div>';
     if (!SYNC_ATIVO) return h + '<div class="card vazio">Para ter amigos, o app precisa estar ligado ao Supabase (veja o GUIA).</div>';
     if (!Sync.user) return h + '<div class="card vazio">Sem conexão agora. Os amigos aparecem quando a internet voltar.</div>';
-    if (!AMG.carregado) { Amigos.carregar(); return h + '<div class="vazio">Carregando…</div>'; }
+    if (!AMG.carregado) { Amigos.carregar(); return h + '<div class="vazio carregando"><span class="giro grande" aria-hidden="true"></span>Carregando seus amigos…</div>'; }
     if (AMG.erro) h += '<div class="aviso" role="alert">' + esc(AMG.erro) + '</div>';
     if (!AMG.eu) {
       if (AMG.erro) return h;
@@ -1670,7 +1718,7 @@
           (r.seq ? '<span class="pill amarelo">' + svg(I.flame, 14) + r.seq + '</span>' : '') + '</div>' +
           linhaAgora(r, id) +
           (r.v ? '<div class="grid2 small"><div><span class="muted">Hoje</span><br><b data-amigo-hoje="' + esc(id) + '">' + fmtDur(hojeDe(r)) + '</b></div><div><span class="muted">Semana</span><br><b>' + fmtDur(semanaDe(r)) + '</b></div></div>' : '<div class="small muted">Ainda não abriu o app desde que vocês viraram amigos.</div>') +
-          '<div class="row reacoes">' + EMOJIS.map((em) => '<button class="reagir' + (AMG.enviadasHoje[id + '|' + diaR + '|' + em] ? ' on' : '') + '" data-a="amigo-reagir" data-id="' + esc(id) + '" data-v="' + em + '" aria-label="Mandar ' + em + '">' + em + '</button>').join('') +
+          '<div class="row reacoes">' + EMOJIS.map((em) => '<button class="reagir' + (em === '❤️' ? ' coracao' : '') + (AMG.enviadasHoje[id + '|' + diaR + '|' + em] ? ' on' : '') + (AMG.ultimaReacao === id + '|' + diaR + '|' + em && Date.now() - AMG.ultimaReacaoEm < 800 ? ' pop' : '') + '" data-a="amigo-reagir" data-id="' + esc(id) + '" data-v="' + em + '" aria-label="Mandar ' + em + '">' + (em === '❤️' ? CORACAO : em) + '</button>').join('') +
           '<button class="link small" style="margin-left:auto" data-a="amigo-menu" data-id="' + esc(id) + '">' + (row && row.meta_dupla_min ? 'Dupla ✓' : 'Mais') + '</button></div></div>';
       });
     }
@@ -1731,7 +1779,7 @@
       ir('timer');
     },
     'modo': (el) => { trocarModo(el.dataset.modo); S.config.modoPadrao = el.dataset.modo; salvar(); render(); },
-    'pausar': () => { pausarRetomar(); if (S.atual && S.atual.rodando) pedirTelaLigada(); render(); },
+    'pausar': () => { ultimoPP = Date.now(); pausarRetomar(); if (S.atual && S.atual.rodando) pedirTelaLigada(); render(); },
     'pular': () => { pularFase(); render(); },
     'pomo-intervalo': () => { if (!S.atual) return; comecarFase(S.atual.fase === 'foco' ? 'pausa' : S.atual.fase); fecharModal(); render(); },
     'pomo-foco': () => { if (!S.atual) return; comecarFase('foco'); fecharModal(); render(); },
@@ -1745,6 +1793,22 @@
       ir('timer');
     },
     'meta-modo': (el) => modalMeta(el.dataset.v),
+    'instalar': async (el) => {
+      if (el.classList.contains('ativo')) return;
+      el.classList.add('ativo', 'animando');
+      await new Promise((ok) => setTimeout(ok, 1100));
+      if (pedidoInstalar) {
+        try { pedidoInstalar.prompt(); const r = await pedidoInstalar.userChoice; if (r && r.outcome === 'accepted') pedidoInstalar = null; } catch (e) { /* */ }
+      } else if (ehIOS()) {
+        abrirModal('<div class="row between"><h2>Instalar no iPhone</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(I.x) + '</button></div>' +
+          '<ol class="passos-inst"><li>Abra este site no <b>Safari</b>.</li><li>Toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</li></ol>' +
+          '<div class="small muted">O ícone do broto aparece na tela inicial e o app abre em tela cheia.</div>');
+      } else toast('Use o menu do navegador (⋮) › Instalar app ou Adicionar à tela inicial');
+      setTimeout(() => { el.classList.remove('ativo', 'animando'); }, 600);
+    },
+    'menu': () => abrirMenu(),
+    'menu-fechar': () => fecharMenu(),
+    'tema': (el) => { try { localStorage.setItem('estudos:tema', el.dataset.v); } catch (e) { /* */ } aplicarTema(); render(); },
     'prazo-novo': (el) => modalPrazo(null, el.dataset.k && el.dataset.k >= diaKey() ? el.dataset.k : null),
     'prazo-editar': (el) => modalPrazo(el.dataset.id),
     'prazo-tipo': (el) => { if (rascPrazo) rascPrazo.tipo = el.dataset.v; document.querySelectorAll('.pz-tipo').forEach((b) => b.classList.toggle('on', b === el)); },
@@ -1904,6 +1968,13 @@
   document.addEventListener('change', (e) => {
     const el = e.target;
     const tipo = el.dataset.input;
+    if (tipo === 'tema-sw') {
+      const escuro = el.checked;
+      try { localStorage.setItem('estudos:tema', escuro ? 'escuro' : 'claro'); } catch (er) { /* */ }
+      document.querySelectorAll('.tema-chk').forEach((x) => { x.checked = escuro; });
+      setTimeout(() => { aplicarTema(); if (!document.getElementById('gaveta').classList.contains('aberta')) render(); else temaPendente = true; }, 380);
+      return;
+    }
     if (el.dataset.cfgPomo) {
       const k = el.dataset.cfgPomo;
       const lim = { foco: [1, 180], pausa: [1, 60], longa: [1, 90], ciclos: [2, 12] }[k];
@@ -1922,8 +1993,8 @@
     }
     else if (tipo === 'tela-ligada') { S.config.telaLigada = el.checked; salvar(); }
     else if (tipo === 'alarme') { S.config.alarme = el.checked; salvar(); }
-    else if (tipo === 'prazo-feito') { const p = (S.prazos || []).find((x) => x.id === el.dataset.id); if (p) { p.feito = el.checked; p.atualizadoEm = Date.now(); salvar(); render(); if (p.feito) toast('Feito! ' + tipoPrazo(p.tipo)[2] + ' ' + p.titulo); } }
-    else if (tipo === 'tarefa') { const t = S.tarefas.find((x) => x.id === el.dataset.id); if (t) { t.feita = el.checked; t.atualizadoEm = Date.now(); salvar(); render(); } }
+    else if (tipo === 'prazo-feito') { const p = (S.prazos || []).find((x) => x.id === el.dataset.id); if (p) { p.feito = el.checked; p.atualizadoEm = Date.now(); salvar(); setTimeout(render, 260); if (p.feito) toast('Feito! ' + tipoPrazo(p.tipo)[2] + ' ' + p.titulo); } }
+    else if (tipo === 'tarefa') { const t = S.tarefas.find((x) => x.id === el.dataset.id); if (t) { t.feita = el.checked; t.atualizadoEm = Date.now(); salvar(); setTimeout(render, 260); } }
     else if (tipo === 'importar-plano') {
       const f = el.files && el.files[0]; if (!f) return;
       el.value = '';
@@ -2140,7 +2211,7 @@
       }
       this.mostrar();
     },
-    mostrar() { const el = $('#sync-status'); if (el) el.textContent = this.textoStatus(); }
+    mostrar() { const el = $('#sync-status'); if (el) el.innerHTML = (this.status === 'enviando' ? '<span class="giro" aria-hidden="true"></span> ' : '') + esc(this.textoStatus()); }
   };
 
   // ====================================================================
@@ -2190,7 +2261,7 @@
   async function iniciar() {
     S = carregar();
     if (SYNC_ATIVO) {
-      view().innerHTML = '<div class="vazio">Carregando…</div>';
+      view().innerHTML = '<div class="vazio carregando"><span class="giro grande" aria-hidden="true"></span>Carregando…</div>';
       await Sync.iniciar();
       if (Sync.user) {
         chave = BASE_CHAVE + ':' + Sync.user.id;
@@ -2218,9 +2289,94 @@
   // exposto só para testes
   window.EstudosCore = {
     get S() { return S; }, salvar, render, renderSuave, toast, svg, I, esc, uid, abrirModal, fecharModal, confirmar,
-    PALETA, tons, diaKey, fmtDur, fmtHora, MESES, Sync, ir, rotaAtual: rota, Amigos, AMG
+    PALETA, tons, diaKey, fmtDur, fmtHora, MESES, Sync, ir, rotaAtual: rota, Amigos, AMG, botaoBaixar, progressoBaixar
   };
   window.__estudos = { Alarme: () => Alarme, get S() { return S; }, set S(v) { S = v; }, render, mesclar, nivelDe, resumoXP, avancarPomodoro, estudadoAgora, conquistasObtidas };
+
+  // ---------- abas com indicador que desliza (baseado em Uiverse.io, por zanina-yassine) ----------
+  const posSeg = new Map();
+  function ajustarSegs() {
+    rafSeg = 0;
+    document.querySelectorAll('.seg').forEach((seg) => {
+      const on = seg.querySelector(':scope > button.on');
+      let ind = seg.querySelector(':scope > .seg-ind');
+      if (!on || !on.offsetWidth) { if (ind) ind.style.opacity = '0'; return; }
+      if (!ind) { ind = document.createElement('span'); ind.className = 'seg-ind'; ind.setAttribute('aria-hidden', 'true'); seg.prepend(ind); }
+      const chave = Array.from(seg.querySelectorAll(':scope > button')).map((b) => (b.dataset.a || b.dataset.c || '') + ':' + b.textContent.trim()).join('|');
+      const alvo = { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight };
+      const igual = (a, b) => a && b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+      const por = (q, anim) => { ind.style.transition = anim ? '' : 'none'; ind.style.opacity = '1'; ind.style.width = q.w + 'px'; ind.style.height = q.h + 'px'; ind.style.transform = 'translate(' + q.x + 'px,' + q.y + 'px)'; };
+      if (!ind._pos) { const ant = posSeg.get(chave); if (ant && !igual(ant, alvo)) { por(ant, false); void ind.offsetWidth; por(alvo, true); } else por(alvo, false); }
+      else if (!igual(ind._pos, alvo)) por(alvo, true);
+      ind._pos = alvo; posSeg.set(chave, alvo);
+    });
+  }
+  let rafSeg = 0;
+  const pedirSegs = () => { if (!rafSeg) rafSeg = requestAnimationFrame(ajustarSegs); };
+  new MutationObserver(pedirSegs).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', () => { document.querySelectorAll('.seg-ind').forEach((i) => { i._pos = null; }); pedirSegs(); });
+
+  // ---------- dica flutuante com o nome do botão (baseada em Uiverse.io, por gharsh11032000) ----------
+  const dica = document.createElement('div'); dica.id = 'dica-flut'; dica.setAttribute('role', 'tooltip'); document.body.appendChild(dica);
+  const ALVO_DICA = '.pg-barra button[aria-label], .pg-barra label[aria-label], .icon-btn[aria-label], .ctrl-grande[aria-label], [data-dica]';
+  let dicaT = 0, dicaSai = 0, dicaEl = null;
+  function mostrarDica(el) {
+    if (!el.isConnected) return;
+    if (el.title) { el.dataset.titulo = el.title; el.removeAttribute('title'); }
+    const txt = el.dataset.dica || el.dataset.titulo || el.getAttribute('aria-label'); if (!txt) return;
+    dica.textContent = txt; dica.className = 'on' + (el.closest('.pg-barra, .ctrl-grande, .laco-menu') ? ' clara' : ''); dicaEl = el;
+    const r = el.getBoundingClientRect(), d = { width: dica.offsetWidth, height: dica.offsetHeight };
+    let x = r.left + r.width / 2 - d.width / 2; x = Math.max(8, Math.min(window.innerWidth - d.width - 8, x));
+    let y = r.top - d.height - 10, baixo = false; if (y < 8) { y = r.bottom + 10; baixo = true; }
+    dica.style.left = x + 'px'; dica.style.top = y + 'px'; dica.classList.toggle('baixo', baixo);
+    dica.style.setProperty('--seta', (r.left + r.width / 2 - x) + 'px');
+  }
+  function esconderDica() { clearTimeout(dicaT); dica.className = ''; dicaEl = null; }
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch') return;
+    const el = e.target.closest && e.target.closest(ALVO_DICA); if (!el || el === dicaEl) return;
+    clearTimeout(dicaT); dicaT = setTimeout(() => mostrarDica(el), 380);
+  });
+  document.addEventListener('pointerout', (e) => { if (e.pointerType === 'touch') return; const el = e.target.closest && e.target.closest(ALVO_DICA); if (el && !el.contains(e.relatedTarget)) esconderDica(); });
+  document.addEventListener('pointerdown', (e) => {
+    clearTimeout(dicaSai);
+    if (e.pointerType !== 'touch') { esconderDica(); return; }
+    const el = e.target.closest && e.target.closest(ALVO_DICA); if (!el) { esconderDica(); return; }
+    clearTimeout(dicaT); dicaT = setTimeout(() => mostrarDica(el), 450);
+  });
+  ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, (e) => { if (e.pointerType !== 'touch') return; clearTimeout(dicaT); if (dicaEl) dicaSai = setTimeout(esconderDica, 1200); }));
+  window.addEventListener('scroll', esconderDica, { passive: true });
+
+  // ---------- menu lateral (gaveta) ----------
+  const gaveta = document.createElement('div');
+  gaveta.id = 'gaveta'; gaveta.className = 'gaveta'; gaveta.setAttribute('aria-hidden', 'true');
+  gaveta.innerHTML = '<div class="gaveta-fundo" data-a="menu-fechar"></div><aside class="gaveta-painel" role="dialog" aria-modal="true" aria-label="Menu"><button class="gaveta-btn aberto" data-a="menu-fechar" aria-label="Fechar menu">' + LINHAS_MENU + '</button><nav aria-label="Telas do app"><ul class="gaveta-lista"></ul></nav><div class="gaveta-rodape"></div></aside>';
+  document.body.appendChild(gaveta);
+  function abrirMenu() {
+    const r = rota();
+    const pz = (S.prazos || []).filter((p) => !p.feito && p.data >= diaKey()).length;
+    const itens = [['inicio', 'Início'], ['planner', 'Planner'], ['cadernos', 'Cadernos'], ['stats', 'Estatísticas'], ['conquistas', 'Conquistas'], ['prazos', 'Provas e prazos', pz || ''], ['semana', 'Resumo da semana']]
+      .concat(amigosOk() ? [['amigos', 'Amigos']] : []).concat([['ajustes', 'Ajustes']]);
+    gaveta.querySelector('.gaveta-lista').innerHTML = itens.map((x, i) => '<li class="gaveta-item" style="--i:' + i + '"><span class="gaveta-sobe"><a class="gaveta-link' + (r === x[0] ? ' atual' : '') + '" href="#' + x[0] + '"' + (r === x[0] ? ' aria-current="page"' : '') + '><span class="gaveta-txt">' + x[1] + '</span>' + (x[2] ? '<span class="gaveta-num">' + x[2] + '</span>' : '') + '</a></span></li>').join('');
+    const nv = nivelDe(resumoXP().xp);
+    gaveta.querySelector('.gaveta-rodape').innerHTML = '<img src="icons/icon.svg" alt="" width="28" height="28"><span style="flex:1">Nível ' + nv.nivel + ' · ' + esc(nv.titulo) + '<br><span style="opacity:.6">versão ' + VERSAO + '</span></span>' + botaoTema();
+    gaveta.classList.add('aberta'); gaveta.setAttribute('aria-hidden', 'false');
+    document.querySelectorAll('[data-a="menu"]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
+    document.body.classList.add('sem-rolar');
+    setTimeout(() => { const a = gaveta.querySelector('.gaveta-link'); if (a) a.focus({ preventScroll: true }); }, 200);
+  }
+  let temaPendente = false;
+  function fecharMenu() {
+    if (!gaveta.classList.contains('aberta')) return;
+    if (temaPendente) { temaPendente = false; setTimeout(render, 0); }
+    gaveta.classList.remove('aberta'); gaveta.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('sem-rolar');
+    document.querySelectorAll('[data-a="menu"]').forEach((b) => { b.setAttribute('aria-expanded', 'false'); });
+    const t = document.querySelector('.view [data-a="menu"]'); if (t) t.focus({ preventScroll: true });
+  }
+  gaveta.addEventListener('click', (e) => { if (e.target.closest('.gaveta-link')) setTimeout(fecharMenu, 60); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharMenu(); });
+  window.addEventListener('hashchange', fecharMenu);
 
   iniciar();
 })();
