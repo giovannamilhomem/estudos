@@ -2167,7 +2167,8 @@
       const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) return;
       const v = (await r.json()).versao;
-      if (v && v !== VERSAO && !$('#aviso-versao')) {
+      const maior = (x, y) => { const a = String(x).split('.').map(Number), b = String(y).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); } return false; };
+      if (v && maior(v, VERSAO) && !$('#aviso-versao')) {
         const d = document.createElement('div');
         d.id = 'aviso-versao'; d.setAttribute('role', 'status');
         d.innerHTML = '<span>Nova versão do app (' + esc(v) + ')</span><button data-a="atualizar-app">Atualizar</button>';
