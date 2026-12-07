@@ -5,7 +5,7 @@ Escreva sempre em **português do Brasil**. Ela está aprendendo a programar: ex
 
 - Site: https://estudos.estudosmil.workers.dev
 - Repositório: github.com/giovannamilhomem/estudos (publicado por um Cloudflare Worker a partir da branch principal)
-- Versão atual: **1.7.1** (constante `VERSAO` em app.js; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
+- Versão atual: **1.7.2** (constante `VERSAO` em app.js; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
 - Usuários: a Giovanna e o namorado Leonardo (@leonardo), que usam juntos. Ela pensa em divulgar no Reddit.
 
 ## Regras importantes
@@ -51,6 +51,7 @@ Sem build. Sirva a pasta com `python3 -m http.server` e teste com Playwright em 
 - 1.6.1: correção da largura no iPhone.
 - 1.7: aba Hábitos no Planner, com a vista "Hoje" (checklist neumórfico, abre primeiro) e a vista "Ano" (grade de bolinhas), calendário do mês para marcar dias passados e imagem para compartilhar o ano.
 - 1.7.1: texto legível na etiqueta branca das capas de caderno no modo escuro.
+- 1.7.2: fundo roxo que desliza até a aba ativa no menu principal (vertical no PC, horizontal no celular); o menu é montado uma vez e só troca a aba ativa.
 
 ## Ideias e pendências (ela pediu para manter em mente)
 

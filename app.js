@@ -5,7 +5,7 @@
   // ====================================================================
   const CFG = window.ESTUDOS_CONFIG || {};
   const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-  const VERSAO = '1.7.1';
+  const VERSAO = '1.7.2';
   const BASE_CHAVE = 'estudos:v1';
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -658,10 +658,37 @@
     nav.classList.toggle('hidden', escondida);
     nav.classList.toggle('esconde-celular', r === 'cadernos' && rotaParam().indexOf('pagina-') === 0);
     if (escondida) { nav.innerHTML = ''; return; }
-    const itens = [['inicio', 'Início', I.home], ['planner', 'Planner', I.cal], ['cadernos', 'Cadernos', I.caderno], ['stats', 'Estatísticas', I.stats], ['conquistas', 'Conquistas', I.trofeu]];
-    nav.innerHTML = '<div class="marca"><img src="icons/icon.svg" alt="" width="28" height="28" style="border-radius:8px;vertical-align:-6px;margin-right:8px">Estudos</div>' + itens.map((i) =>
-      '<a href="#' + i[0] + '" class="' + (r === i[0] ? 'ativo' : '') + '"' + (r === i[0] ? ' aria-current="page"' : '') + '>' + svg(i[2]) + '<span>' + i[1] + '</span></a>').join('');
+    // o menu é montado uma vez só; nas outras vezes só troca a aba ativa, para o fundo poder deslizar
+    if (!nav.querySelector('.nav-ind')) {
+      const itens = [['inicio', 'Início', I.home], ['planner', 'Planner', I.cal], ['cadernos', 'Cadernos', I.caderno], ['stats', 'Estatísticas', I.stats], ['conquistas', 'Conquistas', I.trofeu]];
+      nav.innerHTML = '<div class="marca"><img src="icons/icon.svg" alt="" width="28" height="28" style="border-radius:8px;vertical-align:-6px;margin-right:8px">Estudos</div><span class="nav-ind" aria-hidden="true"></span>' + itens.map((i) =>
+        '<a href="#' + i[0] + '" data-aba="' + i[0] + '">' + svg(i[2]) + '<span>' + i[1] + '</span></a>').join('');
+    }
+    nav.querySelectorAll('a[data-aba]').forEach((a) => {
+      const on = a.dataset.aba === r;
+      a.classList.toggle('ativo', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    moverIndicadorNav();
   }
+
+  // fundo da aba ativa que desliza (baseado em Uiverse.io, por zanina-yassine)
+  function moverIndicadorNav(semAnimacao) {
+    const nav = $('#nav'); const ind = nav.querySelector('.nav-ind'); const a = nav.querySelector('a.ativo');
+    if (!ind) return;
+    // menu escondido (ex.: página de caderno no celular): esquece a posição para não deslizar do lugar errado depois
+    if (!a || !a.offsetWidth) { ind.style.opacity = '0'; ind._pos = null; return; }
+    const alvo = { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight };
+    const anim = !semAnimacao && ind._pos;
+    ind.style.transition = anim ? '' : 'none';
+    ind.style.opacity = '1';
+    ind.style.width = alvo.w + 'px'; ind.style.height = alvo.h + 'px';
+    ind.style.transform = 'translate(' + alvo.x + 'px,' + alvo.y + 'px)';
+    if (!anim) { void ind.offsetWidth; ind.style.transition = ''; }
+    ind._pos = alvo;
+  }
+  window.addEventListener('resize', () => moverIndicadorNav(true));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moverIndicadorNav(true));
 
   function render() {
     if (SYNC_ATIVO && !Sync.user && !Sync.offline) { document.body.classList.remove('escuro'); renderNav('login'); view().className = 'view full login-view'; view().innerHTML = telaLogin(); return; }
