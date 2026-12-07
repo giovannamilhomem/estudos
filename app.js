@@ -5,7 +5,7 @@
   // ====================================================================
   const CFG = window.ESTUDOS_CONFIG || {};
   const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-  const VERSAO = '1.7.3';
+  const VERSAO = '1.7.4';
   const BASE_CHAVE = 'estudos:v1';
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -1179,10 +1179,10 @@
         (info && !t.feita ? '<button class="play" style="background:' + (rodando ? info.cat.cor : tt.claro) + ';color:' + (rodando ? '#fff' : tt.escuro) + '" data-a="play-tarefa" data-id="' + t.id + '" aria-label="Estudar agora: ' + esc(t.texto) + '">' + svg(rodando ? I.clock : I.play) + '</button>' : '') +
         '<button class="icon-btn" style="width:36px;height:36px;background:transparent" data-a="apagar-tarefa" data-id="' + t.id + '" aria-label="Apagar tarefa">' + svg(I.x, 16) + '</button></div>';
     });
-    h += '<form class="col" data-form="tarefa" style="border-top:1px solid var(--line-2);padding-top:10px;margin-top:4px"><input name="texto" placeholder="Nova tarefa, ex.: ler capítulo 2" aria-label="Nova tarefa" style="min-height:44px;border-radius:12px;border:1px solid #D8D5E3;padding:0 12px;font-size:16px" required>' +
-      '<div class="row"><select name="assunto" aria-label="Assunto (opcional)" style="flex:1;min-height:44px;border-radius:12px;border:1px solid #D8D5E3;padding:0 10px;background:#fff"><option value="">Sem assunto</option>' +
+    h += '<form class="col" data-form="tarefa" style="border-top:1px solid var(--line-2);padding-top:10px;margin-top:4px"><input name="texto" placeholder="Nova tarefa, ex.: ler capítulo 2" aria-label="Nova tarefa" class="campo-linha" required>' +
+      '<div class="row"><select name="assunto" aria-label="Assunto (opcional)" class="campo-linha" style="flex:1;min-width:0;padding:0 10px"><option value="">Sem assunto</option>' +
       S.categorias.map((c) => '<optgroup label="' + esc(c.nome) + '">' + c.assuntos.map((a) => '<option value="' + a.id + '">' + esc(a.nome) + '</option>').join('') + '</optgroup>').join('') +
-      '</select><select name="est" aria-label="Tempo estimado" style="width:96px;min-height:44px;border-radius:12px;border:1px solid #D8D5E3;padding:0 6px;background:#fff"><option value="">Tempo</option>' + [15, 25, 30, 40, 45, 60, 90, 120, 180].map((n) => '<option value="' + n + '">' + fmtDur(n * 60) + '</option>').join('') + '</select></div><div class="row" style="gap:8px"><button class="btn peq" type="submit">Adicionar tarefa</button><button class="btn peq claro" type="button" data-a="prazo-novo" data-k="' + dia + '">+ Prova ou prazo</button></div></form></div>';
+      '</select><select name="est" aria-label="Tempo estimado" class="campo-linha" style="width:96px;padding:0 6px"><option value="">Tempo</option>' + [15, 25, 30, 40, 45, 60, 90, 120, 180].map((n) => '<option value="' + n + '">' + fmtDur(n * 60) + '</option>').join('') + '</select></div><div class="row" style="gap:8px"><button class="btn peq" type="submit">Adicionar tarefa</button><button class="btn peq claro" type="button" data-a="prazo-novo" data-k="' + dia + '">+ Prova ou prazo</button></div></form></div>';
     return h;
   }
 
@@ -1934,7 +1934,7 @@
     const enviados = AMG.lista.filter((x) => x.status === 'pendente' && x.de === eu);
 
     h += '<form class="card col" data-form="amigo-add"><div class="row between"><span class="bold">Adicionar amigo</span><button type="button" class="link small" data-a="amigo-meu-usuario">Você é @' + esc(AMG.eu.usuario) + '</button></div>' +
-      '<div class="row"><input name="u" aria-label="@ do amigo" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@ do amigo" style="flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid #D8D5E3;padding:0 12px;font-size:16px" required><button class="btn peq" type="submit">Adicionar</button></div></form>';
+      '<div class="row"><input name="u" aria-label="@ do amigo" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@ do amigo" class="campo-linha" style="flex:1;min-width:0" required><button class="btn peq" type="submit">Adicionar</button></div></form>';
 
     if (recebidos.length) {
       h += '<div class="card col"><div class="bold">Pedidos para você</div>' + recebidos.map((x) =>

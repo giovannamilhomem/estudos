@@ -118,6 +118,10 @@ Depois de instalado, abra o app pelo ícone e toque em **Ajustes › Permitir no
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, título grande (H1) e subtítulo (H2), lista numerada, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.7.4
+
+- **Modo escuro no Planner:** os campos para adicionar tarefa (nome, assunto e tempo) e o campo de adicionar amigo ficam escuros e legíveis no modo escuro, inclusive a lista de opções.
+
 ## Novidades da versão 1.7.3
 
 - **Exportar no iPhone:** baixar páginas e cadernos agora funciona no app instalado. No **Markdown**, abre direto a tela de compartilhar (se o iPhone não deixar salvar, aparece o texto com o botão **Copiar tudo**). No **PDF**, toque em Exportar, espere preparar e toque em **Abrir PDF**; na tela que abrir, toque em compartilhar e escolha **Salvar em Arquivos**.

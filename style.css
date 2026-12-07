@@ -171,6 +171,10 @@ h2 { font-size: 18px; }
   min-height: 46px; border-radius: 12px; border: 1px solid var(--borda-campo); padding: 0 14px; font-size: 16px; font-weight: 400; background: var(--card); width: 100%;
 }
 .campo textarea { padding: 12px 14px; min-height: 110px; resize: vertical; }
+/* campos soltos numa linha (nova tarefa, assunto, tempo, @ do amigo): seguem o modo claro e o escuro (1.7.4) */
+.campo-linha { min-height: 44px; border-radius: 12px; border: 1px solid var(--borda-campo); padding: 0 12px; font-size: 16px; background: var(--card); color: var(--ink); }
+.campo-linha::placeholder { color: var(--ink-3); }
+select.campo-linha option, select.campo-linha optgroup { background: var(--card); color: var(--ink); }
 
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--roxo-claro); border-radius: 12px; padding: 4px; gap: 4px; }
 .seg button { border: none; border-radius: 9px; padding: 9px 0; font-weight: 700; font-size: 14px; background: transparent; color: var(--roxo-link); }
