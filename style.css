@@ -264,10 +264,37 @@ body.escuro .icon-btn { background: var(--noite-2); color: #fff; }
 
 /* login */
 .view.login-view { max-width: none; padding: 0; }
-.login { min-height: 100vh; background: var(--roxo); display: flex; flex-direction: column; }
-.login .topo { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #fff; padding: 40px 24px; text-align: center; }
-.login .folha { background: var(--card); border-radius: 28px 28px 0 0; padding: 24px 22px calc(30px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 520px; margin: 0 auto; }
-@media (min-width: 600px) { .login .folha { border-radius: 28px; margin-bottom: 40px; } }
+/* ===== Tela de login (1.7.3) — formulário baseado em Uiverse.io, por Praashoo7, nas cores do app ===== */
+.login { min-height: 100vh; min-height: 100dvh; background: var(--roxo); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: calc(28px + var(--safe-top)) 16px calc(28px + var(--safe-bottom)); }
+.login-form { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 380px; padding: 0 1.6em .4em; background: var(--card); border: 1px solid transparent; border-radius: 25px; box-shadow: 0 18px 40px rgba(20,14,70,.28); transition: transform .4s ease-in-out; }
+/* crescer ao passar o mouse: só no computador (no celular faria a tela rolar para o lado) */
+@media (hover: hover) and (min-width: 600px) { .login-form:hover { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .login-form, .login-form:hover { transition: none; transform: none; } }
+.login-topo { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 1.8em 0 1.1em; text-align: center; }
+.login-logo { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--roxo-claro); color: var(--roxo-link); }
+.login-titulo { font-size: 26px; color: var(--ink); }
+.login-sub { margin: 0; font-size: 14px; color: var(--ink-2); }
+.login-campo { display: flex; align-items: center; gap: .6em; border-radius: 25px; padding: .6em 1em; background: var(--suave); box-shadow: inset 2px 4px 8px rgba(30,27,58,.13); }
+.login-campo:focus-within { outline: 2px solid #8B7FEA; outline-offset: 2px; }
+.login-ic { width: 1.3em; height: 1.3em; flex-shrink: 0; fill: var(--roxo); }
+/* 16px: com letra menor, o iPhone dá zoom ao tocar no campo */
+.login-campo input { flex: 1; min-width: 0; min-height: 28px; background: none; border: none; outline: none; font-size: 16px; color: var(--ink); }
+.login-campo input::placeholder { color: var(--ink-3); }
+.login-btns { display: flex; gap: .5em; margin-top: 1.4em; }
+.login-btns button { flex: 1; min-width: 0; min-height: 46px; padding: .5em .6em; border-radius: 12px; border: none; font-weight: 800; font-size: 15px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; transition: background-color .4s ease-in-out, filter .4s ease-in-out; }
+.login-btn1 { background: var(--roxo); color: #fff; }
+.login-btn1:hover { background: var(--roxo-escuro); }
+.login-btn1:disabled { opacity: .75; }
+.login-btn2 { background: var(--roxo-claro); color: var(--roxo-escuro); }
+.login-btn2:hover { filter: brightness(.95); }
+.login-esqueci { margin-bottom: 2em; min-height: 40px; padding: .5em; border-radius: 12px; border: none; background: transparent; color: var(--roxo-link); font-weight: 700; font-size: 14px; transition: background-color .4s ease-in-out; }
+.login-esqueci:hover { background: var(--roxo-claro); }
+.login-fim { height: 2em; }
+@media (max-width: 360px) { .login-form { padding: 0 1.1em .4em; } .login-btns button { font-size: 14px; } }
+:root[data-tema-atual="escuro"] .login-campo { background: var(--card); box-shadow: inset 2px 5px 10px #0B0916; }
+:root[data-tema-atual="escuro"] .login-ic { fill: var(--roxo-link); }
+:root[data-tema-atual="escuro"] .login-btn1:hover { background: #5B4BDB; }
+:root[data-tema-atual="escuro"] .login .erro { color: #FFB4A8; }
 .logo { width: 84px; height: 84px; border-radius: 26px; background: var(--amarelo); color: #3D2600; display: flex; align-items: center; justify-content: center; }
 .erro { color: #8A2A1E; background: var(--vermelho-claro); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
 
@@ -717,6 +744,8 @@ body.sem-rolar { overflow: hidden; }
 @keyframes baixar-pulo { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
 @media (prefers-reduced-motion: reduce) { .baixar-btn.ativo .baixar-ic { animation: none; } .baixar-btn.animando .baixar-enche { animation-duration: .01s; } }
 .exp-acao { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0 2px; }
+.exp-acao .btn.bloco { margin-top: 2px; }
+.exp-texto { width: 100%; min-height: 180px; max-height: 45vh; resize: vertical; border: 1px solid var(--borda-campo); border-radius: 12px; padding: 10px 12px; background: var(--suave); color: var(--ink); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.45; }
 .passos-inst { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
 
 /* ===== Ajustes de largura no celular (1.6.1) ===== */

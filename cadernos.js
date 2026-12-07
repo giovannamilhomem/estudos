@@ -1096,7 +1096,7 @@
       case 'arquivo': return '📎 ' + (b.nome || 'Arquivo');
       case 'audio': return '🎧 ' + (b.nome || 'Áudio');
       case 'link': return /^https?:\/\//i.test(b.url || '') ? '[' + (b.titulo || b.url) + '](' + b.url + ')' : (b.titulo || '');
-      case 'checklist': return (b.itens || []).map((it) => '- [' + (it.ok ? 'x' : ' ') + '] ' + it.txt).join('\n');
+      case 'checklist': return (b.itens || []).filter((it) => (it.t || '').trim()).map((it) => '- [' + (it.ok ? 'x' : ' ') + '] ' + it.t).join('\n');
       case 'tabela': { const L = b.linhas || []; if (!L.length) return ''; const linha = (r) => '| ' + r.map((c) => String(c || '').replace(/\|/g, '\\|').replace(/\n/g, ' ')).join(' | ') + ' |'; return [linha(L[0]), '| ' + L[0].map(() => '---').join(' | ') + ' |'].concat(L.slice(1).map(linha)).join('\n'); }
       case 'flashcards': return '**Flashcards**\n\n' + (b.cards || []).filter((c) => (c.f || '').trim()).map((c, i) => b.codigo ? (i + 1) + '. Frente:\n\n' + cerca('', c.f) + '\n\n   Verso: ' + c.v : (i + 1) + '. **' + c.f + '** — ' + c.v).join('\n');
       case 'codigo': return cerca(b.lang, b.codigo) + (b.saida && b.saida.texto ? '\n\nSaída:\n\n' + cerca('', b.saida.texto) : '');
@@ -1109,11 +1109,39 @@
     const h = '#'.repeat(nivel);
     return h + ' ' + (p.titulo || 'Sem título') + '\n\n' + p.blocos.map((b) => blocoMd(b, resp)).filter((x) => x && x.trim()).join('\n\n');
   }
+  // iPhone e iPad (o iPad recente se apresenta como Mac, mas tem tela de toque)
+  const ehIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const appInstalado = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  // Importante: no iPhone, o "compartilhar" só abre se for chamado logo depois do toque.
+  // Por isso esta função precisa ser chamada sem nenhuma espera (await) antes dela.
+  // Devolve 'texto' quando mostrou o texto para copiar (a janela foi trocada).
   async function salvarArquivoTexto(nome, txt, tipo) {
     const blob = new Blob([txt], { type: tipo });
-    const arq = new File([blob], nome, { type: tipo });
-    if (navigator.canShare && navigator.canShare({ files: [arq] }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) { try { await navigator.share({ files: [arq], title: nome }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    const celular = ehIOS() || /Android/i.test(navigator.userAgent);
+    if (celular && navigator.canShare) {
+      // alguns celulares não aceitam o tipo "markdown"; aí manda como texto simples, com o mesmo nome .md
+      let arq = new File([blob], nome, { type: tipo });
+      if (!navigator.canShare({ files: [arq] })) arq = new File([blob], nome, { type: 'text/plain' });
+      if (navigator.canShare({ files: [arq] })) {
+        try { await navigator.share({ files: [arq], title: nome }); return 'feito'; } catch (e) { if (e && e.name === 'AbortError') return 'feito'; }
+      }
+    }
+    // no app instalado do iPhone, o download comum não faz nada: mostra o texto para copiar
+    if (ehIOS() && appInstalado()) { mostrarTextoParaCopiar(nome, txt); return 'texto'; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    return 'feito';
+  }
+  let textoParaCopiar = '';
+  function mostrarTextoParaCopiar(nome, txt) {
+    textoParaCopiar = txt;
+    C().abrirModal('<div class="row between"><h2>Copiar o Markdown</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(C().I.x) + '</button></div>' +
+      '<div class="small muted">O iPhone não deixou salvar o arquivo ' + esc(nome) + '. Copie o texto e cole no Notion, Obsidian ou no app Notas.</div>' +
+      '<textarea class="exp-texto" readonly rows="10">' + esc(txt) + '</textarea>' +
+      '<button class="btn bloco" data-c="exp-copiar">Copiar tudo</button>');
+  }
+  async function copiarTextoExportado() {
+    try { await navigator.clipboard.writeText(textoParaCopiar); C().toast('Texto copiado'); }
+    catch (e) { const t = $('.exp-texto'); if (t) { t.focus(); t.select(); } C().toast('Selecionei o texto: toque em Copiar'); }
   }
 
   // --- PDF (versão para impressão) ---
@@ -1145,7 +1173,7 @@
       case 'arquivo': return '<p class="ex-anexo">📎 ' + esc(b.nome || 'Arquivo') + '</p>';
       case 'audio': return '<p class="ex-anexo">🎧 ' + esc(b.nome || 'Áudio') + '</p>';
       case 'link': return '<p class="ex-anexo">🔗 <b>' + esc(b.titulo || b.url || '') + '</b><br><span class="ex-url">' + esc(b.url || '') + '</span></p>';
-      case 'checklist': return '<ul class="ex-ck">' + (b.itens || []).map((it) => '<li class="' + (it.ok ? 'ok' : '') + '"><span>' + (it.ok ? '☑' : '☐') + '</span>' + esc(it.txt) + '</li>').join('') + '</ul>';
+      case 'checklist': return '<ul class="ex-ck">' + (b.itens || []).filter((it) => (it.t || '').trim()).map((it) => '<li class="' + (it.ok ? 'ok' : '') + '"><span>' + (it.ok ? '☑' : '☐') + '</span>' + esc(it.t) + '</li>').join('') + '</ul>';
       case 'tabela': return '<table class="ex-tab">' + (b.linhas || []).map((r, i) => '<tr>' + r.map((c) => (i === 0 ? '<th>' : '<td>') + esc(c) + (i === 0 ? '</th>' : '</td>')).join('') + '</tr>').join('') + '</table>';
       case 'flashcards': return '<div class="ex-titulo-bloco">Flashcards</div><table class="ex-tab ex-fc"><tr><th>Frente</th><th>Verso</th></tr>' + (b.cards || []).filter((c) => (c.f || '').trim()).map((c) => '<tr><td>' + (b.codigo ? '<pre>' + esc(c.f) + '</pre>' : esc(c.f)) + '</td><td>' + (b.codigo ? '<pre>' + esc(c.v) + '</pre>' : esc(c.v)) + '</td></tr>').join('') + '</table>';
       case 'codigo': return '<pre class="ex-code"><span class="ex-lang">' + esc(b.lang || '') + '</span>' + esc(b.codigo || '') + '</pre>' + (b.saida && b.saida.texto ? '<pre class="ex-saida">' + esc(b.saida.texto) + '</pre>' : '');
@@ -1154,7 +1182,17 @@
       default: return '';
     }
   }
-  async function imprimir(pags, titulo, cad, resp, progresso) {
+  // tira da página o conteúdo preparado para impressão
+  let tituloAntesImpressao = null;
+  function limparImpressao() {
+    document.body.classList.remove('imprimindo');
+    if (tituloAntesImpressao !== null) { document.title = tituloAntesImpressao; tituloAntesImpressao = null; }
+    const el = document.getElementById('exportar'); if (el) el.innerHTML = '';
+  }
+  window.addEventListener('hashchange', () => { if (document.body.classList.contains('imprimindo')) limparImpressao(); });
+  // modo manual (iPhone): prepara tudo e mostra um botão; a impressão só abre no toque nesse botão
+  async function imprimir(pags, titulo, cad, resp, progresso, manual) {
+    limparImpressao();
     const total = Math.max(1, pags.reduce((n, p) => n + p.blocos.length, 0)); let feitos = 0;
     let h = '';
     if (cad && pags.length > 1) h += '<section class="ex-capa"><div class="ex-capa-livro">' + capaHTML(cad, true) + '</div><h1>' + esc(cad.nome) + '</h1><p>' + pags.length + ' páginas</p><ol class="ex-indice">' + pags.map((p) => '<li>' + esc(p.titulo || 'Sem título') + '</li>').join('') + '</ol></section>';
@@ -1167,13 +1205,25 @@
     if (!el) { el = document.createElement('div'); el.id = 'exportar'; document.body.appendChild(el); }
     el.innerHTML = h;
     await Promise.all(Array.from(el.querySelectorAll('img')).map((i) => (i.complete ? null : new Promise((ok) => { i.onload = ok; i.onerror = ok; }))));
-    const tituloAntes = document.title;
+    tituloAntesImpressao = document.title;
     document.title = titulo;
     document.body.classList.add('imprimindo');
-    const limpar = () => { document.body.classList.remove('imprimindo'); document.title = tituloAntes; el.innerHTML = ''; window.removeEventListener('afterprint', limpar); };
+    if (manual) {
+      // no iPhone o "afterprint" pode chegar antes da hora e apagar tudo; aqui só limpa ao sair da tela ou exportar de novo
+      if (progresso) progresso(1);
+      const acao = $('.exp-acao');
+      if (acao) acao.innerHTML = '<button class="btn bloco" data-c="exp-imprimir">Abrir PDF</button>' +
+        '<span class="small muted" style="text-align:center">Na tela que abrir, toque no botão de compartilhar e escolha <b>Salvar em Arquivos</b>.</span>';
+      return;
+    }
+    const limpar = () => { limparImpressao(); window.removeEventListener('afterprint', limpar); };
     window.addEventListener('afterprint', limpar);
     if (progresso) { progresso(1); await new Promise((ok) => setTimeout(ok, 380)); C().fecharModal(); }
     try { window.print(); } catch (e) { limpar(); C().toast('Este navegador não deixou abrir a impressão'); }
+  }
+  function abrirImpressao() {
+    try { window.print(); } catch (e) { limparImpressao(); C().toast('O iPhone não deixou abrir a impressão'); return; }
+    setTimeout(() => C().fecharModal(), 600);
   }
   async function exportarAgora() {
     const ep = exportPend; if (!ep) return;
@@ -1187,16 +1237,19 @@
     if (btn && btn.disabled) return;
     if (btn) btn.disabled = true;
     const prog = (v) => { C().progressoBaixar(btn, v); if (st) st.textContent = v >= 1 ? 'Pronto!' : 'Preparando… ' + Math.round(v * 100) + '%'; };
-    prog(0.02);
-    await new Promise((ok) => setTimeout(ok, 120));
     if (ep.formato === 'md') {
+      // sem nenhuma espera antes de salvar: no iPhone o compartilhar só abre logo depois do toque
       const md = ep.tipo === 'pagina' ? paginaMd(pags[0], 1, ep.respostas) : '# ' + titulo + '\n\n' + pags.map((p) => paginaMd(p, 2, ep.respostas)).join('\n\n---\n\n');
-      prog(1); await new Promise((ok) => setTimeout(ok, 450));
-      C().fecharModal();
-      await salvarArquivoTexto(nomeArquivo(titulo) + '.md', md + '\n', 'text/markdown');
+      prog(1);
+      const r = await salvarArquivoTexto(nomeArquivo(titulo) + '.md', md + '\n', 'text/markdown');
+      if (r !== 'texto') C().fecharModal();
       return;
     }
-    try { await imprimir(pags, titulo, cad, ep.respostas, prog); prog(1); } catch (e) { C().fecharModal(); C().toast('Não deu para preparar o PDF'); return; }
+    prog(0.02);
+    await new Promise((ok) => setTimeout(ok, 120));
+    const manual = ehIOS();
+    try { await imprimir(pags, titulo, cad, ep.respostas, prog, manual); prog(1); } catch (e) { limparImpressao(); C().fecharModal(); C().toast('Não deu para preparar o PDF'); return; }
+    if (manual) return;
     await new Promise((ok) => setTimeout(ok, 350));
     C().fecharModal();
   }
@@ -2226,6 +2279,8 @@
     'exportar-caderno': (el) => modalExportar('caderno', el.dataset.id),
     'exp-formato': (el) => { if (exportPend) exportPend.formato = el.dataset.v; $$('.exp-op').forEach((b) => b.classList.toggle('on', b === el)); },
     'exp-ir': () => exportarAgora(),
+    'exp-imprimir': () => abrirImpressao(),
+    'exp-copiar': () => copiarTextoExportado(),
     'bloco-papel': (el) => { const b = acharBloco(el.dataset.id); if (!b) return; b.papel = el.dataset.v; gravarPagina(editando); C().fecharModal(); rerenderPagina(); },
     'so-caneta': () => { ui.soCaneta = !ui.soCaneta; guardarUi(); const pb = $('#pg-blocos'); if (pb) pb.classList.toggle('so-caneta', ui.soCaneta); trocarBarra(); C().toast(ui.soCaneta ? 'Só a caneta escreve. Use o dedo para rolar.' : 'Dedo e caneta escrevem'); },
     'escolher-adesivo': () => modalAdesivo(),

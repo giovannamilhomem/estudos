@@ -118,6 +118,12 @@ Depois de instalado, abra o app pelo ícone e toque em **Ajustes › Permitir no
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, título grande (H1) e subtítulo (H2), lista numerada, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.7.3
+
+- **Exportar no iPhone:** baixar páginas e cadernos agora funciona no app instalado. No **Markdown**, abre direto a tela de compartilhar (se o iPhone não deixar salvar, aparece o texto com o botão **Copiar tudo**). No **PDF**, toque em Exportar, espere preparar e toque em **Abrir PDF**; na tela que abrir, toque em compartilhar e escolha **Salvar em Arquivos**.
+- **Checklist no PDF e no Markdown:** os itens das checklists voltaram a aparecer (antes saíam como "undefined").
+- **Nova tela de login:** cartão com campos arredondados e ícones, botões Entrar e Criar conta lado a lado. Segue o modo claro e o escuro.
+
 ## Novidades da versão 1.7.2
 
 - **Menu com animação:** ao trocar entre Início, Planner, Cadernos, Estatísticas e Conquistas, o fundo roxo da aba escolhida desliza até ela. No computador ele desliza no menu da lateral; no celular, na barra de baixo.
