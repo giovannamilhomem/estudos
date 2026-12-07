@@ -5,7 +5,7 @@ Escreva sempre em **português do Brasil**. Ela está aprendendo a programar: ex
 
 - Site: https://estudos.estudosmil.workers.dev
 - Repositório: github.com/giovannamilhomem/estudos (publicado por um Cloudflare Worker a partir da branch principal)
-- Versão atual: **1.8.1** (constante `VERSAO` em app.js; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
+- Versão atual: **1.8.2** (constante `VERSAO` em app.js; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
 - Usuários: a Giovanna e o namorado Leonardo (@leonardo), que usam juntos. Ela pensa em divulgar no Reddit.
 
 ## Regras importantes
@@ -29,6 +29,7 @@ JavaScript puro, sem framework e sem etapa de build. É um PWA instalável.
 | `sw.js` | Service worker com estratégia network-first |
 | `config.js` | URL do Supabase e publishable key |
 | `supabase.sql`, `supabase-amigos.sql` | Tabelas, RLS e funções (amigos, resumos, reações) |
+| `supabase-push.sql`, `supabase/functions/lembretes/index.ts` | Lembretes push: inscrições dos aparelhos, pg_cron a cada 15 min e a Edge Function que manda os avisos (web-push com VAPID; a chave privada e o `CRON_SEGREDO` ficam só nos Secrets do Supabase e em `../chaves-push-NAO-SUBIR.txt`, nunca no repositório) |
 | `lib/` | pdf.js, highlight.js e html2canvas (este último gera o PDF no iPhone), com as licenças |
 | `GUIA.md` | Guia de uso e novidades de cada versão, para a Giovanna e para o Leonardo |
 
@@ -56,6 +57,7 @@ Sem build. Sirva a pasta com `python3 -m http.server` e teste com Playwright em 
 - 1.7.4: campos "Nova tarefa", "Sem assunto", "Tempo" e "@ do amigo" seguem o modo escuro (classe `.campo-linha`; antes tinham fundo branco fixo no código).
 - 1.8.0: planos sem datas (tarefas com `aAgendar`, `semana`, `sessao` e `ordem`, sem `data`) vão para a tela `#agendar` (A agendar); agendar o plano todo com prévia, agendar ou desagendar uma tarefa; progresso dos planos em Ajustes; `mesclar()` usa `atualizadoEm` por tarefa; PDF no iPhone gerado no app com html2canvas e botão "Salvar PDF".
 - 1.8.1: calendário próprio para escolher data (Uiverse, dexter-st; funções `cdt*` em app.js) no lugar do `input type=date` em agendar tarefa, agendar plano e provas e prazos; botão de confirmar legível no modo escuro e roxo quando não apaga nada (`confirmar(texto, botao, neutro)`); "Desfazer" ao apagar tarefa (a remoção só vale depois de 5 s, para não sincronizar antes); botões `.btn` com relevo que afunda ao tocar (Uiverse, elijahgummer; cor da lateral em `--btn-lado`).
+- 1.8.2: ícones de hábito (36 na grade, emoji próprio do teclado via `primeiroEmoji`, ou imagem cortada em 80×80 guardada em `x.img`; mostrar sempre com `hbIcone(x)`); relógio de placas (flip clock) no timer no lugar do anel (`flipMostrar`, barrinha `#t-barra`); lembretes push (objeto `Push` e cartão "Lembretes" em Ajustes; `S.config.lembrete`, `lembretePrazo`, `lembreteHabito`; o servidor manda pela Edge Function `lembretes` chamada pelo pg_cron a cada 15 min; o Supabase já está configurado).
 
 ## Ideias e pendências (ela pediu para manter em mente)
 

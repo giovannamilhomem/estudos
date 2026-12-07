@@ -1,5 +1,5 @@
 // Service worker: deixa o app abrir mesmo sem internet.
-const VERSAO = 'estudos-v1.8.1';
+const VERSAO = 'estudos-v1.8.2';
 const ARQUIVOS = [
   './',
   'index.html',
@@ -59,7 +59,26 @@ self.addEventListener('fetch', (e) => {
   );
 });
 
+// Lembretes push: chegam do Supabase (função "lembretes") mesmo com o app fechado
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (er) { d = { corpo: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.titulo || 'Estudos', {
+    body: d.corpo || '',
+    icon: 'icons/icon-192.png',
+    badge: 'icons/icon-192.png',
+    tag: d.tag || 'estudos',
+    data: { url: d.url || './' }
+  }));
+});
+
+// tocar na notificação abre o app (na tela do lembrete, se tiver)
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window' }).then((cs) => (cs.length ? cs[0].focus() : self.clients.openWindow('./'))));
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+    const c = cs[0];
+    if (!c) return self.clients.openWindow(url);
+    return c.focus().then((w) => (url.includes('#') && w && w.navigate ? w.navigate(url).catch(() => w) : w));
+  }));
 });

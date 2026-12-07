@@ -5,7 +5,7 @@
   // ====================================================================
   const CFG = window.ESTUDOS_CONFIG || {};
   const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-  const VERSAO = '1.8.1';
+  const VERSAO = '1.8.2';
   const BASE_CHAVE = 'estudos:v1';
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -169,6 +169,8 @@
     r.config = Object.assign({}, base.config, s.config);
     r.config.pomodoro = Object.assign({}, base.config.pomodoro, (s.config || {}).pomodoro);
     r.config.lembrete = Object.assign({}, base.config.lembrete, (s.config || {}).lembrete);
+    r.config.lembretePrazo = Object.assign({ ativo: false, hora: '09:00' }, (s.config || {}).lembretePrazo);
+    r.config.lembreteHabito = Object.assign({ ativo: false, hora: '21:00' }, (s.config || {}).lembreteHabito);
     r.avisos = Object.assign({}, base.avisos, s.avisos);
     ['sessoes', 'tarefas', 'removidos', 'conquistasVistas', 'cadernos', 'xpExtra', 'prazos', 'habitos'].forEach((k) => { if (!Array.isArray(r[k])) r[k] = []; });
     if (!Array.isArray(r.categorias)) r.categorias = base.categorias;
@@ -826,8 +828,10 @@
     const p = S.config.pomodoro;
     let h = '<div class="row between"><a class="icon-btn" href="#inicio" aria-label="Voltar ao início">' + svg(I.back) + '</a><span class="chip-escuro">' + esc(info ? info.cat.nome + ' › ' + info.assunto.nome : 'Sessão') + '</span><span style="width:44px"></span></div>';
     h += '<div class="seg escuro" role="group" aria-label="Modo do timer"><button class="' + (!pomo ? 'on' : '') + '" data-a="modo" data-modo="livre" aria-pressed="' + !pomo + '">Cronômetro</button><button class="' + (pomo ? 'on' : '') + '" data-a="modo" data-modo="pomodoro" aria-pressed="' + pomo + '">Pomodoro</button></div>';
-    h += '<div class="timer-wrap"><svg class="timer-anel" viewBox="0 0 250 250" aria-hidden="true"><circle cx="125" cy="125" r="110" fill="none" stroke="#2E2A52" stroke-width="14"/><circle id="t-anel" cx="125" cy="125" r="110" fill="none" stroke="' + (pomo ? '#FF8A7A' : '#8B7FEA') + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 691" transform="rotate(-90 125 125)"/>' +
-      '<text id="t-tempo" x="125" y="124" text-anchor="middle" fill="#fff" font-family="Fredoka, sans-serif" font-weight="600" font-size="50">00:00</text><text id="t-sub" x="125" y="156" text-anchor="middle" fill="#C9C4F0" font-family="Nunito, sans-serif" font-size="14"></text></svg>';
+    // relógio de placas (flip clock): as placas são montadas por flipMostrar() em atualizarAoVivo()
+    h += '<div class="timer-wrap"><div class="flip-relogio' + (a.rodando && !a.aguardando ? ' rodando' : '') + '" id="t-tempo" role="timer"></div>' +
+      '<div class="flip-sub" id="t-sub"></div>' +
+      '<div class="flip-barra" aria-hidden="true"><i id="t-barra" style="background:' + (pomo ? '#FF8A7A' : '#8B7FEA') + '"></i></div>';
     h += '<div class="display" style="font-size:20px;font-weight:500" id="t-fase"></div>';
     if (pomo) h += '<div class="ciclos" id="t-ciclos" aria-hidden="true"></div>';
     h += '<div class="small" style="color:var(--noite-texto)" id="t-info"></div></div>';
@@ -842,6 +846,35 @@
       '<button class="btn amarelo" style="height:72px;border-radius:999px;padding:0 28px" data-a="encerrar">' + svg(I.stop, 18) + 'Encerrar</button></div>';
     if (!a.rodando) h += '<div class="small" style="text-align:center;color:var(--noite-texto)">Pausado</div>';
     return h;
+  }
+
+  // Flip clock: cada número é uma placa com 4 metades (duas fixas e duas que viram).
+  // Quando o número muda, a aba de cima cai com o número velho e a de baixo sobe com o novo.
+  function flipPlaca(d) {
+    return '<div class="flip" data-d="' + d + '"><div class="f-cima"><span>' + d + '</span></div><div class="f-baixo"><span>' + d + '</span></div>' +
+      '<div class="f-aba-cima"><span>' + d + '</span></div><div class="f-aba-baixo"><span>' + d + '</span></div></div>';
+  }
+  function flipMostrar(el, texto) {
+    if (!el) return;
+    const partes = texto.split(':');
+    const fmt = partes.map((p) => p.length).join(',');
+    if (el.dataset.fmt !== fmt) { // primeira vez ou mudou o número de placas (ex.: 59:59 → 1:00:00): monta sem animar
+      el.dataset.fmt = fmt;
+      el.classList.toggle('com-hora', partes.length === 3);
+      el.innerHTML = partes.map((p) => '<div class="flip-par">' + p.split('').map(flipPlaca).join('') + '</div>').join('<div class="flip-sep" aria-hidden="true"><i></i><i></i></div>');
+    }
+    if (el.getAttribute('aria-label') !== texto) el.setAttribute('aria-label', texto);
+    const novos = partes.join('').split('');
+    el.querySelectorAll('.flip').forEach((f, i) => {
+      const n = novos[i], v = f.dataset.d;
+      if (n === v) return;
+      const q = (c) => f.querySelector(c + ' span');
+      q('.f-cima').textContent = n; q('.f-aba-cima').textContent = v; q('.f-aba-baixo').textContent = n; q('.f-baixo').textContent = v;
+      f.dataset.d = n;
+      f.classList.remove('vira'); void f.offsetWidth; f.classList.add('vira');
+      clearTimeout(f._t);
+      f._t = setTimeout(() => { q('.f-baixo').textContent = n; q('.f-aba-cima').textContent = n; f.classList.remove('vira'); }, 620);
+    });
   }
 
   function atualizarAoVivo() {
@@ -860,7 +893,6 @@
       const va = document.querySelector('[data-vivo-assunto="' + a.assuntoId + '"]'); if (va) va.textContent = fmtDur(totalAssuntoDia(a.assuntoId, hoje));
     }
     if (r !== 'timer' || !a) { document.title = a ? fmtRelogio(estudadoAgora(now)) + ' · Estudos' : 'Estudos'; return; }
-    const C = 691.15;
     const est = estudadoAgora(now);
     let tempo, sub, pct, fase = '', info = '';
     if (a.modo === 'pomodoro' && a.aguardando) {
@@ -878,7 +910,7 @@
       info = 'Estudado nesta sessão: ' + fmtDur(est);
       const ci = $('#t-ciclos');
       if (ci) { let s = ''; const feitos = a.pomodoros % n; for (let i = 0; i < n; i++) s += '<span class="' + (i < feitos ? 'feito' : (i === feitos && a.fase === 'foco' ? 'atual' : '')) + '"></span>'; ci.innerHTML = s; }
-      const an = $('#t-anel'); if (an) an.setAttribute('stroke', a.fase === 'foco' ? '#FF8A7A' : '#5FD39A');
+      const an = $('#t-barra'); if (an) an.style.background = a.fase === 'foco' ? '#FF8A7A' : '#5FD39A';
     } else {
       tempo = fmtRelogio(est);
       pct = (est % 3600) / 3600;
@@ -887,8 +919,8 @@
       info = 'Total hoje neste assunto: ' + fmtDur(totalAssuntoDia(a.assuntoId, diaKey()));
     }
     const set = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== v) el.textContent = v; };
-    set('t-tempo', tempo); set('t-sub', sub); set('t-fase', fase); set('t-info', info);
-    const an = $('#t-anel'); if (an) an.setAttribute('stroke-dasharray', (C * clamp(pct, 0, 1)).toFixed(1) + ' ' + C);
+    flipMostrar($('#t-tempo'), tempo); set('t-sub', sub); set('t-fase', fase); set('t-info', info);
+    const an = $('#t-barra'); if (an) an.style.width = (100 * clamp(pct, 0, 1)).toFixed(1) + '%';
     const xpAgora = Math.floor(est / 60) + XP_POMODORO * a.pomodoros;
     const meta = metaSeg(diaKey());
     const falta = meta ? meta - totalDiaSeg(diaKey(), true) : 0;
@@ -929,7 +961,20 @@
     ['🧘', 'Alongar', 2, 'vezes', 7, '#8B7FEA'],
     ['📝', 'Diário', 1, '', 7, '#C9612A']
   ];
-  const EMOJIS_HABITO = ['💧', '☀️', '📚', '🏃', '🧘', '📝', '🤓', '💊', '🥗', '🛏️', '🦷', '🎨', '🎸', '🧹', '📵', '🙏', '💸', '🌱'];
+  const EMOJIS_HABITO = ['💧', '☀️', '📚', '🏃', '🧘', '📝', '🤓', '💊', '🥗', '🛏️', '🦷', '🎨', '🎸', '🧹', '📵', '🙏', '💸', '🌱',
+    '🧠', '✍️', '💪', '🚶', '🚴', '🏋️', '🎧', '🎹', '🗣️', '💻', '☕', '🍎', '😴', '🌙', '🐶', '❤️', '🍳', '🚭'];
+  // ícone próprio: um emoji digitado (teclado de emojis) ou uma imagem pequena guardada no próprio hábito
+  const IMG_HABITO_OK = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+  const hbImg = (x) => (x && typeof x.img === 'string' && x.img.length < 60000 && IMG_HABITO_OK.test(x.img) ? x.img : '');
+  const hbIcone = (x) => (hbImg(x) ? '<img class="hb-img" src="' + hbImg(x) + '" alt="">' : esc((x && x.emoji) || '✅'));
+  // pega só o primeiro emoji do texto (com tom de pele, bandeira etc.); devolve '' se não for emoji
+  function primeiroEmoji(txt) {
+    txt = String(txt || '').trim(); if (!txt) return '';
+    let g = '';
+    try { g = window.Intl && Intl.Segmenter ? new Intl.Segmenter('pt', { granularity: 'grapheme' }).segment(txt)[Symbol.iterator]().next().value.segment : ''; } catch (e) { g = ''; }
+    if (!g) { const m = txt.match(/^(?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})*(?:‍\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})*)*)/u); g = m ? m[0] : ''; }
+    return /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g) && g.length <= 16 ? g : '';
+  }
   const habitos = () => (S.habitos || (S.habitos = []));
   const hbAlvo = (h) => Math.max(1, h.alvo || 1);
   const hbQtd = (h, k) => (h.marcas && h.marcas[k]) || 0;
@@ -1004,7 +1049,7 @@
     lista.forEach((x) => {
       const t = tons(x.cor), q = hbQtd(x, hoje), a = hbAlvo(x), feito = q >= a, seq = hbSequencia(x);
       h += '<div class="card col hb-card" style="gap:10px">' +
-        '<button class="hb-topo" data-a="hb-detalhe" data-id="' + x.id + '" aria-label="Abrir ' + esc(x.nome) + '"><span class="hb-emoji" style="background:' + t.claro + '">' + esc(x.emoji || '✅') + '</span><span style="flex:1;min-width:0;text-align:left"><span class="bold hb-nome">' + esc(x.nome) + '</span><span class="tiny muted">' + esc(hbMetaTexto(x)) + '</span></span><span class="hb-pct" style="color:' + t.escuro + '">' + hbPct(x, ano) + '%</span></button>' +
+        '<button class="hb-topo" data-a="hb-detalhe" data-id="' + x.id + '" aria-label="Abrir ' + esc(x.nome) + '"><span class="hb-emoji" style="background:' + t.claro + '">' + hbIcone(x) + '</span><span style="flex:1;min-width:0;text-align:left"><span class="bold hb-nome">' + esc(x.nome) + '</span><span class="tiny muted">' + esc(hbMetaTexto(x)) + '</span></span><span class="hb-pct" style="color:' + t.escuro + '">' + hbPct(x, ano) + '%</span></button>' +
         '<button class="hb-grade-btn" data-a="hb-detalhe" data-id="' + x.id + '" aria-label="Ver calendário de ' + esc(x.nome) + '">' + hbGrade(x, ano) + '</button>' +
         '<div class="row between"><span class="small muted">' + (seq.n ? '🔥 ' + seq.n + ' ' + seq.un + (seq.un.indexOf('semana') === 0 ? ' seguidas' : ' seguidos') : 'Sem sequência ainda') + '</span>' +
         (a > 1
@@ -1038,7 +1083,7 @@
       '<div style="min-width:0"><p class="nm-tt">' + capital(DIAS_LONGOS[hoje.getDay()]) + ', ' + hoje.getDate() + ' de ' + MESES[hoje.getMonth()] + '</p><p class="nm-sub nm-frase">' + hbFraseHoje(c.f, c.t) + '</p></div></div>';
     habitos().forEach((x) => {
       const q = hbQtd(x, k), a = hbAlvo(x), feito = q >= a;
-      const nome = (x.emoji && x.emoji !== '✅' ? '<span class="nm-em" aria-hidden="true">' + esc(x.emoji) + '</span>' : '') + esc(x.nome);
+      const nome = (hbImg(x) || (x.emoji && x.emoji !== '✅') ? '<span class="nm-em" aria-hidden="true">' + hbIcone(x) + '</span>' : '') + esc(x.nome);
       if (a > 1) {
         h += '<div class="nm-l nm-qtd' + (feito ? ' feito' : '') + '"><span class="nm-tx">' + nome + '<small>' + esc(hbSubHoje(x)) + '</small></span>' +
           '<button class="nm-b" data-a="hb-menos" data-id="' + x.id + '" aria-label="Tirar um de ' + esc(x.nome) + '">−</button><span class="nm-n">' + q + '/' + a + '</span><button class="nm-b" data-a="hb-mais" data-id="' + x.id + '" aria-label="Mais um de ' + esc(x.nome) + '">+</button></div>';
@@ -1083,7 +1128,7 @@
     }
     const ano = new Date().getFullYear(), seq = hbSequencia(x);
     const totalFeitos = Object.keys(x.marcas || {}).filter((k) => hbFeito(x, k)).length;
-    abrirModal('<div class="row between"><h2 style="min-width:0;overflow:hidden;text-overflow:ellipsis">' + esc((x.emoji || '') + ' ' + x.nome) + '</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(I.x) + '</button></div>' +
+    abrirModal('<div class="row between"><h2 style="min-width:0;overflow:hidden;text-overflow:ellipsis">' + (hbImg(x) ? '<span class="hb-h2-img">' + hbIcone(x) + '</span> ' + esc(x.nome) : esc((x.emoji || '') + ' ' + x.nome)) + '</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(I.x) + '</button></div>' +
       '<div class="hb-stats"><div><b style="color:' + t.escuro + '">' + hbPct(x, ano) + '%</b><span>em ' + ano + '</span></div><div><b style="color:' + t.escuro + '">' + seq.n + '</b><span>' + seq.un + ' seguid' + (seq.un.indexOf('semana') === 0 ? 'as' : 'os') + '</span></div><div><b style="color:' + t.escuro + '">' + totalFeitos + '</b><span>dias cumpridos</span></div></div>' +
       '<div class="row between"><button class="icon-btn" style="background:var(--bg)" data-a="hb-mes" data-id="' + x.id + '" data-d="-1" aria-label="Mês anterior">' + svg(I.back, 18) + '</button><span class="bold">' + capital(MESES[base.getMonth()]) + ' de ' + base.getFullYear() + '</span><button class="icon-btn" style="background:var(--bg)" data-a="hb-mes" data-id="' + x.id + '" data-d="1" aria-label="Próximo mês"' + (mesK >= hoje.slice(0, 7) ? ' disabled style="opacity:.3;background:var(--bg)"' : '') + '>' + svg(I.chevR, 18) + '</button></div>' +
       '<div class="hb-cal">' + cal + '</div>' +
@@ -1091,14 +1136,39 @@
       '<div class="row" style="gap:8px"><button class="btn contorno" style="flex:1" data-a="hb-editar" data-id="' + x.id + '">Editar</button><button class="btn contorno" style="flex:1" data-a="hb-apagar" data-id="' + x.id + '">Apagar</button></div>');
   }
   let rascHabito = null;
+  // grade de ícones: se o ícone escolhido é próprio (imagem ou emoji fora da lista), ele aparece primeiro, já marcado
+  function hbGradeIcones(r) {
+    const proprio = r.img ? '<button type="button" class="on" data-a="hb-rasc-emoji" data-v="__img" aria-pressed="true" aria-label="Sua imagem"><img class="hb-img" src="' + r.img + '" alt=""></button>'
+      : (r.emoji && EMOJIS_HABITO.indexOf(r.emoji) < 0 && r.emoji !== '✅' ? '<button type="button" class="on" data-a="hb-rasc-emoji" data-v="' + esc(r.emoji) + '" aria-pressed="true">' + esc(r.emoji) + '</button>' : '');
+    return proprio + EMOJIS_HABITO.map((e) => { const on = !r.img && r.emoji === e; return '<button type="button" class="' + (on ? 'on' : '') + '" data-a="hb-rasc-emoji" data-v="' + e + '" aria-pressed="' + on + '">' + e + '</button>'; }).join('');
+  }
+  function hbAtualizarGrade() { const g = $('.hb-emojis'); if (g && rascHabito) g.innerHTML = hbGradeIcones(rascHabito); }
+  // imagem (PNG, JPG, ICO, SVG...) vira um quadradinho de 80 px, recortado no meio, para não pesar na sincronização
+  async function lerImagemHabito(arq) {
+    const url = URL.createObjectURL(arq);
+    try {
+      const img = new Image();
+      await new Promise((ok, erro) => { img.onload = ok; img.onerror = erro; img.src = url; });
+      const w = img.naturalWidth || img.width || 80, h = img.naturalHeight || img.height || 80, lado = Math.min(w, h);
+      const cv = document.createElement('canvas'); cv.width = cv.height = 80;
+      const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high';
+      c.drawImage(img, (w - lado) / 2, (h - lado) / 2, lado, lado, 0, 0, 80, 80);
+      let d = cv.toDataURL('image/png');
+      if (d.length > 40000) d = cv.toDataURL('image/jpeg', 0.85);
+      return IMG_HABITO_OK.test(d) ? d : '';
+    } finally { URL.revokeObjectURL(url); }
+  }
   function modalNovoHabito(id, sug) {
     const x = id ? habitos().find((y) => y.id === id) : null;
-    rascHabito = x ? { id: x.id, emoji: x.emoji, cor: x.cor } : { id: '', emoji: sug ? sug[0] : '✅', cor: sug ? sug[5] : PALETA[habitos().length % PALETA.length].cor };
+    rascHabito = x ? { id: x.id, emoji: x.emoji, img: hbImg(x), cor: x.cor } : { id: '', emoji: sug ? sug[0] : '✅', img: '', cor: sug ? sug[5] : PALETA[habitos().length % PALETA.length].cor };
     const r = rascHabito;
     const v = x || (sug ? { nome: sug[1], alvo: sug[2], unidade: sug[3], freq: sug[4] } : { nome: '', alvo: 1, unidade: '', freq: 7 });
     abrirModal('<div class="row between"><h2>' + (x ? 'Editar hábito' : 'Novo hábito') + '</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(I.x) + '</button></div>' +
       '<form class="col" data-form="habito"><label class="campo">Nome<input name="nome" value="' + esc(v.nome) + '" placeholder="Beber água, ler, alongar…" maxlength="40" required></label>' +
-      '<div class="campo">Ícone<div class="hb-emojis">' + EMOJIS_HABITO.map((e) => '<button type="button" class="' + (r.emoji === e ? 'on' : '') + '" data-a="hb-rasc-emoji" data-v="' + e + '" aria-pressed="' + (r.emoji === e) + '">' + e + '</button>').join('') + '</div></div>' +
+      '<div class="campo">Ícone<div class="hb-emojis">' + hbGradeIcones(r) + '</div></div>' +
+      '<div class="hb-proprio"><span class="small muted">Ou use o seu:</span>' +
+      '<input class="campo-linha hb-emoji-campo" name="emojiProprio" data-input="hb-emoji-proprio" placeholder="😀 emoji" aria-label="Digite um emoji do teclado" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="16">' +
+      '<label class="btn peq claro">Imagem<input type="file" accept="image/*,.ico" data-input="hb-img" class="sr-only"></label></div>' +
       '<div class="campo">Cor<div class="cores">' + PALETA.map((p) => '<button type="button" class="' + (r.cor === p.cor ? 'on' : '') + '" style="background:' + p.cor + '" data-a="hb-rasc-cor" data-v="' + p.cor + '" aria-label="' + p.nome + '" aria-pressed="' + (r.cor === p.cor) + '"></button>').join('') + '</div></div>' +
       '<div class="row" style="gap:8px"><label class="campo" style="width:110px">Por dia<input type="number" name="alvo" min="1" max="50" inputmode="numeric" value="' + hbAlvo(v) + '"></label><label class="campo" style="flex:1">Unidade (opcional)<input name="unidade" value="' + esc(v.unidade || '') + '" placeholder="copos, páginas…" maxlength="16"></label></div>' +
       '<label class="campo">Com que frequência<select name="freq">' + [[7, 'Todo dia'], [6, '6x por semana'], [5, '5x por semana'], [4, '4x por semana'], [3, '3x por semana'], [2, '2x por semana'], [1, '1x por semana']].map((f) => '<option value="' + f[0] + '"' + ((v.freq || 7) === f[0] ? ' selected' : '') + '>' + f[1] + '</option>').join('') + '</select></label>' +
@@ -1120,14 +1190,18 @@
     const topo = 300 + Math.max(0, (util - bloco * lista.length) / 2);
     const linha = Math.min(passo, (bloco - 90) / 7);
     const hoje = diaKey(), ini = segunda(keyParaData(ano + '-01-01'));
+    // ícones de imagem: carrega antes de desenhar
+    const imgs = await Promise.all(lista.map((x) => (hbImg(x) ? new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = hbImg(x); }) : null)));
     lista.forEach((x, i) => {
       const y0 = topo + i * bloco;
       c.fillStyle = '#1D1A33'; rr(60, y0, W - 120, bloco - 24, 30); c.fill();
       c.fillStyle = '#FFFFFF'; c.font = fonte(800, 38);
-      let nome = (x.emoji ? x.emoji + ' ' : '') + x.nome; while (c.measureText(nome).width > 560 && nome.length > 4) nome = nome.slice(0, -2) + '…';
-      c.fillText(nome, 90, y0 + 58);
+      let nx = 90;
+      if (imgs[i]) { c.save(); rr(90, y0 + 22, 46, 46, 12); c.clip(); c.drawImage(imgs[i], 90, y0 + 22, 46, 46); c.restore(); nx = 148; }
+      let nome = (!imgs[i] && x.emoji ? x.emoji + ' ' : '') + x.nome; while (c.measureText(nome).width > 560 - (nx - 90) && nome.length > 4) nome = nome.slice(0, -2) + '…';
+      c.fillText(nome, nx, y0 + 58);
       const nw = c.measureText(nome + '  ').width;
-      c.fillStyle = '#8D88A8'; c.font = fonte(600, 28); c.fillText('· ' + hbMetaTexto(x), 90 + nw, y0 + 58);
+      c.fillStyle = '#8D88A8'; c.font = fonte(600, 28); c.fillText('· ' + hbMetaTexto(x), nx + nw, y0 + 58);
       c.textAlign = 'right'; c.fillStyle = misturar(x.cor, '#FFFFFF', 0.35); c.font = fonte(800, 40); c.fillText(hbPct(x, ano) + '%', W - 90, y0 + 58); c.textAlign = 'left';
       const vazio = '#2A2645', fut = '#1F1C36';
       let col = 0;
@@ -1368,7 +1442,7 @@
       '<label class="row" style="font-size:14px"><span style="flex:1">Manter a tela ligada durante a sessão</span><span class="sw"><input type="checkbox" class="check" role="switch" data-input="tela-ligada" ' + (S.config.telaLigada ? 'checked' : '') + '><span class="sw-trilho" aria-hidden="true"></span></span></label>' +
       '<label class="row" style="font-size:14px"><span style="flex:1">Tocar alarme no fim do pomodoro e do intervalo</span><span class="sw"><input type="checkbox" class="check" role="switch" data-input="alarme" ' + (S.config.alarme !== false ? 'checked' : '') + '><span class="sw-trilho" aria-hidden="true"></span></span></label>' +
       '<button class="btn peq claro" style="align-self:flex-start" data-a="testar-alarme">Testar alarme</button></div>';
-    h += '<div class="card col"><div class="bold">Notificações</div><div class="small muted">Para o aviso de fim de pomodoro e o lembrete da meta aparecerem quando o app está em segundo plano.</div><button class="btn peq claro" data-a="permitir-notif">Permitir notificações</button></div>';
+    h += cartaoLembretes();
     h += '<div class="card col"><div class="bold">Importar plano de estudos</div><div class="small muted">Coloca no Planner as tarefas de um plano (arquivo .estudos.json) e cria a categoria, os assuntos e a meta semanal dele. Tarefas sem data vão para "A agendar", no Planner.</div>' +
       '<div class="row" style="flex-wrap:wrap"><label class="btn peq claro">Escolher arquivo<input type="file" accept="application/json,.json" data-input="importar-plano" class="sr-only"></label><button class="btn peq contorno" data-a="colar-plano">Colar texto do plano</button></div>' +
       (S.planos || []).map((pl) => {
@@ -1750,7 +1824,8 @@
       S.avisos.prazos[k] = hoje;
       const t = tipoPrazo(p.tipo);
       const msg = t[2] + ' ' + p.titulo + ': ' + (d === 0 ? 'é hoje' + (p.hora ? ' às ' + p.hora : '') : d === 1 ? 'é amanhã' : 'faltam ' + d + ' dias');
-      notificar(t[1], msg); toast(msg);
+      if (Push.estado !== 'ativo') notificar(t[1], msg);
+      toast(msg);
     });
     // limpa avisos antigos
     Object.keys(S.avisos.prazos).forEach((k) => { if (S.avisos.prazos[k] < diaKey(addDias(new Date(), -30))) delete S.avisos.prazos[k]; });
@@ -2408,12 +2483,17 @@
     'hb-novo': () => modalNovoHabito(),
     'hb-sugestao': (el) => modalNovoHabito(null, SUGESTOES_HABITO[Number(el.dataset.i)]),
     'hb-editar': (el) => modalNovoHabito(el.dataset.id),
-    'hb-rasc-emoji': (el) => { if (!rascHabito) return; rascHabito.emoji = el.dataset.v; el.parentNode.querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); }); },
+    'hb-rasc-emoji': (el) => {
+      if (!rascHabito || el.dataset.v === '__img') return;
+      rascHabito.emoji = el.dataset.v; rascHabito.img = '';
+      if (el.parentNode.querySelector('[data-v="__img"]') || EMOJIS_HABITO.indexOf(el.dataset.v) >= 0) hbAtualizarGrade();
+      else el.parentNode.querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); });
+    },
     'hb-rasc-cor': (el) => { if (!rascHabito) return; rascHabito.cor = el.dataset.v; el.parentNode.querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); }); },
     'hb-detalhe': (el) => { ui.hbMes = null; modalHabito(el.dataset.id); },
     'hb-mes': (el) => { const b = ui.hbMes ? keyParaData(ui.hbMes + '-01') : new Date(); const n = new Date(b.getFullYear(), b.getMonth() + Number(el.dataset.d), 1); if (diaKey(n) > diaKey()) return; ui.hbMes = n.getFullYear() + '-' + pad(n.getMonth() + 1); modalHabito(el.dataset.id); },
     'hb-cal': (el) => { if (el.dataset.k > diaKey()) return; hbMarcar(el.dataset.id, el.dataset.k, 1, true); modalHabito(el.dataset.id); render(); },
-    'hb-hoje': (el) => { const x = habitos().find((y) => y.id === el.dataset.id); if (!x) return; const k = diaKey(); hbMarcar(x.id, k, hbFeito(x, k) ? -hbAlvo(x) : hbAlvo(x)); render(); if (hbFeito(x, k)) toast((x.emoji || '✅') + ' ' + x.nome + ' feito hoje'); },
+    'hb-hoje': (el) => { const x = habitos().find((y) => y.id === el.dataset.id); if (!x) return; const k = diaKey(); hbMarcar(x.id, k, hbFeito(x, k) ? -hbAlvo(x) : hbAlvo(x)); render(); if (hbFeito(x, k)) toast((hbImg(x) ? '' : (x.emoji || '✅') + ' ') + x.nome + ' feito hoje'); },
     'hb-mais': (el) => { const x = hbMarcar(el.dataset.id, diaKey(), 1); render(); if (x && hbQtd(x, diaKey()) === hbAlvo(x)) toast('🎉 Meta de ' + x.nome.toLowerCase() + ' batida hoje'); },
     'hb-menos': (el) => { hbMarcar(el.dataset.id, diaKey(), -1); render(); },
     'hb-apagar': async (el) => { const x = habitos().find((y) => y.id === el.dataset.id); if (!x) return; if (!(await confirmar('Apagar "' + x.nome + '" e todo o histórico dele?', 'Apagar'))) { modalHabito(x.id); return; } S.habitos = habitos().filter((y) => y.id !== x.id); S.removidos.push(x.id); salvar(); fecharModal(); render(); toast('Hábito apagado'); },
@@ -2463,6 +2543,9 @@
       S.sessoes = S.sessoes.filter((s) => s.id !== id); S.removidos.push(id);
       salvar(); fecharModal(); render();
     },
+    'push-ativar': () => Push.ativar(),
+    'push-desativar': () => Push.desativar(),
+    'push-testar': () => Push.testar(),
     'permitir-notif': async () => {
       try {
         if (!('Notification' in window)) { toast('Este navegador não permite notificações aqui. No iPhone, instale o app na tela inicial primeiro.'); return; }
@@ -2540,6 +2623,15 @@
       return;
     }
     if (tipo === 'nome') { S.perfil.nome = el.value.trim().slice(0, 40); salvar(); toast('Nome salvo'); }
+    else if (tipo === 'lemb-ativo' || tipo === 'lemb-hora') {
+      const k = el.dataset.k, def = (LEMBRETES.find((x) => x[0] === k) || [])[3];
+      if (!def) return;
+      S.config[k] = S.config[k] || { ativo: false, hora: def };
+      if (tipo === 'lemb-hora') S.config[k].hora = el.value || def; else S.config[k].ativo = el.checked;
+      if (k === 'lembrete') S.avisos.lembrete = '';
+      salvar();
+      if (tipo === 'lemb-ativo') toast(el.checked ? (Push.estado === 'ativo' || Push.estado === 'carregando' ? 'Lembrete ligado' : 'Ligado. Toque em "Ativar neste aparelho" para receber com o app fechado') : 'Lembrete desligado');
+    }
     else if (tipo === 'lembrete-hora') { S.config.lembrete.hora = el.value || '20:00'; S.avisos.lembrete = ''; salvar(); }
     else if (tipo === 'lembrete-ativo') {
       S.config.lembrete.ativo = el.checked; S.avisos.lembrete = ''; salvar();
@@ -2551,6 +2643,18 @@
     else if (tipo === 'prazo-feito') { const p = (S.prazos || []).find((x) => x.id === el.dataset.id); if (p) { p.feito = el.checked; p.atualizadoEm = Date.now(); salvar(); setTimeout(render, 260); if (p.feito) toast('Feito! ' + tipoPrazo(p.tipo)[2] + ' ' + p.titulo); } }
     else if (tipo === 'tarefa') { const t = S.tarefas.find((x) => x.id === el.dataset.id); if (t) { t.feita = el.checked; t.atualizadoEm = Date.now(); salvar(); setTimeout(render, 260); } }
     else if (tipo === 'ag-previa') { const f = el.closest('form'); if (f) previaAgenda(f); }
+    else if (tipo === 'hb-emoji-proprio') {
+      if (!rascHabito || !el.value.trim()) return;
+      const em = primeiroEmoji(el.value);
+      if (!em) { toast('Isso não parece um emoji'); return; }
+      rascHabito.emoji = em; rascHabito.img = ''; el.value = ''; hbAtualizarGrade();
+    }
+    else if (tipo === 'hb-img') {
+      const f = el.files && el.files[0]; el.value = '';
+      if (!f || !rascHabito) return;
+      lerImagemHabito(f).then((img) => { if (!img) throw new Error('img'); if (!rascHabito) return; rascHabito.img = img; hbAtualizarGrade(); })
+        .catch(() => toast('Não consegui abrir essa imagem'));
+    }
     else if (tipo === 'importar-plano') {
       const f = el.files && el.files[0]; if (!f) return;
       el.value = '';
@@ -2598,10 +2702,13 @@
     if (tipo === 'habito') {
       const r = rascHabito || {};
       const nome = String(fd.get('nome') || '').trim(); if (!nome) { toast('Dê um nome ao hábito'); return; }
+      const emDigitado = primeiroEmoji(String(fd.get('emojiProprio') || ''));
+      if (emDigitado) { r.emoji = emDigitado; r.img = ''; }
       let x = r.id ? habitos().find((y) => y.id === r.id) : null;
       const novo = !x;
       if (!x) { x = { id: uid(), criadoEm: Date.now(), marcas: {} }; habitos().push(x); }
       Object.assign(x, { nome: nome.slice(0, 40), emoji: r.emoji || '✅', cor: r.cor || PALETA[0].cor, alvo: clamp(parseInt(fd.get('alvo'), 10) || 1, 1, 50), unidade: String(fd.get('unidade') || '').trim().slice(0, 16), freq: clamp(parseInt(fd.get('freq'), 10) || 7, 1, 7), atualizadoEm: Date.now() });
+      if (hbImg(r)) x.img = r.img; else delete x.img;
       rascHabito = null; ui.plannerAba = 'habitos';
       salvar(); fecharModal(); render(); toast(novo ? 'Hábito criado' : 'Salvo');
       return;
@@ -2681,9 +2788,101 @@
     S.avisos.lembrete = hoje; gravarLocal();
     if (falta <= 0) return;
     const msg = 'Faltam ' + fmtDur(falta) + ' para a sua meta de hoje';
-    notificar('Lembrete de estudo', msg);
+    if (Push.estado !== 'ativo') notificar('Lembrete de estudo', msg); // com push ativo, o aviso vem do servidor
     toast(msg);
   }
+
+  // Cartão "Lembretes" em Ajustes
+  const LEMBRETES = [
+    ['lembrete', 'Estudar', 'se a meta do dia não estiver batida', '20:00'],
+    ['lembretePrazo', 'Provas e prazos', 'no dia, na véspera, 3 e 7 dias antes', '09:00'],
+    ['lembreteHabito', 'Hábitos', 'os que ainda faltam no dia', '21:00'],
+  ];
+  function cartaoLembretes() {
+    const e = Push.estado;
+    const permitir = '<button class="btn peq claro" style="align-self:flex-start" data-a="permitir-notif">Permitir notificações</button>';
+    const topo = {
+      carregando: '<div class="small muted">Verificando este aparelho…</div>',
+      'sem-conta': '<div class="small muted">Para receber lembretes com o app fechado, entre na sua conta. Sem conta, os avisos só aparecem com o app aberto.</div>' + permitir,
+      instalar: '<div class="small muted">No iPhone, os lembretes só chegam com o app instalado na tela inicial: toque em Compartilhar › Adicionar à Tela de Início, abra o app por lá e volte aqui.</div>',
+      'sem-suporte': '<div class="small muted">Este navegador não recebe notificações com o app fechado. Os avisos aparecem quando o app está aberto.</div>' + permitir,
+      negado: '<div class="small muted">As notificações estão bloqueadas para o Estudos. Libere nos ajustes do aparelho (no iPhone: Ajustes › Notificações › Estudos) e volte aqui.</div>',
+      inativo: '<div class="small muted">Receba os lembretes mesmo com o app fechado. Ative em cada aparelho em que quiser receber.</div><button class="btn peq" style="align-self:flex-start" data-a="push-ativar">' + svg(I.bell, 16) + ' Ativar neste aparelho</button>',
+      ativo: '<div class="small lemb-ok">' + svg(I.bell, 16) + ' Ativos neste aparelho</div><div class="row" style="flex-wrap:wrap"><button class="btn peq claro" data-a="push-testar">Mandar um teste</button><button class="link" data-a="push-desativar">Desativar aqui</button></div>',
+    }[e] || '';
+    return '<div class="card col"><div class="bold">Lembretes</div>' + topo +
+      LEMBRETES.map(([k, nome, desc, padrao]) => {
+        const c = S.config[k] || { ativo: false, hora: padrao };
+        return '<div class="lemb-linha"><span class="lemb-txt"><b>' + nome + '</b><span class="small muted">' + desc + '</span></span>' +
+          '<input type="time" class="lemb-hora" value="' + esc(c.hora || padrao) + '" data-input="lemb-hora" data-k="' + k + '" aria-label="Horário do lembrete: ' + nome + '">' +
+          '<span class="sw"><input type="checkbox" class="check" role="switch" data-input="lemb-ativo" data-k="' + k + '"' + (c.ativo ? ' checked' : '') + ' aria-label="Lembrete: ' + nome + '"><span class="sw-trilho" aria-hidden="true"></span></span></div>';
+      }).join('') + '</div>';
+  }
+
+  // ====================================================================
+  // Lembretes push (chegam com o app fechado; quem manda é a função
+  // "lembretes" do Supabase, a cada 15 minutos — ver supabase-push.sql)
+  // ====================================================================
+  const Push = {
+    estado: 'carregando', // carregando | ativo | inativo | negado | sem-suporte | instalar | sem-conta
+    suportado() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!CFG.vapidPublica; },
+    chaveVapid() {
+      const b = CFG.vapidPublica.replace(/-/g, '+').replace(/_/g, '/'), s = atob(b + '='.repeat((4 - (b.length % 4)) % 4));
+      return Uint8Array.from(s, (c) => c.charCodeAt(0));
+    },
+    fuso() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo'; } catch (e) { return 'America/Sao_Paulo'; } },
+    async registro() { const reg = await navigator.serviceWorker.getRegistration(); if (!reg) throw new Error('sem service worker'); return reg; },
+    async inscricao() { return (await this.registro()).pushManager.getSubscription(); },
+    async guardar(sub) {
+      const j = sub.toJSON();
+      const { error } = await Sync.cli.from('push_inscricoes').upsert({ endpoint: j.endpoint, user_id: Sync.user.id, p256dh: j.keys.p256dh, auth: j.keys.auth, fuso: this.fuso() });
+      if (error) throw error;
+    },
+    mudar(e) { if (this.estado !== e) { this.estado = e; if (rota() === 'ajustes') render(); } },
+    // confere como está este aparelho (ao abrir o app e ao entrar na conta)
+    async checar() {
+      if (!SYNC_ATIVO || !Sync.user) return this.mudar('sem-conta');
+      if (!this.suportado()) return this.mudar(ehIOS() && !appInstalado() ? 'instalar' : 'sem-suporte');
+      if (Notification.permission === 'denied') return this.mudar('negado');
+      if (!(await navigator.serviceWorker.getRegistration().catch(() => null))) return this.mudar('sem-suporte');
+      try {
+        const sub = await this.inscricao();
+        if (sub && Notification.permission === 'granted') { this.mudar('ativo'); this.guardar(sub).catch(() => { /* tenta na próxima */ }); }
+        else this.mudar('inativo');
+      } catch (e) { this.mudar('inativo'); }
+    },
+    // precisa ser chamado direto do toque no botão (o iPhone exige)
+    async ativar() {
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') { this.mudar(perm === 'denied' ? 'negado' : 'inativo'); toast('Notificações não permitidas'); return; }
+        const reg = await this.registro();
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: this.chaveVapid() });
+        await this.guardar(sub);
+        this.mudar('ativo'); toast('Lembretes ativados neste aparelho');
+      } catch (e) {
+        console.error(e);
+        toast(/push_inscricoes|relation|schema/i.test(String((e && e.message) || e)) ? 'Falta configurar os lembretes no Supabase (veja o GUIA)' : 'Não consegui ativar agora. Tente de novo.');
+      }
+    },
+    async desativar(calado) {
+      if (!this.suportado()) return;
+      const sub = await this.inscricao().catch(() => null);
+      if (sub) {
+        if (Sync.cli && Sync.user) await Sync.cli.from('push_inscricoes').delete().eq('endpoint', sub.endpoint).then(() => {}, () => {});
+        await sub.unsubscribe().catch(() => {});
+      }
+      this.mudar('inativo'); if (!calado) toast('Lembretes desativados neste aparelho');
+    },
+    async testar() {
+      try {
+        const { data, error } = await Sync.cli.functions.invoke('lembretes', { body: { teste: true } });
+        if (error) throw error;
+        toast(data && data.enviados ? 'Teste enviado! Deve chegar em alguns segundos.' : 'Nenhum aparelho ativado ainda');
+      } catch (e) { console.error(e); toast('O teste falhou. Confira a função "lembretes" no Supabase.'); }
+    },
+  };
 
   // ====================================================================
   // Sincronização (Supabase)
@@ -2724,6 +2923,7 @@
         if (window.EstudosCadernos) window.EstudosCadernos.iniciar(this.user.id);
         render();
         this.puxar();
+        Push.checar();
       } else if (!this.offline) {
         S = estadoInicial();
         render();
@@ -2752,6 +2952,7 @@
       abrirModal('<h2>Escolha uma nova senha</h2><form class="col" data-form="nova-senha"><label class="campo">Nova senha<input name="senha" type="password" minlength="6" autocomplete="new-password" required></label><button class="btn bloco" type="submit">Trocar senha</button></form>');
     },
     async sair() {
+      try { await Push.desativar(true); } catch (e) { /* */ } // não manda lembretes desta conta para este aparelho
       try { await this.cli.auth.signOut(); } catch (e) { /* */ }
       try { localStorage.removeItem(BASE_CHAVE + ':ultimo-usuario'); } catch (e) { /* */ }
       this.user = null; this.offline = false; resetAmigos(); render();
@@ -2867,8 +3068,8 @@
     let emMoldura = true;
     try { emMoldura = window.top !== window; } catch (e) { emMoldura = true; }
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !emMoldura) {
-      navigator.serviceWorker.register('sw.js').catch(() => { /* sem modo offline */ });
-    }
+      navigator.serviceWorker.register('sw.js').then(() => Push.checar(), () => { /* sem modo offline */ });
+    } else Push.checar();
   }
 
   // exposto só para testes
@@ -2876,7 +3077,7 @@
     get S() { return S; }, salvar, render, renderSuave, toast, svg, I, esc, uid, abrirModal, fecharModal, confirmar,
     PALETA, tons, diaKey, fmtDur, fmtHora, MESES, Sync, ir, rotaAtual: rota, Amigos, AMG, botaoBaixar, progressoBaixar
   };
-  window.__estudos = { Alarme: () => Alarme, get S() { return S; }, set S(v) { S = v; }, render, mesclar, nivelDe, resumoXP, avancarPomodoro, estudadoAgora, conquistasObtidas };
+  window.__estudos = { Alarme: () => Alarme, get S() { return S; }, set S(v) { S = v; }, render, mesclar, nivelDe, resumoXP, avancarPomodoro, estudadoAgora, conquistasObtidas, Push };
 
   // ---------- abas com indicador que desliza (baseado em Uiverse.io, por zanina-yassine) ----------
   const posSeg = new Map();

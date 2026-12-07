@@ -77,7 +77,42 @@ Na próxima vez que abrir o app, aparece a tela de **Entrar / Criar conta**. Use
 - **Android ou tablet Android:** abra no **Chrome**, toque no menu **⋮** e depois em **Instalar app** (ou **Adicionar à tela inicial**).
 - **Computador:** no Chrome ou no Edge, clique no ícone de instalar que aparece no fim da barra de endereço.
 
-Depois de instalado, abra o app pelo ícone e toque em **Ajustes › Permitir notificações** para receber os avisos do pomodoro.
+Depois de instalado, abra o app pelo ícone e vá em **Ajustes › Lembretes › Ativar neste aparelho**.
+
+---
+
+## Parte 4: lembretes push (faça uma vez só)
+
+Os lembretes chegam mesmo com o app fechado. Quem manda o aviso é o Supabase, a cada 15 minutos. Para isso funcionar, faça estes passos uma vez no painel do Supabase.
+
+Você vai precisar do arquivo **chaves-push-NAO-SUBIR.txt** (fica na pasta "app estudos", fora da pasta do repositório). Ele tem três linhas: `VAPID_PUBLIC`, `VAPID_PRIVATE` e `CRON_SEGREDO`. **Nunca suba esse arquivo para o GitHub nem mande para ninguém.**
+
+### 4.1 Guardar as chaves no Supabase
+1. No painel do Supabase, abra **Edge Functions** e depois **Secrets**.
+2. Crie três secrets, copiando nome e valor do arquivo de chaves:
+   - `VAPID_PUBLIC`
+   - `VAPID_PRIVATE`
+   - `CRON_SEGREDO`
+
+### 4.2 Criar a função "lembretes"
+1. Ainda em **Edge Functions**, toque em **Deploy a new function** e escolha **Via Editor**.
+2. Dê o nome **lembretes** (exatamente assim, minúsculo).
+3. Apague o código de exemplo e cole todo o conteúdo do arquivo `supabase/functions/lembretes/index.ts`.
+4. Toque em **Deploy function**.
+5. Abra a função, vá em **Details** (ou **Settings**) e **desligue** a opção **Enforce JWT Verification** (ou "Verify JWT"). Salve. Sem isso, o relógio do Supabase não consegue chamar a função.
+
+### 4.3 Criar as tabelas e o relógio
+1. Abra o arquivo `supabase-push.sql` num editor de texto.
+2. Troque `COLE_AQUI_O_CRON_SEGREDO` pelo valor de `CRON_SEGREDO` do arquivo de chaves (mantenha as aspas simples em volta).
+3. No Supabase, vá em **SQL Editor › New query**, cole tudo e toque em **Run**.
+
+### 4.4 Testar
+1. Abra o app instalado (no iPhone, precisa ser pelo ícone da tela inicial, com iOS 16.4 ou mais novo).
+2. Vá em **Ajustes › Lembretes › Ativar neste aparelho** e aceite as notificações.
+3. Toque em **Mandar um teste**. Em alguns segundos deve chegar "Tudo certo! 🌱".
+4. Ligue os lembretes que quiser (Estudar, Provas e prazos, Hábitos) e escolha o horário de cada um.
+
+Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os horários e os lembretes ligados valem para todos os aparelhos da mesma conta. O aviso chega em até 15 minutos depois do horário escolhido.
 
 ---
 
@@ -117,6 +152,12 @@ Depois de instalado, abra o app pelo ícone e toque em **Ajustes › Permitir no
 - **Seleção (laço):** modo **Livre** (contorne com o dedo ou a caneta, como o laço do Photoshop) ou **Retângulo**. Depois, arraste para mover, puxe a bolinha do canto para aumentar ou diminuir, ou use Pintar, Duplicar e Apagar. Dá para desfazer tudo.
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, título grande (H1) e subtítulo (H2), lista numerada, citação, cor do texto, marca-texto colorido e limpar formatação.
+
+## Novidades da versão 1.8.2
+
+- **Ícones dos hábitos:** 36 ícones para escolher, ou use o seu: um emoji do teclado ou uma imagem (PNG, JPG, ICO…).
+- **Relógio de placas no timer:** os números viram como num flip clock, com uma barrinha de progresso embaixo.
+- **Lembretes push:** em Ajustes › Lembretes, escolha receber aviso para estudar (se a meta não foi batida), de provas e prazos chegando e dos hábitos que faltam no dia, cada um no seu horário. Chegam com o app fechado (veja a Parte 4 para configurar o Supabase uma vez).
 
 ## Novidades da versão 1.8.1
 

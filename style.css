@@ -216,7 +216,47 @@ select.campo-linha option, select.campo-linha optgroup { background: var(--card)
 body.escuro { background: var(--noite); color: #fff; }
 body.escuro .icon-btn { background: var(--noite-2); color: #fff; }
 .timer-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.timer-anel { width: min(72vw, 280px); height: auto; }
+/* ===== Lembretes (Ajustes) ===== */
+.lemb-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "txt sw" "hora sw"; column-gap: 10px; row-gap: 6px; align-items: center; border-top: 1px solid var(--line-2); padding-top: 10px; }
+.lemb-txt { grid-area: txt; display: flex; flex-direction: column; min-width: 0; font-size: 14px; line-height: 1.25; }
+.lemb-linha .sw { grid-area: sw; }
+.lemb-hora { grid-area: hora; justify-self: start; width: 116px; min-height: 38px; border: 1px solid var(--borda-campo); border-radius: 10px; padding: 0 6px; font: 700 16px Nunito, sans-serif; background: var(--card); color: var(--ink); }
+.lemb-ok { display: flex; align-items: center; gap: 6px; font-weight: 800; color: var(--roxo-link); }
+
+/* ===== Relógio de placas (flip clock) no timer ===== */
+.flip-relogio {
+  --fw: min(70px, calc((100vw - 88px) / 4));   /* largura de cada placa (mm:ss) */
+  --fh: calc(var(--fw) * 1.42);
+  --fr: calc(var(--fw) * 0.16);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin: 18px 0 4px; perspective: 600px;
+}
+.flip-relogio.com-hora { --fw: min(56px, calc((100vw - 92px) / 6)); }
+.flip-par { display: flex; gap: 4px; }
+.flip-sep { display: flex; flex-direction: column; gap: calc(var(--fw) * 0.28); padding: 0 1px; }
+.flip-sep i { width: max(5px, calc(var(--fw) * 0.11)); height: max(5px, calc(var(--fw) * 0.11)); border-radius: 50%; background: var(--noite-texto); opacity: .7; }
+.flip-relogio.rodando .flip-sep i { animation: flip-pisca 1s steps(1) infinite; }
+@keyframes flip-pisca { 50% { opacity: .25; } }
+.flip { position: relative; width: var(--fw); height: var(--fh); border-radius: var(--fr);
+  font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: calc(var(--fw) * 1.12); color: #fff;
+  box-shadow: 0 6px 14px rgba(0,0,0,.28); font-variant-numeric: tabular-nums; }
+.flip > div { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: var(--noite-2); }
+.flip > div > span { position: absolute; left: 0; right: 0; height: var(--fh); line-height: var(--fh); text-align: center; }
+.flip .f-cima, .flip .f-aba-cima { top: 0; border-radius: var(--fr) var(--fr) 0 0; background: linear-gradient(var(--noite-3), var(--noite-2)); }
+.f-baixo, .f-aba-baixo { bottom: 0; border-radius: 0 0 var(--fr) var(--fr); }
+.f-cima > span, .f-aba-cima > span { top: 0; }
+.f-baixo > span, .f-aba-baixo > span { bottom: 0; }
+.flip::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--noite); opacity: .9; z-index: 3; }
+.f-aba-cima { transform-origin: 50% 100%; z-index: 2; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.f-aba-baixo { transform-origin: 50% 0; z-index: 2; transform: rotateX(90deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip.vira .f-aba-cima { animation: flip-cai .3s ease-in forwards; }
+.flip.vira .f-aba-baixo { animation: flip-sobe .3s .3s ease-out forwards; }
+@keyframes flip-cai { from { transform: rotateX(0); filter: brightness(1); } to { transform: rotateX(-90deg); filter: brightness(.6); } }
+@keyframes flip-sobe { from { transform: rotateX(90deg); filter: brightness(1.4); } to { transform: rotateX(0); filter: brightness(1); } }
+@media (prefers-reduced-motion: reduce) { .flip.vira .f-aba-cima, .flip.vira .f-aba-baixo { animation-duration: .01s; animation-delay: 0s; } }
+.flip-sub { font-size: 14px; color: var(--noite-texto); }
+.flip-barra { width: min(100%, 320px); height: 8px; border-radius: 999px; background: var(--noite-2); overflow: hidden; margin-bottom: 6px; }
+.flip-barra i { display: block; height: 100%; width: 0; border-radius: inherit; transition: width .6s ease, background .3s; }
 .chip-escuro { font-size: 13px; color: var(--noite-texto); background: var(--noite-2); padding: 6px 12px; border-radius: 999px; }
 .seg.escuro { background: var(--noite-2); }
 .seg.escuro button { color: var(--noite-texto); }
@@ -809,6 +849,15 @@ body.sem-rolar { overflow: hidden; }
 .hb-emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
 .hb-emojis button { height: 40px; border-radius: 10px; border: 2px solid transparent; background: var(--bg); font-size: 20px; }
 .hb-emojis button.on { border-color: var(--roxo); background: var(--roxo-claro); }
+/* ícone próprio: imagem enviada ou emoji do teclado */
+.hb-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.hb-emoji { overflow: hidden; }
+.hb-emojis button { overflow: hidden; padding: 0; }
+.hb-emojis button .hb-img { border-radius: 8px; }
+.hb-h2-img { display: inline-block; width: 1.2em; height: 1.2em; border-radius: 8px; overflow: hidden; vertical-align: -0.2em; }
+.hb-proprio { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.hb-proprio > span { width: 100%; }
+.hb-emoji-campo { flex: 1; min-width: 0; width: auto; font-size: 18px; }
 .hb-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .hb-stats > div { background: var(--bg); border-radius: 12px; padding: 10px 6px; text-align: center; }
 .hb-stats b { display: block; font-family: Fredoka, Nunito, sans-serif; font-size: 24px; font-weight: 600; }
@@ -845,6 +894,7 @@ html[data-tema-atual="escuro"] { --nm-bg: #1D1A33; --nm-sa: #0E0C1C; --nm-sb: #2
 .nm-tx { flex: 1; min-width: 0; font-size: 16px; font-weight: 800; color: var(--nm-tx); transition: color .35s; }
 .nm-tx small { display: block; font-size: 12px; font-weight: 600; color: var(--nm-mu); }
 .nm-em { margin-right: 6px; }
+.nm-em .hb-img { display: inline-block; width: 1.25em; height: 1.25em; border-radius: 6px; vertical-align: -0.25em; }
 .nm-input:checked ~ .nm-tx, .nm-qtd.feito .nm-tx { color: var(--nm-off); text-decoration: line-through; }
 .nm-qtd { cursor: default; gap: 8px; }
 .nm-b { width: 36px; height: 36px; border-radius: 50%; border: none; flex-shrink: 0; background: var(--nm-bg); color: var(--nm-tx); font-size: 19px; font-weight: 800; line-height: 1; box-shadow: 4px 4px 8px var(--nm-sa), -4px -4px 8px var(--nm-sb); transition: box-shadow .15s; }
