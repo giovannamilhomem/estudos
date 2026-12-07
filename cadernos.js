@@ -1040,7 +1040,7 @@
     C().abrirModal('<div class="row between"><h2>Exportar ' + (tipo === 'pagina' ? 'página' : 'caderno') + '</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(C().I.x) + '</button></div>' +
       '<div class="small muted">' + esc(nome) + '</div>' +
       '<div class="exp-opcoes">' +
-      '<button class="exp-op on" data-c="exp-formato" data-v="pdf"><span class="exp-ic">PDF</span><span><b>PDF</b><br><span class="small muted">Do jeito que está no caderno, com escrita à mão, imagens e PDFs. Abre a tela de impressão: escolha "Salvar como PDF".</span></span></button>' +
+      '<button class="exp-op on" data-c="exp-formato" data-v="pdf"><span class="exp-ic">PDF</span><span><b>PDF</b><br><span class="small muted">Do jeito que está no caderno, com escrita à mão, imagens e PDFs. ' + (ehIOS() ? 'O app monta o arquivo e abre o compartilhar.' : 'Abre a tela de impressão: escolha "Salvar como PDF".') + '</span></span></button>' +
       '<button class="exp-op" data-c="exp-formato" data-v="md"><span class="exp-ic" style="background:#E2EEFA;color:#1F4F86">MD</span><span><b>Markdown (.md)</b><br><span class="small muted">Só o texto, para Notion, Obsidian ou GitHub. Desenhos e imagens entram como um aviso.</span></span></button>' +
       '</div>' +
       (temQuiz ? '<label class="row small" style="gap:10px"><span class="ck"><input type="checkbox" class="check" data-exp-resp checked>' + CK_SVG + '</span><span style="flex:1">Mostrar as respostas certas dos questionários</span></label>' : '') +
@@ -1187,43 +1187,144 @@
   function limparImpressao() {
     document.body.classList.remove('imprimindo');
     if (tituloAntesImpressao !== null) { document.title = tituloAntesImpressao; tituloAntesImpressao = null; }
-    const el = document.getElementById('exportar'); if (el) el.innerHTML = '';
+    const el = document.getElementById('exportar'); if (el) { el.innerHTML = ''; el.classList.remove('ex-render'); }
   }
   window.addEventListener('hashchange', () => { if (document.body.classList.contains('imprimindo')) limparImpressao(); });
-  // modo manual (iPhone): prepara tudo e mostra um botão; a impressão só abre no toque nesse botão
-  async function imprimir(pags, titulo, cad, resp, progresso, manual) {
+  // monta o conteúdo da exportação (capa, páginas e blocos) dentro de #exportar
+  async function montarExportacao(pags, cad, resp, progresso) {
     limparImpressao();
     const total = Math.max(1, pags.reduce((n, p) => n + p.blocos.length, 0)); let feitos = 0;
     let h = '';
     if (cad && pags.length > 1) h += '<section class="ex-capa"><div class="ex-capa-livro">' + capaHTML(cad, true) + '</div><h1>' + esc(cad.nome) + '</h1><p>' + pags.length + ' páginas</p><ol class="ex-indice">' + pags.map((p) => '<li>' + esc(p.titulo || 'Sem título') + '</li>').join('') + '</ol></section>';
     for (const p of pags) {
       let corpo = '';
-      for (const b of p.blocos) { corpo += '<div class="ex-bloco ex-' + b.t + '">' + (await blocoParaImpressao(b, resp)) + '</div>'; feitos++; if (progresso) progresso(0.95 * feitos / total); }
+      for (const b of p.blocos) { corpo += '<div class="ex-bloco ex-' + b.t + '">' + (await blocoParaImpressao(b, resp)) + '</div>'; feitos++; if (progresso) progresso(feitos / total); }
       h += '<section class="ex-pagina"><h1>' + esc(p.titulo || 'Sem título') + '</h1>' + (cad && pags.length === 1 ? '<div class="ex-sub">' + esc(cad.nome) + '</div>' : '') + corpo + '</section>';
     }
     let el = document.getElementById('exportar');
     if (!el) { el = document.createElement('div'); el.id = 'exportar'; document.body.appendChild(el); }
     el.innerHTML = h;
     await Promise.all(Array.from(el.querySelectorAll('img')).map((i) => (i.complete ? null : new Promise((ok) => { i.onload = ok; i.onerror = ok; }))));
+    return el;
+  }
+  // PC e Android: abre a tela de impressão ("Salvar como PDF")
+  async function imprimir(pags, titulo, cad, resp, progresso) {
+    await montarExportacao(pags, cad, resp, progresso && ((v) => progresso(0.95 * v)));
     tituloAntesImpressao = document.title;
     document.title = titulo;
     document.body.classList.add('imprimindo');
-    if (manual) {
-      // no iPhone o "afterprint" pode chegar antes da hora e apagar tudo; aqui só limpa ao sair da tela ou exportar de novo
-      if (progresso) progresso(1);
-      const acao = $('.exp-acao');
-      if (acao) acao.innerHTML = '<button class="btn bloco" data-c="exp-imprimir">Abrir PDF</button>' +
-        '<span class="small muted" style="text-align:center">Na tela que abrir, toque no botão de compartilhar e escolha <b>Salvar em Arquivos</b>.</span>';
-      return;
-    }
     const limpar = () => { limparImpressao(); window.removeEventListener('afterprint', limpar); };
     window.addEventListener('afterprint', limpar);
     if (progresso) { progresso(1); await new Promise((ok) => setTimeout(ok, 380)); C().fecharModal(); }
     try { window.print(); } catch (e) { limpar(); C().toast('Este navegador não deixou abrir a impressão'); }
   }
-  function abrirImpressao() {
-    try { window.print(); } catch (e) { limparImpressao(); C().toast('O iPhone não deixou abrir a impressão'); return; }
-    setTimeout(() => C().fecharModal(), 600);
+
+  // ---------- PDF gerado no próprio app (iPhone) ----------
+  // O app instalado do iPhone não abre a tela de impressão. Então o app "fotografa" cada página
+  // com o html2canvas (lib/, licença MIT), monta o arquivo PDF e o entrega pelo compartilhar.
+  let html2canvasPronto = null;
+  function carregarHtml2canvas() {
+    if (!html2canvasPronto) {
+      html2canvasPronto = new Promise((res, rej) => {
+        if (window.html2canvas) { res(window.html2canvas); return; }
+        const s = document.createElement('script');
+        s.src = 'lib/html2canvas.min.js';
+        s.onload = () => res(window.html2canvas);
+        s.onerror = () => { html2canvasPronto = null; rej(new Error('html2canvas')); };
+        document.head.appendChild(s);
+      });
+    }
+    return html2canvasPronto;
+  }
+  // folha A4 em pontos (a unidade do PDF), com margem de 12,7 mm
+  const A4 = { w: 595.28, h: 841.89, margem: 36 };
+  const LARG_CSS = 700; // largura do conteúdo na tela (tem que ser igual à de #exportar.ex-render no style.css)
+  const PT_POR_PX = (A4.w - 2 * A4.margem) / LARG_CSS;
+  const ALT_CSS = Math.floor((A4.h - 2 * A4.margem) / PT_POR_PX); // altura de uma folha, em pixels da tela
+  function dataUrlParaBytes(url) {
+    const bin = atob(url.slice(url.indexOf(',') + 1)); const b = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    return b;
+  }
+  // monta um arquivo PDF simples: uma imagem JPEG por folha
+  function montarPdf(folhas) {
+    const partes = []; let pos = 0; const offs = [];
+    const add = (x) => { let b = x; if (typeof x === 'string') { b = new Uint8Array(x.length); for (let i = 0; i < x.length; i++) b[i] = x.charCodeAt(i) & 255; } partes.push(b); pos += b.length; };
+    add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    offs[1] = pos; add('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offs[2] = pos; add('2 0 obj\n<< /Type /Pages /Kids [' + folhas.map((_, i) => (3 + i * 3) + ' 0 R').join(' ') + '] /Count ' + folhas.length + ' >>\nendobj\n');
+    folhas.forEach((f, i) => {
+      const pid = 3 + i * 3, cid = pid + 1, iid = pid + 2;
+      const y = A4.h - A4.margem - f.altPt;
+      const cs = 'q ' + f.largPt.toFixed(2) + ' 0 0 ' + f.altPt.toFixed(2) + ' ' + A4.margem + ' ' + y.toFixed(2) + ' cm /Im0 Do Q\n';
+      offs[pid] = pos; add(pid + ' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + A4.w + ' ' + A4.h + '] /Resources << /XObject << /Im0 ' + iid + ' 0 R >> >> /Contents ' + cid + ' 0 R >>\nendobj\n');
+      offs[cid] = pos; add(cid + ' 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + 'endstream\nendobj\n');
+      offs[iid] = pos; add(iid + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + f.w + ' /Height ' + f.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + f.jpeg.length + ' >>\nstream\n');
+      add(f.jpeg); add('\nendstream\nendobj\n');
+    });
+    const total = 3 + folhas.length * 3; const xref = pos;
+    let x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+    for (let i = 1; i < total; i++) x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+    add(x + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    return new Blob(partes, { type: 'application/pdf' });
+  }
+  let pdfPronto = null;
+  // bloco maior que a folha: sobe a partir do fim até achar uma faixa toda branca (o vão entre duas linhas de texto)
+  function linhaEmBranco(cv, k, fim, minimo) {
+    const cx = cv.getContext('2d');
+    for (let yc = fim; yc > minimo; yc -= 1) {
+      const d = cx.getImageData(0, Math.round(yc * k), cv.width, 1).data;
+      let branca = true;
+      for (let i = 0; i < d.length; i += 16) { if (d[i] < 235 || d[i + 1] < 235 || d[i + 2] < 235) { branca = false; break; } }
+      if (branca) return yc;
+    }
+    return fim;
+  }
+  async function gerarPdfNoApp(pags, titulo, cad, resp, progresso) {
+    const [h2c, el] = await Promise.all([carregarHtml2canvas(), montarExportacao(pags, cad, resp, (v) => progresso(0.4 * v))]);
+    el.classList.add('ex-render');
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const secoes = Array.from(el.children);
+    const folhas = [];
+    for (let s = 0; s < secoes.length; s++) {
+      const sec = secoes[s]; const topo = sec.getBoundingClientRect().top;
+      const altura = Math.ceil(sec.getBoundingClientRect().height);
+      // o iPhone tem limite de tamanho de imagem: páginas muito compridas saem com menos resolução
+      const escala = Math.max(0.6, Math.min(2, Math.sqrt(16e6 / (LARG_CSS * Math.max(1, altura)))));
+      const cv = await h2c(sec, { scale: escala, backgroundColor: '#ffffff', useCORS: true, logging: false });
+      const k = cv.height / altura;
+      // pontos bons para virar a folha: o começo de cada bloco
+      const quebras = Array.from(sec.children).map((b) => b.getBoundingClientRect().top - topo).filter((q) => q > 0);
+      let y = 0;
+      while (y < altura - 1) {
+        let fim = Math.min(altura, y + ALT_CSS);
+        if (fim < altura) {
+          const boas = quebras.filter((q) => q > y + ALT_CSS * 0.25 && q <= fim);
+          if (boas.length) fim = Math.max(...boas);
+          else fim = linhaEmBranco(cv, k, fim, y + ALT_CSS * 0.6);
+        }
+        const hpx = Math.max(1, Math.round((fim - y) * k));
+        const pedaco = document.createElement('canvas'); pedaco.width = cv.width; pedaco.height = hpx;
+        const cx = pedaco.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, pedaco.width, hpx);
+        cx.drawImage(cv, 0, Math.round(y * k), cv.width, hpx, 0, 0, cv.width, hpx);
+        folhas.push({ jpeg: dataUrlParaBytes(pedaco.toDataURL('image/jpeg', 0.88)), w: pedaco.width, h: hpx, largPt: LARG_CSS * PT_POR_PX, altPt: (fim - y) * PT_POR_PX });
+        y = fim;
+      }
+      progresso(0.4 + 0.55 * (s + 1) / secoes.length);
+    }
+    limparImpressao();
+    if (!folhas.length) throw new Error('vazio');
+    return new File([montarPdf(folhas)], nomeArquivo(titulo) + '.pdf', { type: 'application/pdf' });
+  }
+  // o compartilhar só abre logo depois de um toque: por isso o PDF pronto espera o toque em "Salvar PDF"
+  async function salvarPdfPronto() {
+    const arq = pdfPronto; if (!arq) return;
+    if (navigator.canShare && navigator.canShare({ files: [arq] })) {
+      try { await navigator.share({ files: [arq], title: arq.name }); pdfPronto = null; C().fecharModal(); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(arq); a.download = arq.name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   }
   async function exportarAgora() {
     const ep = exportPend; if (!ep) return;
@@ -1247,9 +1348,16 @@
     }
     prog(0.02);
     await new Promise((ok) => setTimeout(ok, 120));
-    const manual = ehIOS();
-    try { await imprimir(pags, titulo, cad, ep.respostas, prog, manual); prog(1); } catch (e) { limparImpressao(); C().fecharModal(); C().toast('Não deu para preparar o PDF'); return; }
-    if (manual) return;
+    if (ehIOS()) {
+      try { pdfPronto = await gerarPdfNoApp(pags, titulo, cad, ep.respostas, prog); }
+      catch (e) { limparImpressao(); if (btn) btn.disabled = false; if (st) st.textContent = 'Não deu para gerar o PDF. Tente de novo.'; return; }
+      prog(1);
+      const acao = $('.exp-acao');
+      if (acao) acao.innerHTML = '<button class="btn bloco" data-c="exp-salvar-pdf">Salvar PDF</button>' +
+        '<span class="small muted" style="text-align:center">Vai abrir o compartilhar: escolha <b>Salvar em Arquivos</b> ou mande para onde quiser.</span>';
+      return;
+    }
+    try { await imprimir(pags, titulo, cad, ep.respostas, prog); prog(1); } catch (e) { limparImpressao(); C().fecharModal(); C().toast('Não deu para preparar o PDF'); return; }
     await new Promise((ok) => setTimeout(ok, 350));
     C().fecharModal();
   }
@@ -2279,7 +2387,7 @@
     'exportar-caderno': (el) => modalExportar('caderno', el.dataset.id),
     'exp-formato': (el) => { if (exportPend) exportPend.formato = el.dataset.v; $$('.exp-op').forEach((b) => b.classList.toggle('on', b === el)); },
     'exp-ir': () => exportarAgora(),
-    'exp-imprimir': () => abrirImpressao(),
+    'exp-salvar-pdf': () => salvarPdfPronto(),
     'exp-copiar': () => copiarTextoExportado(),
     'bloco-papel': (el) => { const b = acharBloco(el.dataset.id); if (!b) return; b.papel = el.dataset.v; gravarPagina(editando); C().fecharModal(); rerenderPagina(); },
     'so-caneta': () => { ui.soCaneta = !ui.soCaneta; guardarUi(); const pb = $('#pg-blocos'); if (pb) pb.classList.toggle('so-caneta', ui.soCaneta); trocarBarra(); C().toast(ui.soCaneta ? 'Só a caneta escreve. Use o dedo para rolar.' : 'Dedo e caneta escrevem'); },

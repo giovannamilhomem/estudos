@@ -118,6 +118,15 @@ Depois de instalado, abra o app pelo ícone e toque em **Ajustes › Permitir no
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, título grande (H1) e subtítulo (H2), lista numerada, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.8.0
+
+- **Planos sem datas:** dá para importar um plano em que as tarefas não têm dia, só a ordem (semana e sessão). Elas vão para a nova área **A agendar**, no Planner, agrupadas por plano e por semana.
+- **Agendar o plano todo:** escolha a data de início, os dias da semana (por exemplo seg, qua e sex) e quantas tarefas por dia. Antes de confirmar, aparece a prévia de qual tarefa cai em cada dia.
+- **Agendar uma tarefa:** mande para o dia selecionado no Planner ou escolha uma data. E **Desagendar** devolve a tarefa para "A agendar".
+- **Ajustes:** cada plano importado mostra quantas tarefas já foram agendadas e quantas faltam.
+- **Sincronização das tarefas:** marcar como feita, agendar ou desagendar num aparelho não é mais desfeito por uma mudança em outra coisa no outro aparelho; em cada tarefa vale a mudança mais recente.
+- **PDF no iPhone:** o app monta o PDF sozinho. Toque em **Exportar**, espere preparar e toque em **Salvar PDF**; no compartilhar, escolha **Salvar em Arquivos**. No iPhone, o texto do PDF sai como imagem (não dá para selecionar); para ter o texto, use o Markdown.
+
 ## Novidades da versão 1.7.4
 
 - **Modo escuro no Planner:** os campos para adicionar tarefa (nome, assunto e tempo) e o campo de adicionar amigo ficam escuros e legíveis no modo escuro, inclusive a lista de opções.
@@ -171,6 +180,29 @@ O que os amigos veem: só o resumo — tempo de hoje e da semana, nível, sequê
 ## Importar plano de estudos
 
 Em **Ajustes › Importar plano de estudos**, escolha um arquivo `.estudos.json` (ou cole o texto dele). O app cria a categoria, os assuntos, a meta semanal e as tarefas de cada dia. Importar de novo não duplica nada. Para desistir de um plano, use **Remover pendentes**: as tarefas já feitas ficam.
+
+**Plano sem datas:** a tarefa pode vir sem `"data"`. Nesse caso use `"semana"` e `"sessao"` (números, opcionais) para dizer a ordem:
+
+```json
+{
+  "tipo": "estudos-plano",
+  "id": "meu-plano",
+  "nome": "Meu plano",
+  "categoria": { "nome": "Faculdade" },
+  "tarefas": [
+    { "semana": 1, "sessao": 1, "assunto": "Fundamentos", "estMin": 45, "texto": "Ler artigo X" },
+    { "semana": 1, "sessao": 2, "assunto": "Fundamentos", "estMin": 30, "texto": "Resumo do artigo X" }
+  ]
+}
+```
+
+As tarefas sem data vão para **Planner › A agendar**. Lá dá para:
+
+- **Agendar o plano todo:** escolha o dia de começar, os dias da semana e quantas tarefas por dia. O app mostra a prévia antes de confirmar e distribui na ordem (semana, depois sessão).
+- **Agendar uma tarefa:** toque em **Agendar** e mande para o dia selecionado no Planner ou escolha outra data.
+- **Desagendar:** no Planner, toque em **↩ Desagendar** embaixo da tarefa para devolvê-la a "A agendar". Na tela A agendar, **Desagendar as não feitas** devolve todas de uma vez.
+
+Tarefa sem data não aparece como atrasada nem conta no "Para estudar hoje". Em **Ajustes**, cada plano mostra quantas tarefas já foram agendadas e quantas faltam.
 
 ## Cadernos
 

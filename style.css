@@ -687,6 +687,11 @@ body.sem-rolar { overflow: hidden; }
   body.imprimindo #exportar { display: block; color: #1E1B3A; background: #fff; font-family: Nunito, system-ui, sans-serif; font-size: 11.5pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   #exportar .ex-pagina { break-before: page; }
   #exportar .ex-pagina:first-child { break-before: auto; }
+}
+/* PDF gerado no próprio app (iPhone, 1.7.5): o conteúdo fica fora da tela, na largura de uma folha A4, para ser "fotografado" */
+#exportar.ex-render { display: block; position: absolute; left: -20000px; top: 0; width: 700px; padding: 0; color: #1E1B3A; background: #fff; font-family: Nunito, system-ui, sans-serif; font-size: 11.5pt; line-height: 1.5; }
+#exportar.ex-render .ex-pagina, #exportar.ex-render .ex-capa { background: #fff; padding: 2px 0; }
+/* aparência do conteúdo exportado: vale na impressão e no PDF gerado no app */
   #exportar h1 { font-family: Fredoka, Nunito, sans-serif; font-size: 22pt; font-weight: 600; margin: 0 0 4pt; color: #3B2FA8; }
   #exportar .ex-sub { font-size: 9.5pt; color: #6B6880; margin-bottom: 10pt; }
   #exportar .ex-bloco { margin: 0 0 12pt; break-inside: avoid-page; }
@@ -711,7 +716,6 @@ body.sem-rolar { overflow: hidden; }
   #exportar .ex-anexo { margin: 0; } #exportar .ex-url { font-size: 9pt; color: #6B6880; word-break: break-all; }
   #exportar .ex-capa { text-align: center; padding-top: 40mm; } #exportar .ex-capa-livro { display: inline-block; transform: scale(1.4); margin-bottom: 30mm; }
   #exportar .ex-capa h1 { font-size: 28pt; } #exportar .ex-indice { text-align: left; display: inline-block; margin-top: 10mm; }
-}
 
 /* ===== Botão sol/lua do tema (1.5.2) — baseado em Uiverse.io, por metanef ===== */
 .tema-sw { --w: 64px; --h: 32px; --pega: 9px; --pega-hover: 12px; --off: 5px; position: relative; display: inline-block; width: var(--w); height: var(--h); flex-shrink: 0; cursor: pointer; }
@@ -830,3 +834,24 @@ html[data-tema-atual="escuro"] { --nm-bg: #1D1A33; --nm-sa: #0E0C1C; --nm-sb: #2
 .nm-b:active { box-shadow: inset 3px 3px 6px var(--nm-sa), inset -3px -3px 6px var(--nm-sb); }
 .nm-n { min-width: 36px; text-align: center; font-weight: 800; font-size: 14px; color: var(--nm-tx); }
 @media (prefers-reduced-motion: reduce) { .nm-ck, .nm-ck svg, .nm-arco, .nm-tx { transition: none; } }
+
+/* ===== A agendar (1.8.0): tarefas de planos sem datas ===== */
+.ag-cartao { color: var(--ink); text-decoration: none; }
+.ag-plano { gap: 10px; }
+.ag-semana { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--roxo-link); margin-top: 6px; }
+.ag-item { align-items: center; }
+.ag-item .btn { flex-shrink: 0; }
+.ag-semana + .ag-item { border-top: none; }
+.ag-voltar { border: none; background: none; padding: 6px 8px 6px 0; min-height: 32px; font: inherit; font-size: 12px; font-weight: 700; color: var(--roxo-link); cursor: pointer; }
+.ag-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.ag-dia { position: relative; display: block; }
+.ag-dia input { position: absolute; opacity: 0; width: 0; height: 0; }
+.ag-dia span { display: grid; place-items: center; min-height: 40px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2); font-size: 13px; font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.ag-dia input:checked + span { background: var(--roxo-claro); border-color: var(--roxo); color: var(--roxo-escuro); }
+.ag-dia input:focus-visible + span { outline: 2px solid var(--roxo); outline-offset: 2px; }
+.ag-previa { display: flex; flex-direction: column; gap: 8px; background: var(--suave); border-radius: 12px; padding: 10px 12px; }
+.ag-previa-lista { display: flex; flex-direction: column; max-height: 220px; overflow-y: auto; overscroll-behavior: contain; }
+.ag-previa-dia { display: flex; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.ag-previa-dia:first-child { border-top: none; }
+.ag-previa-data { width: 74px; flex-shrink: 0; font-weight: 800; color: var(--ink); }
+.ag-previa-t { display: block; color: var(--ink-2); overflow-wrap: anywhere; }

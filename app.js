@@ -5,7 +5,7 @@
   // ====================================================================
   const CFG = window.ESTUDOS_CONFIG || {};
   const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-  const VERSAO = '1.7.4';
+  const VERSAO = '1.8.0';
   const BASE_CHAVE = 'estudos:v1';
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -206,7 +206,11 @@
     };
     const r = JSON.parse(JSON.stringify(novo));
     r.sessoes = unir('sessoes').sort((x, y) => x.inicio - y.inicio);
-    r.tarefas = unir('tarefas');
+    // tarefas: em cada uma vale a mudança mais recente (marcar feita, agendar, desagendar), venha do aparelho que vier
+    const mt = new Map();
+    velho.tarefas.forEach((x) => mt.set(x.id, x));
+    novo.tarefas.forEach((x) => { const v = mt.get(x.id); if (!v || (x.atualizadoEm || 0) >= (v.atualizadoEm || 0)) mt.set(x.id, x); });
+    r.tarefas = Array.from(mt.values()).filter((x) => !fora.has(x.id));
     r.xpExtra = unir('xpExtra');
     const mpz = new Map(); [].concat(a.prazos, b.prazos).forEach((x) => { const v = mpz.get(x.id); if (!v || (x.atualizadoEm || 0) >= (v.atualizadoEm || 0)) mpz.set(x.id, x); }); r.prazos = Array.from(mpz.values()).filter((x) => !fora.has(x.id));
     const mhb = new Map(); [].concat(a.habitos, b.habitos).forEach((x) => { const v = mhb.get(x.id); if (!v || (x.atualizadoEm || 0) >= (v.atualizadoEm || 0)) mhb.set(x.id, x); }); r.habitos = Array.from(mhb.values()).filter((x) => !fora.has(x.id)).sort((x, y) => (x.criadoEm || 0) - (y.criadoEm || 0));
@@ -223,6 +227,15 @@
   // ====================================================================
   // Consultas
   // ====================================================================
+  const ehData = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
+  // tarefas de plano sem datas: aAgendar marca que vieram desse tipo de plano; sem data, estão esperando ser agendadas
+  const semAgenda = (t) => !!t.aAgendar && !ehData(t.data);
+  const ordemPlano = (a, b) => ((a.semana == null ? 1e6 : a.semana) - (b.semana == null ? 1e6 : b.semana)) || ((a.sessao == null ? 1e6 : a.sessao) - (b.sessao == null ? 1e6 : b.sessao)) || ((a.ordem || 0) - (b.ordem || 0));
+  function planoDaTarefa(t) {
+    let achou = null;
+    (S.planos || []).forEach((p) => { if (t.id.indexOf(p.base) === 0 && (!achou || p.base.length > achou.base.length)) achou = p; });
+    return achou;
+  }
   function acharAssunto(id) {
     for (const c of S.categorias) {
       const a = c.assuntos.find((x) => x.id === id);
@@ -640,7 +653,7 @@
     toast._t = setTimeout(() => t.classList.remove('on'), 2600);
   }
 
-  const ROTAS = ['inicio', 'timer', 'encerrar', 'planner', 'cadernos', 'stats', 'conquistas', 'ajustes', 'amigos', 'prazos', 'semana'];
+  const ROTAS = ['inicio', 'timer', 'encerrar', 'planner', 'cadernos', 'stats', 'conquistas', 'ajustes', 'amigos', 'prazos', 'semana', 'agendar'];
   function rota() {
     const r = (location.hash || '#inicio').slice(1).split('?')[0];
     if (/^(caderno|pagina)-/.test(r)) return 'cadernos';
@@ -700,7 +713,7 @@
     renderNav(r);
     const pag = r === 'cadernos' && rotaParam().indexOf('pagina-') === 0;
     view().className = 'view' + (r === 'timer' || r === 'encerrar' ? ' full' : '') + (pag ? ' larga' : '');
-    const telas = { inicio: telaInicio, timer: telaTimer, encerrar: telaEncerrar, planner: telaPlanner, cadernos: telaCadernos, stats: telaStats, conquistas: telaConquistas, ajustes: telaAjustes, amigos: telaAmigos, prazos: telaPrazos, semana: telaSemana };
+    const telas = { inicio: telaInicio, timer: telaTimer, encerrar: telaEncerrar, planner: telaPlanner, cadernos: telaCadernos, stats: telaStats, conquistas: telaConquistas, ajustes: telaAjustes, amigos: telaAmigos, prazos: telaPrazos, semana: telaSemana, agendar: telaAgendar };
     view().innerHTML = telas[r]();
     if (r === 'cadernos' && window.EstudosCadernos) window.EstudosCadernos.depoisDeRender();
     atualizarAoVivo();
@@ -757,7 +770,7 @@
       (meta ? 'Meta do dia: ' + fmtDur(meta) + ' · ' + (faltam ? 'faltam ' + fmtDur(faltam) : 'batida!') : 'Sem meta hoje') + '</div></div></div>';
     h += cardPrazosInicio();
 
-    const tarefasHoje = S.tarefas.filter((t) => t.data <= hoje && !t.feita);
+    const tarefasHoje = S.tarefas.filter((t) => ehData(t.data) && t.data <= hoje && !t.feita);
     if (tarefasHoje.length) {
       h += '<a href="#planner" class="card pad-s row"><span class="pill roxo" style="padding:4px 8px">' + tarefasHoje.length + '</span><span style="flex:1" class="small">' + (tarefasHoje.length === 1 ? 'tarefa' : 'tarefas') + ' para hoje: ' + esc(tarefasHoje.slice(0, 2).map((t) => t.texto).join(', ')) + (tarefasHoje.length > 2 ? '…' : '') + '</span>' + svg(I.chevR, 18) + '</a>';
     }
@@ -1131,6 +1144,11 @@
     const abaHb = ui.plannerAba === 'habitos';
     h += '<div class="seg" role="group" aria-label="Mostrar"><button class="' + (!abaHb ? 'on' : '') + '" data-a="planner-aba" data-v="dia" aria-pressed="' + !abaHb + '">Dia a dia</button><button class="' + (abaHb ? 'on' : '') + '" data-a="planner-aba" data-v="habitos" aria-pressed="' + abaHb + '">Hábitos</button></div>';
     if (abaHb) return h + telaHabitos();
+    const nAg = S.tarefas.filter(semAgenda).length;
+    if (nAg) {
+      const nPl = new Set(S.tarefas.filter(semAgenda).map((t) => (planoDaTarefa(t) || {}).base)).size;
+      h += '<a href="#agendar" class="card pad-s row ag-cartao"><span class="pill roxo" style="padding:4px 8px">' + nAg + '</span><span style="flex:1;min-width:0"><span class="bold" style="display:block">A agendar</span><span class="tiny muted">' + (nAg === 1 ? 'tarefa' : 'tarefas') + ' de ' + (nPl === 1 ? '1 plano' : nPl + ' planos') + ' esperando um dia</span></span>' + svg(I.chevR, 18) + '</a>';
+    }
     h += '<div class="row between"><button class="icon-btn" data-a="planner-sem" data-d="-1" aria-label="Semana anterior">' + svg(I.back, 18) + '</button><span class="small bold">' + (ui.plannerSemana === 0 ? 'Esta semana' : segBase.getDate() + ' de ' + MESES[segBase.getMonth()]) + '</span><button class="icon-btn" data-a="planner-sem" data-d="1" aria-label="Próxima semana">' + svg(I.chevR, 18) + '</button></div>';
     h += '<div class="semana">';
     for (let i = 0; i < 7; i++) {
@@ -1141,7 +1159,7 @@
     h += '</div>';
     const meta = metaSeg(dia);
     const tot = totalDiaSeg(dia, true);
-    const tarefas = S.tarefas.filter((t) => t.data === dia || (dia === hoje && t.data < hoje && !t.feita)).sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0));
+    const tarefas = S.tarefas.filter((t) => ehData(t.data) && (t.data === dia || (dia === hoje && t.data < hoje && !t.feita))).sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0));
     const planejado = tarefas.filter((t) => !t.feita).reduce((x, t) => x + (t.estMin || 0), 0) * 60;
     h += '<div class="card col"><div class="row between"><span class="bold">Meta do dia</span><button class="link" data-a="editar-meta">Editar</button></div>' +
       '<div class="row" style="align-items:baseline;gap:6px"><span class="display" style="font-size:26px">' + fmtDur(tot) + '</span><span class="small muted">' + (meta ? 'de ' + fmtDur(meta) : 'sem meta neste dia') + '</span>' + (Array.isArray(S.metas.porDia) ? '<span class="tiny muted" style="margin-left:auto">meta de ' + DIAS_LONGOS[keyParaData(dia).getDay()] + '</span>' : '') + '</div>' +
@@ -1175,7 +1193,8 @@
         '<span style="flex:1;min-width:0"><span style="display:block;' + (t.feita ? 'text-decoration:line-through;color:var(--ink-3)' : '') + '">' + esc(t.texto) + '</span>' +
         '<span class="tarefa-meta">' + (atrasada ? '<span class="tag-atraso">de ' + (diaKey(addDias(keyParaData(dia), -1)) === t.data ? 'ontem' : keyParaData(t.data).getDate() + '/' + pad(keyParaData(t.data).getMonth() + 1)) + '</span>' : '') +
         (info ? '<span class="tiny" style="background:' + tt.claro + ';color:' + tt.escuro + ';padding:2px 8px;border-radius:999px">' + esc(info.assunto.nome) + '</span>' : '') +
-        (t.estMin ? '<span class="tiny muted">' + svg(I.clock, 12) + ' ' + fmtDur(t.estMin * 60) + '</span>' : '') + '</span></span>' +
+        (t.estMin ? '<span class="tiny muted">' + svg(I.clock, 12) + ' ' + fmtDur(t.estMin * 60) + '</span>' : '') +
+        (t.aAgendar && !t.feita ? '<button class="ag-voltar" data-a="desagendar" data-id="' + t.id + '" aria-label="Devolver para A agendar: ' + esc(t.texto) + '">↩ Desagendar</button>' : '') + '</span></span>' +
         (info && !t.feita ? '<button class="play" style="background:' + (rodando ? info.cat.cor : tt.claro) + ';color:' + (rodando ? '#fff' : tt.escuro) + '" data-a="play-tarefa" data-id="' + t.id + '" aria-label="Estudar agora: ' + esc(t.texto) + '">' + svg(rodando ? I.clock : I.play) + '</button>' : '') +
         '<button class="icon-btn" style="width:36px;height:36px;background:transparent" data-a="apagar-tarefa" data-id="' + t.id + '" aria-label="Apagar tarefa">' + svg(I.x, 16) + '</button></div>';
     });
@@ -1336,9 +1355,15 @@
       '<label class="row" style="font-size:14px"><span style="flex:1">Tocar alarme no fim do pomodoro e do intervalo</span><span class="sw"><input type="checkbox" class="check" role="switch" data-input="alarme" ' + (S.config.alarme !== false ? 'checked' : '') + '><span class="sw-trilho" aria-hidden="true"></span></span></label>' +
       '<button class="btn peq claro" style="align-self:flex-start" data-a="testar-alarme">Testar alarme</button></div>';
     h += '<div class="card col"><div class="bold">Notificações</div><div class="small muted">Para o aviso de fim de pomodoro e o lembrete da meta aparecerem quando o app está em segundo plano.</div><button class="btn peq claro" data-a="permitir-notif">Permitir notificações</button></div>';
-    h += '<div class="card col"><div class="bold">Importar plano de estudos</div><div class="small muted">Coloca no Planner as tarefas de um plano (arquivo .estudos.json) e cria a categoria, os assuntos e a meta semanal dele.</div>' +
+    h += '<div class="card col"><div class="bold">Importar plano de estudos</div><div class="small muted">Coloca no Planner as tarefas de um plano (arquivo .estudos.json) e cria a categoria, os assuntos e a meta semanal dele. Tarefas sem data vão para "A agendar", no Planner.</div>' +
       '<div class="row" style="flex-wrap:wrap"><label class="btn peq claro">Escolher arquivo<input type="file" accept="application/json,.json" data-input="importar-plano" class="sr-only"></label><button class="btn peq contorno" data-a="colar-plano">Colar texto do plano</button></div>' +
-      (S.planos || []).map((pl) => '<div class="row between small" style="border-top:1px solid var(--line-2);padding-top:8px"><span><b>' + esc(pl.nome) + '</b><br><span class="muted">' + S.tarefas.filter((t) => t.id.indexOf(pl.base) === 0 && t.feita).length + ' de ' + S.tarefas.filter((t) => t.id.indexOf(pl.base) === 0).length + ' tarefas feitas</span></span><button class="link" data-a="remover-plano" data-id="' + esc(pl.base) + '">Remover pendentes</button></div>').join('') + '</div>';
+      (S.planos || []).map((pl) => {
+        const ts = S.tarefas.filter((t) => (planoDaTarefa(t) || {}).base === pl.base);
+        const falta = ts.filter(semAgenda).length, agendadas = ts.length - falta;
+        return '<div class="row between small" style="border-top:1px solid var(--line-2);padding-top:8px;align-items:flex-start;gap:8px"><span style="min-width:0"><b>' + esc(pl.nome) + '</b><br><span class="muted">' + ts.filter((t) => t.feita).length + ' de ' + ts.length + ' tarefas feitas</span>' +
+          (ts.some((t) => t.aAgendar) ? '<br><span class="muted">' + agendadas + (agendadas === 1 ? ' agendada' : ' agendadas') + ' · ' + (falta ? (falta === 1 ? 'falta 1' : 'faltam ' + falta) : 'nenhuma faltando') + '</span>' + (falta ? ' <a class="link" href="#agendar">Agendar</a>' : '') : '') +
+          '</span><button class="link" data-a="remover-plano" data-id="' + esc(pl.base) + '" style="flex-shrink:0">Remover pendentes</button></div>';
+      }).join('') + '</div>';
     h += '<div class="card col"><div class="bold">Cópia de segurança</div><div class="small muted">Baixe um arquivo com tudo (sessões, metas, categorias) e restaure quando quiser.</div><div class="row"><button class="btn peq claro" data-a="backup">Baixar cópia</button><label class="btn peq contorno">Restaurar<input type="file" accept="application/json,.json" data-input="restaurar" class="sr-only"></label></div></div>';
     h += '<div class="small muted" style="text-align:center">Estudos · versão ' + VERSAO + '</div>';
     return h;
@@ -1496,6 +1521,116 @@
     h += '</div>';
     return h;
   }
+  // ====================================================================
+  // A agendar: tarefas de planos sem datas
+  // ====================================================================
+  const DIAS_AG = [[1, 'Seg'], [2, 'Ter'], [3, 'Qua'], [4, 'Qui'], [5, 'Sex'], [6, 'Sáb'], [0, 'Dom']];
+  // agrupa as tarefas que vieram de planos sem datas, por plano (na ordem em que os planos foram importados)
+  function gruposAAgendar() {
+    const mapa = new Map();
+    S.tarefas.filter((t) => t.aAgendar).forEach((t) => {
+      const pl = planoDaTarefa(t); const k = pl ? pl.base : '';
+      if (!mapa.has(k)) mapa.set(k, { base: k, plano: pl, pend: [], agend: [], feitas: [] });
+      const g = mapa.get(k);
+      if (t.feita) g.feitas.push(t); else if (ehData(t.data)) g.agend.push(t); else g.pend.push(t);
+    });
+    return Array.from(mapa.values()).filter((g) => g.pend.length || g.agend.length)
+      .sort((a, b) => ((a.plano && a.plano.em) || 0) - ((b.plano && b.plano.em) || 0))
+      .map((g) => { g.pend.sort(ordemPlano); return g; });
+  }
+  function corDoGrupo(g) {
+    const cat = g.plano && g.plano.catId ? S.categorias.find((c) => c.id === g.plano.catId) : null;
+    if (cat) return cat;
+    const t = g.pend.concat(g.agend, g.feitas).find((x) => x.assuntoId && acharAssunto(x.assuntoId));
+    return t ? acharAssunto(t.assuntoId).cat : null;
+  }
+  function telaAgendar() {
+    let h = '<div class="row"><a class="icon-btn" href="#planner" aria-label="Voltar">' + svg(I.back) + '</a><h1>A agendar</h1></div>';
+    const grupos = gruposAAgendar();
+    if (!grupos.length) {
+      return h + '<div class="card vazio">Nenhuma tarefa esperando um dia. Quando você importar um plano sem datas (em <a class="link" href="#ajustes">Ajustes</a>), as tarefas aparecem aqui para você agendar.</div>';
+    }
+    h += '<div class="small muted">Agende o plano todo de uma vez ou escolha o dia de cada tarefa. Elas só aparecem no Planner depois de agendadas.</div>';
+    grupos.forEach((g) => {
+      const cat = corDoGrupo(g); const tc = cat ? tons(cat.cor) : null;
+      h += '<div class="card col ag-plano"><div class="row between" style="align-items:flex-start;gap:8px"><span style="min-width:0"><span class="bold" style="display:block">' + esc(g.plano ? g.plano.nome : 'Plano') + '</span>' +
+        (cat ? '<span class="tiny" style="background:' + tc.claro + ';color:' + tc.escuro + ';padding:2px 8px;border-radius:999px;display:inline-block;margin-top:3px">' + esc(cat.nome) + '</span>' : '') + '</span>' +
+        '<span class="tiny muted" style="text-align:right;flex-shrink:0">' + g.pend.length + ' a agendar<br>' + g.agend.length + (g.agend.length === 1 ? ' agendada' : ' agendadas') + '</span></div>' +
+        '<div class="row" style="flex-wrap:wrap;gap:8px">' + (g.pend.length ? '<button class="btn peq" data-a="ag-plano" data-id="' + esc(g.base) + '">Agendar o plano todo</button>' : '') +
+        (g.agend.length ? '<button class="btn peq contorno" data-a="ag-devolver" data-id="' + esc(g.base) + '">Desagendar as não feitas</button>' : '') + '</div>';
+      if (!g.pend.length) h += '<div class="small muted">Todas as tarefas deste plano já têm dia.</div>';
+      let semAtual;
+      g.pend.forEach((t) => {
+        const s = t.semana == null ? '' : t.semana;
+        if (s !== semAtual) { semAtual = s; h += '<div class="ag-semana">' + (s === '' ? 'Sem semana' : 'Semana ' + s) + '</div>'; }
+        const info = t.assuntoId ? acharAssunto(t.assuntoId) : null; const tt = info ? tons(info.cat.cor) : null;
+        h += '<div class="lista-item ag-item"><span style="flex:1;min-width:0"><span style="display:block">' + esc(t.texto) + '</span><span class="tarefa-meta">' +
+          (t.sessao != null ? '<span class="tiny muted">Sessão ' + t.sessao + '</span>' : '') +
+          (info ? '<span class="tiny" style="background:' + tt.claro + ';color:' + tt.escuro + ';padding:2px 8px;border-radius:999px">' + esc(info.assunto.nome) + '</span>' : '') +
+          (t.estMin ? '<span class="tiny muted">' + svg(I.clock, 12) + ' ' + fmtDur(t.estMin * 60) + '</span>' : '') + '</span></span>' +
+          '<button class="btn peq claro" data-a="ag-tarefa" data-id="' + t.id + '" aria-label="Agendar: ' + esc(t.texto) + '">Agendar</button></div>';
+      });
+      h += '</div>';
+    });
+    return h;
+  }
+  // distribui as tarefas na ordem, a partir do início, só nos dias da semana escolhidos
+  function calcAgenda(tarefas, inicio, dias, porDia) {
+    const res = []; if (!tarefas.length || !dias.length || !ehData(inicio)) return res;
+    let d = keyParaData(inicio), i = 0;
+    for (let n = 0; n < 3660 && i < tarefas.length; n++, d = addDias(d, 1)) {
+      if (dias.indexOf(d.getDay()) < 0) continue;
+      res.push({ data: diaKey(d), tarefas: tarefas.slice(i, i + porDia) });
+      i += porDia;
+    }
+    return res;
+  }
+  function lerFormAgenda(f) {
+    const fd = new FormData(f);
+    return { inicio: String(fd.get('inicio') || ''), dias: fd.getAll('dias').map(Number), porDia: clamp(parseInt(fd.get('pordia'), 10) || 1, 1, 10) };
+  }
+  function previaAgenda(f) {
+    const g = gruposAAgendar().find((x) => x.base === f.dataset.base); const box = $('#ag-previa'); const btn = f.querySelector('[type=submit]');
+    if (!g || !box) return;
+    const o = lerFormAgenda(f);
+    const plano = calcAgenda(g.pend, o.inicio, o.dias, o.porDia);
+    if (btn) { btn.disabled = !plano.length; btn.textContent = plano.length ? 'Agendar ' + g.pend.length + (g.pend.length === 1 ? ' tarefa' : ' tarefas') : 'Agendar'; }
+    if (!o.dias.length) { box.innerHTML = '<div class="small muted">Escolha pelo menos um dia da semana.</div>'; return; }
+    if (!plano.length) { box.innerHTML = '<div class="small muted">Escolha a data de início.</div>'; return; }
+    box.innerHTML = '<div class="small"><b>' + g.pend.length + (g.pend.length === 1 ? ' tarefa' : ' tarefas') + ' em ' + plano.length + (plano.length === 1 ? ' dia' : ' dias') + '</b>, de ' + dataCurta(plano[0].data) + ' a ' + dataCurta(plano[plano.length - 1].data) + '</div>' +
+      '<div class="ag-previa-lista">' + plano.map((p) => '<div class="ag-previa-dia"><span class="ag-previa-data">' + dataCurta(p.data) + '</span><span style="flex:1;min-width:0">' + p.tarefas.map((t) => '<span class="ag-previa-t">' + esc(t.texto) + '</span>').join('') + '</span></div>').join('') + '</div>';
+  }
+  function diaPadraoAgenda() { const hoje = diaKey(); return ui.plannerDia && ui.plannerDia > hoje ? ui.plannerDia : hoje; }
+  function modalAgendarPlano(base) {
+    const g = gruposAAgendar().find((x) => x.base === base); if (!g || !g.pend.length) return;
+    abrirModal('<div class="row between"><h2>Agendar o plano</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(I.x) + '</button></div>' +
+      '<div class="small muted">' + esc(g.plano ? g.plano.nome : 'Plano') + ' · ' + g.pend.length + (g.pend.length === 1 ? ' tarefa' : ' tarefas') + ', na ordem das semanas e sessões.</div>' +
+      '<form class="col" data-form="agendar-plano" data-base="' + esc(base) + '">' +
+      '<div class="row" style="gap:8px;align-items:flex-end"><label class="campo" style="flex:1;min-width:0">Começar em<input type="date" name="inicio" value="' + diaPadraoAgenda() + '" data-input="ag-previa" required></label>' +
+      '<label class="campo" style="width:118px">Por dia<select name="pordia" data-input="ag-previa">' + [1, 2, 3, 4, 5, 6].map((n) => '<option value="' + n + '">' + n + (n === 1 ? ' tarefa' : ' tarefas') + '</option>').join('') + '</select></label></div>' +
+      '<div class="campo">Dias da semana<div class="ag-dias">' + DIAS_AG.map((d) => '<label class="ag-dia"><input type="checkbox" name="dias" value="' + d[0] + '" data-input="ag-previa"' + ([1, 3, 5].indexOf(d[0]) >= 0 ? ' checked' : '') + '><span>' + d[1] + '</span></label>').join('') + '</div></div>' +
+      '<div class="ag-previa" id="ag-previa" aria-live="polite"></div>' +
+      '<button class="btn bloco" type="submit">Agendar</button></form>');
+    previaAgenda($('[data-form="agendar-plano"]'));
+  }
+  function modalAgendarTarefa(id) {
+    const t = S.tarefas.find((x) => x.id === id); if (!t) return;
+    const dia = diaPadraoAgenda();
+    abrirModal('<div class="row between"><h2>Agendar tarefa</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(I.x) + '</button></div>' +
+      '<div class="bold">' + esc(t.texto) + '</div>' +
+      '<button class="btn bloco" data-a="ag-tarefa-dia" data-id="' + t.id + '" data-k="' + dia + '">Para ' + (dia === diaKey() ? 'hoje' : dataCurta(dia)) + '</button>' +
+      '<div class="small muted" style="text-align:center">ou escolha outra data</div>' +
+      '<form class="row" data-form="agendar-tarefa" data-id="' + t.id + '" style="gap:8px;align-items:flex-end"><label class="campo" style="flex:1;min-width:0">Data<input type="date" name="data" value="' + dia + '" required></label><button class="btn contorno" type="submit">Agendar</button></form>');
+  }
+  // leva o Planner até o dia (semana certa e dia selecionado)
+  function irParaDia(k) {
+    ui.plannerAba = 'dia';
+    ui.plannerSemana = Math.round((segunda(keyParaData(k)) - segunda(new Date())) / (7 * 864e5));
+    ui.plannerDia = k;
+  }
+  function agendarTarefa(t, k) { t.data = k; t.atualizadoEm = Date.now(); }
+  function desagendarTarefa(t) { t.data = ''; t.atualizadoEm = Date.now(); }
+
   let rascPrazo = null;
   function modalPrazo(id, dataPadrao) {
     const p = id ? (S.prazos || []).find((x) => x.id === id) : null;
@@ -1565,7 +1700,7 @@
     const cats = S.categorias.map((c) => ({ c, seg: porCat[c.id] || 0 })).filter((x) => x.seg > 0).sort((a, b) => b.seg - a.seg);
     const pomos = ses.reduce((n, s) => n + (s.pomodoros || 0), 0);
     const kIni = diaKey(seg), kFim = diaKey(addDias(seg, 6));
-    const tarefas = S.tarefas.filter((t) => t.data >= kIni && t.data <= kFim);
+    const tarefas = S.tarefas.filter((t) => ehData(t.data) && t.data >= kIni && t.data <= kFim);
     const prazos = (S.prazos || []).filter((p) => p.data >= kIni && p.data <= kFim);
     const diasMeta = dias.filter((d) => d.meta && d.seg >= d.meta).length;
     const comMeta = dias.filter((d) => d.meta).length;
@@ -1680,15 +1815,20 @@
   // ====================================================================
   // Importar plano de estudos
   // ====================================================================
+  function hashTexto(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
   function lerPlano(texto) {
     const pl = JSON.parse(texto);
     if (!pl || pl.tipo !== 'estudos-plano' || !Array.isArray(pl.tarefas)) throw new Error('formato');
     return pl;
   }
   function resumoPlano(pl) {
-    const datas = pl.tarefas.map((t) => t.data).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+    const datas = pl.tarefas.map((t) => t && t.data).filter((d) => ehData(d)).sort();
+    const semData = pl.tarefas.filter((t) => t && !ehData(t.data)).length;
     const f = (k) => { const d = keyParaData(k); return d.getDate() + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); };
-    return pl.tarefas.length + ' tarefas' + (datas.length ? ' de ' + f(datas[0]) + ' a ' + f(datas[datas.length - 1]) : '') + ' em "' + ((pl.categoria && pl.categoria.nome) || 'Plano') + '"' + (pl.categoria && pl.categoria.metaSemanalMin ? ', com meta de ' + fmtDur(pl.categoria.metaSemanalMin * 60) + ' por semana' : '');
+    const partes = [];
+    if (datas.length) partes.push(datas.length + ' tarefas de ' + f(datas[0]) + ' a ' + f(datas[datas.length - 1]));
+    if (semData) partes.push(semData + (semData === 1 ? ' tarefa sem data, que vai' : ' tarefas sem data, que vão') + ' para "A agendar"');
+    return (partes.join(' e ') || '0 tarefas') + ' em "' + ((pl.categoria && pl.categoria.nome) || 'Plano') + '"' + (pl.categoria && pl.categoria.metaSemanalMin ? ', com meta de ' + fmtDur(pl.categoria.metaSemanalMin * 60) + ' por semana' : '');
   }
   function importarPlano(pl) {
     const nomeCat = String((pl.categoria && pl.categoria.nome) || 'Plano').trim().slice(0, 40) || 'Plano';
@@ -1707,27 +1847,41 @@
       if (!a) { a = { id: uid(), nome: n }; cat.assuntos.push(a); }
       mapa[k] = a.id;
     });
-    const base = 'plano-' + String(pl.id || uid()).replace(/[^\w-]/g, '').slice(0, 40) + '-';
-    let novas = 0;
+    // sem "id" no arquivo, o id sai do conteúdo (nome e textos): assim importar o mesmo arquivo de novo não duplica
+    const idPlano = String(pl.id || '').replace(/[^\w-]/g, '').slice(0, 40) || ('h' + hashTexto(String(pl.nome || '') + '|' + nomeCat + '|' + pl.tarefas.map((t) => (t && t.texto) || '').join('|')));
+    const base = 'plano-' + idPlano + '-';
+    let novas = 0, semData = 0;
+    const num = (v) => { const n = parseInt(v, 10); return isFinite(n) && n >= 0 ? Math.min(n, 9999) : null; };
     pl.tarefas.forEach((t, i) => {
+      if (!t || typeof t !== 'object') return;
+      // o id vem da posição no arquivo: importar o mesmo plano de novo não duplica
       const id = base + i;
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(t.data || '') || S.tarefas.some((x) => x.id === id)) return;
-      S.tarefas.push({ id, texto: String(t.texto || 'Tarefa').slice(0, 200), data: t.data, feita: false, assuntoId: t.assunto ? (mapa[String(t.assunto).trim().toLowerCase()] || '') : '', estMin: clamp(parseInt(t.estMin, 10) || 0, 0, 600) });
+      if (S.tarefas.some((x) => x.id === id)) return;
+      const nova = { id, texto: String(t.texto || 'Tarefa').slice(0, 200), data: '', feita: false, assuntoId: t.assunto ? (mapa[String(t.assunto).trim().toLowerCase()] || '') : '', estMin: clamp(parseInt(t.estMin, 10) || 0, 0, 600), atualizadoEm: Date.now() };
+      if (ehData(t.data)) nova.data = t.data;
+      else {
+        // sem data: fica em "A agendar", guardando a ordem do plano (semana, sessão e posição no arquivo)
+        Object.assign(nova, { aAgendar: true, semana: num(t.semana), sessao: num(t.sessao), ordem: i });
+        semData++;
+      }
+      S.tarefas.push(nova);
       novas++;
     });
     S.removidos = S.removidos.filter((x) => x.indexOf(base) !== 0);
-    S.planos = (S.planos || []).filter((x) => x.base !== base).concat([{ base, nome: String(pl.nome || nomeCat).slice(0, 80), em: Date.now() }]);
+    S.planos = (S.planos || []).filter((x) => x.base !== base).concat([{ base, nome: String(pl.nome || nomeCat).slice(0, 80), em: Date.now(), catId: cat.id }]);
     salvar();
-    return novas;
+    return { novas, semData };
   }
   async function perguntarEImportar(texto) {
     let pl;
     try { pl = lerPlano(texto); } catch (e) { toast('Esse arquivo não parece um plano do app'); return; }
     if (!(await confirmar('Importar "' + (pl.nome || 'plano') + '"? ' + resumoPlano(pl) + '.', 'Importar plano'))) return;
-    const n = importarPlano(pl);
+    const r = importarPlano(pl);
     fecharModal();
-    toast(n ? n + ' tarefas adicionadas ao Planner' : 'Esse plano já estava importado');
-    render();
+    if (!r.novas) toast('Esse plano já estava importado');
+    else if (r.semData) toast(r.semData + (r.semData === 1 ? ' tarefa foi' : ' tarefas foram') + ' para "A agendar"');
+    else toast(r.novas + ' tarefas adicionadas ao Planner');
+    if (r.semData) ir('agendar'); else render();
   }
 
   // ====================================================================
@@ -2191,6 +2345,21 @@
     'planner-dia': (el) => { ui.plannerDia = el.dataset.k; render(); },
     'planner-sem': (el) => { ui.plannerSemana += Number(el.dataset.d); ui.plannerDia = diaKey(addDias(segunda(new Date()), 7 * ui.plannerSemana + (ui.plannerSemana === 0 ? (new Date().getDay() + 6) % 7 : 0))); render(); },
     'editar-meta': () => modalMeta(),
+    'ag-plano': (el) => modalAgendarPlano(el.dataset.id),
+    'ag-tarefa': (el) => modalAgendarTarefa(el.dataset.id),
+    'ag-tarefa-dia': (el) => {
+      const t = S.tarefas.find((x) => x.id === el.dataset.id); const k = el.dataset.k; if (!t || !ehData(k)) return;
+      agendarTarefa(t, k); salvar(); fecharModal(); render(); toast('Agendada para ' + (k === diaKey() ? 'hoje' : dataCurta(k)));
+    },
+    'desagendar': (el) => {
+      const t = S.tarefas.find((x) => x.id === el.dataset.id); if (!t) return;
+      desagendarTarefa(t); salvar(); render(); toast('Voltou para "A agendar"');
+    },
+    'ag-devolver': async (el) => {
+      const g = gruposAAgendar().find((x) => x.base === el.dataset.id); if (!g || !g.agend.length) return;
+      if (!(await confirmar('Devolver para "A agendar" as ' + g.agend.length + ' tarefas agendadas e ainda não feitas deste plano? As feitas continuam onde estão.', 'Desagendar'))) return;
+      g.agend.forEach(desagendarTarefa); salvar(); render(); toast(g.agend.length + (g.agend.length === 1 ? ' tarefa voltou' : ' tarefas voltaram') + ' para "A agendar"');
+    },
     'apagar-tarefa': (el) => { S.tarefas = S.tarefas.filter((t) => t.id !== el.dataset.id); S.removidos.push(el.dataset.id); salvar(); render(); },
     'stats-aba': (el) => { ui.statsAba = el.dataset.v; render(); },
     'stats-dia': (el) => { const k = ui.statsDia || diaKey(); const n = diaKey(addDias(keyParaData(k), Number(el.dataset.d))); if (n > diaKey()) return; ui.statsDia = n; render(); },
@@ -2288,6 +2457,7 @@
     else if (tipo === 'alarme') { S.config.alarme = el.checked; salvar(); }
     else if (tipo === 'prazo-feito') { const p = (S.prazos || []).find((x) => x.id === el.dataset.id); if (p) { p.feito = el.checked; p.atualizadoEm = Date.now(); salvar(); setTimeout(render, 260); if (p.feito) toast('Feito! ' + tipoPrazo(p.tipo)[2] + ' ' + p.titulo); } }
     else if (tipo === 'tarefa') { const t = S.tarefas.find((x) => x.id === el.dataset.id); if (t) { t.feita = el.checked; t.atualizadoEm = Date.now(); salvar(); setTimeout(render, 260); } }
+    else if (tipo === 'ag-previa') { const f = el.closest('form'); if (f) previaAgenda(f); }
     else if (tipo === 'importar-plano') {
       const f = el.files && el.files[0]; if (!f) return;
       el.value = '';
@@ -2341,6 +2511,24 @@
       Object.assign(x, { nome: nome.slice(0, 40), emoji: r.emoji || '✅', cor: r.cor || PALETA[0].cor, alvo: clamp(parseInt(fd.get('alvo'), 10) || 1, 1, 50), unidade: String(fd.get('unidade') || '').trim().slice(0, 16), freq: clamp(parseInt(fd.get('freq'), 10) || 7, 1, 7), atualizadoEm: Date.now() });
       rascHabito = null; ui.plannerAba = 'habitos';
       salvar(); fecharModal(); render(); toast(novo ? 'Hábito criado' : 'Salvo');
+      return;
+    }
+    if (tipo === 'agendar-plano') {
+      const g = gruposAAgendar().find((x) => x.base === f.dataset.base); if (!g) { fecharModal(); return; }
+      const o = lerFormAgenda(f);
+      const plano = calcAgenda(g.pend, o.inicio, o.dias, o.porDia);
+      if (!plano.length) { toast(o.dias.length ? 'Escolha a data de início' : 'Escolha pelo menos um dia da semana'); return; }
+      plano.forEach((p) => p.tarefas.forEach((t) => agendarTarefa(t, p.data)));
+      irParaDia(plano[0].data);
+      salvar(); fecharModal(); ir('planner');
+      toast(g.pend.length + (g.pend.length === 1 ? ' tarefa agendada' : ' tarefas agendadas') + ', até ' + dataCurta(plano[plano.length - 1].data));
+      return;
+    }
+    if (tipo === 'agendar-tarefa') {
+      const t = S.tarefas.find((x) => x.id === f.dataset.id); const k = String(fd.get('data') || '');
+      if (!t) { fecharModal(); return; }
+      if (!ehData(k)) { toast('Escolha uma data'); return; }
+      agendarTarefa(t, k); salvar(); fecharModal(); render(); toast('Agendada para ' + (k === diaKey() ? 'hoje' : dataCurta(k)));
       return;
     }
     if (tipo === 'tarefa') {
