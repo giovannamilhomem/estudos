@@ -450,7 +450,8 @@ body:has(.view.larga) .toast { bottom: calc(170px + var(--safe-bottom)); }
 .dupla-barra > div { height: 100%; border-radius: 0; }
 .pill { white-space: nowrap; }
 .topo-inicio { align-items: flex-start; }
-.topo-inicio > .row { gap: 6px !important; flex-shrink: 0; }
+.topo-inicio > .row:last-child { gap: 6px !important; flex-shrink: 0; }
+.topo-inicio > .row:first-child { flex: 1 1 auto; min-width: 0; }
 @media (max-width: 420px) { .topo-inicio h1 { font-size: 26px; } .topo-inicio .icon-btn { width: 40px; height: 40px; } }
 
 /* aviso de versão nova (1.4.1) */
@@ -713,3 +714,82 @@ body.sem-rolar { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .baixar-btn.ativo .baixar-ic { animation: none; } .baixar-btn.animando .baixar-enche { animation-duration: .01s; } }
 .exp-acao { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0 2px; }
 .passos-inst { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+
+/* ===== Ajustes de largura no celular (1.6.1) ===== */
+@media (max-width: 599px) {
+  .topo-inicio .icon-btn[href="#ajustes"], .topo-inicio .icon-btn[href="#amigos"] { display: none; }
+  .topo-inicio h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 359px) { .topo-inicio .pill { padding: 5px 8px; font-size: 13px; } }
+/* nada pode alargar a página para os lados */
+#view { max-width: 100vw; overflow-x: clip; }
+/* iPhone: campos com letra de 16px ou mais não dão zoom sozinhos ao tocar */
+@supports (-webkit-touch-callout: none) {
+  input, select, textarea, [contenteditable="true"] { font-size: max(16px, 1em); }
+}
+
+/* ---------- Hábitos (1.7) ---------- */
+.hb-topo { display: flex; align-items: center; gap: 10px; background: none; border: none; padding: 0; color: inherit; width: 100%; font: inherit; }
+.hb-emoji { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 21px; flex-shrink: 0; }
+.hb-nome { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-topo .tiny { display: block; }
+.hb-pct { font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 22px; }
+.hb-grade-btn { background: none; border: none; padding: 0; width: 100%; display: block; }
+.hb-grade { display: grid; grid-template-rows: repeat(7, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.5px; }
+.hb-grade i { display: block; aspect-ratio: 1; border-radius: 28%; }
+.hb-grade i.fora { visibility: hidden; }
+.hb-grade i.hj { outline: 1.5px solid var(--ink); outline-offset: 0; }
+@media (min-width: 600px) { .hb-grade { gap: 2.5px; } }
+.hb-hoje { border: none; border-radius: 999px; padding: 9px 16px; font-weight: 800; font-size: 14px; background: var(--hb-claro); color: var(--hb-escuro); transition: transform .15s; }
+.hb-hoje.on { background: var(--hb); color: #fff; }
+.hb-hoje:active, .hb-mais:active { transform: scale(.94); }
+.hb-mais { width: 38px; height: 38px; border-radius: 50%; border: none; font-size: 22px; font-weight: 800; line-height: 1; display: grid; place-items: center; }
+.hb-mais.menos { background: var(--bg); color: var(--ink-2); }
+.hb-mais:disabled { opacity: .35; }
+.hb-sug { display: flex; flex-wrap: wrap; gap: 8px; }
+.hb-chip { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 12px; font-weight: 700; font-size: 14px; }
+.hb-emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
+.hb-emojis button { height: 40px; border-radius: 10px; border: 2px solid transparent; background: var(--bg); font-size: 20px; }
+.hb-emojis button.on { border-color: var(--roxo); background: var(--roxo-claro); }
+.hb-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.hb-stats > div { background: var(--bg); border-radius: 12px; padding: 10px 6px; text-align: center; }
+.hb-stats b { display: block; font-family: Fredoka, Nunito, sans-serif; font-size: 24px; font-weight: 600; }
+.hb-stats span { font-size: 12px; color: var(--ink-3); }
+.hb-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.hb-dsem { text-align: center; font-size: 12px; font-weight: 700; color: var(--ink-3); }
+.hb-cal-dia { aspect-ratio: 1; border: none; border-radius: 12px; font-weight: 800; font-size: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.hb-cal-dia small { font-size: 10px; font-weight: 700; opacity: .85; }
+.hb-cal-dia.hj { outline: 2px solid var(--roxo); outline-offset: 1px; }
+.hb-cal-dia:disabled { opacity: .45; }
+
+/* ---------- Hábitos: vista "Hoje" neumórfica (1.7) — baseado em Uiverse.io, por chase2k25 ---------- */
+:root { --nm-bg: #ECE9F6; --nm-sa: #C9C2E3; --nm-sb: #FFFFFF; --nm-tx: #3B2FA8; --nm-mu: #6B6785; --nm-ok: #5B4BDB; --nm-off: #A9A3C4; }
+html[data-tema-atual="escuro"] { --nm-bg: #1D1A33; --nm-sa: #0E0C1C; --nm-sb: #2C284B; --nm-tx: #CFC8FF; --nm-mu: #9C98B8; --nm-ok: #ABA0FF; --nm-off: #6B6785; }
+.nm-seg { display: grid; grid-template-columns: 1fr 1fr; padding: 5px; border-radius: 14px; background: var(--nm-bg); box-shadow: inset 4px 4px 8px var(--nm-sa), inset -4px -4px 8px var(--nm-sb); }
+.nm-seg button { border: none; background: none; padding: 9px 0; border-radius: 10px; font-weight: 800; font-size: 14px; color: var(--nm-mu); transition: box-shadow .25s, color .25s; }
+.nm-seg button.on { color: var(--nm-tx); background: var(--nm-bg); box-shadow: 4px 4px 8px var(--nm-sa), -4px -4px 8px var(--nm-sb); }
+.nm { background: var(--nm-bg); border-radius: 22px; padding: 18px 14px; }
+.nm-card { border-radius: 20px; padding: 16px 12px; background: var(--nm-bg); box-shadow: 9px 9px 16px var(--nm-sa), -9px -9px 16px var(--nm-sb); display: flex; flex-direction: column; gap: 4px; }
+.nm-top { display: flex; align-items: center; gap: 14px; margin: 0 4px 8px; }
+.nm-ring { width: 60px; height: 60px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; position: relative; box-shadow: inset 4px 4px 8px var(--nm-sa), inset -4px -4px 8px var(--nm-sb); }
+.nm-ring svg { position: absolute; inset: 6px; width: 48px; height: 48px; transform: rotate(-90deg); }
+.nm-arco { fill: none; stroke: var(--nm-ok); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset .45s ease; }
+.nm-ring b { font-size: 15px; font-weight: 800; color: var(--nm-tx); }
+.nm-tt { margin: 0; font-size: 18px; font-weight: 800; color: var(--nm-tx); line-height: 1.2; }
+.nm-sub { margin: 2px 0 0; font-size: 13px; color: var(--nm-mu); }
+.nm-l { display: flex; align-items: center; gap: 14px; padding: 11px 10px; border-radius: 12px; cursor: pointer; user-select: none; -webkit-user-select: none; position: relative; -webkit-tap-highlight-color: transparent; }
+.nm-input { position: absolute; opacity: 0; width: 0; height: 0; }
+.nm-ck { width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0; display: grid; place-items: center; background: var(--nm-bg); box-shadow: 5px 5px 10px var(--nm-sa), -5px -5px 10px var(--nm-sb); transition: box-shadow .3s ease; }
+.nm-ck svg { width: 15px; height: 15px; fill: none; stroke: var(--nm-ok); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .35s ease; }
+.nm-input:checked + .nm-ck { box-shadow: inset 5px 5px 10px var(--nm-sa), inset -5px -5px 10px var(--nm-sb); }
+.nm-input:checked + .nm-ck svg { opacity: 1; }
+.nm-input:focus-visible + .nm-ck { outline: 2px solid var(--nm-ok); outline-offset: 3px; }
+.nm-tx { flex: 1; min-width: 0; font-size: 16px; font-weight: 800; color: var(--nm-tx); transition: color .35s; }
+.nm-tx small { display: block; font-size: 12px; font-weight: 600; color: var(--nm-mu); }
+.nm-em { margin-right: 6px; }
+.nm-input:checked ~ .nm-tx, .nm-qtd.feito .nm-tx { color: var(--nm-off); text-decoration: line-through; }
+.nm-qtd { cursor: default; gap: 8px; }
+.nm-b { width: 36px; height: 36px; border-radius: 50%; border: none; flex-shrink: 0; background: var(--nm-bg); color: var(--nm-tx); font-size: 19px; font-weight: 800; line-height: 1; box-shadow: 4px 4px 8px var(--nm-sa), -4px -4px 8px var(--nm-sb); transition: box-shadow .15s; }
+.nm-b:active { box-shadow: inset 3px 3px 6px var(--nm-sa), inset -3px -3px 6px var(--nm-sb); }
+.nm-n { min-width: 36px; text-align: center; font-weight: 800; font-size: 14px; color: var(--nm-tx); }
+@media (prefers-reduced-motion: reduce) { .nm-ck, .nm-ck svg, .nm-arco, .nm-tx { transition: none; } }

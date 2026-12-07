@@ -118,6 +118,13 @@ Depois de instalado, abra o app pelo ícone e toque em **Ajustes › Permitir no
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, título grande (H1) e subtítulo (H2), lista numerada, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.7
+
+- **Hábitos no Planner:** nova aba "Hábitos" ao lado de "Dia a dia". Cada hábito tem a grade do ano, com uma bolinha por dia (cheia quando cumpriu, mais clara quando fez só uma parte).
+- Hábitos podem ser de sim/não ("Acordar cedo") ou de quantidade ("8 copos de água"), todo dia ou X vezes por semana.
+- Toque na grade para abrir o calendário do mês e marcar dias que ficaram para trás. Lá aparecem a porcentagem do ano, a sequência e os dias cumpridos.
+- **Compartilhar ano:** gera uma imagem no tamanho de story com todos os hábitos.
+
 ## Novidades da versão 1.6
 
 - **Modo escuro:** Ajustes › botão de sol e lua (também no rodapé do menu). Até você mexer nele, o app segue o modo do aparelho.

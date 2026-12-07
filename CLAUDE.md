@@ -1,0 +1,59 @@
+# Estudos: contexto do projeto
+
+App de estudos tipo YPT (Yeolpumta), feito pela Giovanna (@gigi no app) com o Claude.
+Escreva sempre em **português do Brasil**. Ela está aprendendo a programar: explique de forma simples, passo a passo, sem jargão.
+
+- Site: https://estudos.estudosmil.workers.dev
+- Repositório: github.com/giovannamilhomem/estudos (publicado por um Cloudflare Worker a partir da branch principal)
+- Versão atual: **1.7.0** (constante `VERSAO` em app.js; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
+- Usuários: a Giovanna e o namorado Leonardo (@leonardo), que usam juntos. Ela pensa em divulgar no Reddit.
+
+## Regras importantes
+
+- **Nunca** coloque nem faça commit da secret key do Supabase (`sb_secret_...`) ou da senha do banco. A publishable key em `config.js` é pública de propósito; quem protege os dados são as regras RLS no Supabase.
+- Faça commit ou push só quando ela pedir. No chat, ela subia os arquivos no GitHub ela mesma.
+- Ao mudar de versão, atualize as três coisas juntas: `VERSAO` em app.js, `version.json` e o nome do cache em `sw.js`. Isso faz aparecer o aviso "Nova versão — Atualizar" para quem já usa (só aparece quando a versão remota é maior que a local).
+- Componentes visuais vindos do Uiverse.io levam o crédito do autor num comentário no código.
+- Tudo precisa funcionar no iPhone (larguras de 320 a 390px, sem rolagem lateral), no modo claro e no escuro.
+
+## Como o app é feito
+
+JavaScript puro, sem framework e sem etapa de build. É um PWA instalável.
+
+| Arquivo | O que tem |
+|---|---|
+| `index.html` | Casca da página; script inline que aplica o tema antes de desenhar |
+| `app.js` | Estado, timer e pomodoro, telas (Início, Planner, Estatísticas, Conquistas, Ajustes, Amigos, Prazos, Resumo da semana), hábitos, sincronização, amigos, tema |
+| `cadernos.js` | Cadernos e páginas: blocos de texto, escrita à mão (canvas, S-Pen, laço, zoom até 8x), PDFs, mapa mental, flashcards, exportar para PDF e Markdown |
+| `style.css` | Todo o visual; variáveis de tema em `:root` e em `html[data-tema-atual="escuro"]` |
+| `sw.js` | Service worker com estratégia network-first |
+| `config.js` | URL do Supabase e publishable key |
+| `supabase.sql`, `supabase-amigos.sql` | Tabelas, RLS e funções (amigos, resumos, reações) |
+| `lib/` | pdf.js e highlight.js (com as licenças) |
+| `GUIA.md` | Guia de uso e novidades de cada versão, para a Giovanna e para o Leonardo |
+
+Padrões do código:
+- Rotas por hash (`#planner`, `#cadernos/...`). Telas são funções que devolvem HTML em string, e `render()` redesenha tudo.
+- Eventos por delegação: `data-a="acao"` (app.js), `data-c="acao"` (cadernos.js), `data-input` para `change` e `data-form` para `submit`.
+- Estado `S` no localStorage; páginas e arquivos dos cadernos no IndexedDB.
+- Sincronização com Supabase (auth, tabelas estados e paginas, bucket arquivos). A junção dos dados usa "o mais novo ganha" por item, união por id e lápides em `S.removidos`.
+- Cores das categorias e hábitos vêm de `PALETA`; use `tons(cor)` para pegar os tons claro e escuro (já adaptados ao modo escuro).
+
+## Como testar
+
+Sem build. Sirva a pasta com `python3 -m http.server` e teste com Playwright em larguras de iPhone (320, 375, 390), nos dois temas. Sem Supabase (`config.js` vazio), o app roda em "modo local". Confira sempre que `document.documentElement.scrollWidth` é igual à largura da tela.
+
+## Histórico resumido
+
+- 1.3–1.4: importar plano de estudos, amigos (@usuário, "estudando agora", reações, ranking, meta em dupla), pomodoro que espera você tocar para começar a pausa.
+- 1.5: mapa mental, ícone do broto com relógio, provas e prazos, resumo da semana em imagem, canetas, adesivos, laço e zoom na escrita à mão.
+- 1.6: componentes do Uiverse nas cores do app, modo claro e escuro (só o interruptor de sol e lua em Ajustes), menu lateral, botão de instalar, exportar PDF e Markdown.
+- 1.6.1: correção da largura no iPhone.
+- 1.7: aba Hábitos no Planner, com a vista "Hoje" (checklist neumórfico, abre primeiro) e a vista "Ano" (grade de bolinhas), calendário do mês para marcar dias passados e imagem para compartilhar o ano.
+
+## Ideias e pendências (ela pediu para manter em mente)
+
+- **Apoio financeiro (depois):** cartão "Apoie o Estudos" em Ajustes e no menu, com Apoia.se (público brasileiro) e talvez Ko-fi (gringos do Reddit). App 100% grátis; agradecimento simbólico, como um selo de apoiador ou uma cor extra.
+- **Antes de divulgar:** política de privacidade (LGPD), botão "Apagar minha conta", conferir limites do plano grátis do Supabase, versão em inglês.
+- Adiados: plantinha que cresce com o nível (ela ainda não gostou), confete, flip clock, tarefas recorrentes, lembretes push, app nativo de iPhone com Capacitor (precisa do Apple Developer Program, US$ 99 por ano).
+- Itens do Uiverse que ela ainda pode mandar: efeito de botão, barra de progresso, campo de texto, card.
