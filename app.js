@@ -5,7 +5,7 @@
   // ====================================================================
   const CFG = window.ESTUDOS_CONFIG || {};
   const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-  const VERSAO = '1.8.2';
+  const VERSAO = '1.8.3';
   const BASE_CHAVE = 'estudos:v1';
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -693,8 +693,10 @@
       nav.innerHTML = '<div class="marca"><img src="icons/icon.svg" alt="" width="28" height="28" style="border-radius:8px;vertical-align:-6px;margin-right:8px">Estudos</div><span class="nav-ind" aria-hidden="true"></span>' + itens.map((i) =>
         '<a href="#' + i[0] + '" data-aba="' + i[0] + '">' + svg(i[2]) + '<span>' + i[1] + '</span></a>').join('');
     }
+    // telas que abrem de dentro de uma aba acendem a aba de onde vieram (1.8.3)
+    const abaDe = { agendar: 'planner', prazos: 'planner', semana: 'inicio' }[r] || r;
     nav.querySelectorAll('a[data-aba]').forEach((a) => {
-      const on = a.dataset.aba === r;
+      const on = a.dataset.aba === abaDe;
       a.classList.toggle('ativo', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });

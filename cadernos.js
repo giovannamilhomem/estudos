@@ -443,13 +443,19 @@
       }
       h += '<button class="fbtn" data-fmt="bold" aria-label="Negrito"><b>B</b></button><button class="fbtn" data-fmt="italic" aria-label="Itálico"><i>I</i></button><button class="fbtn" data-fmt="underline" aria-label="Sublinhado"><u>U</u></button>' +
         '<button class="fbtn" data-fmt="strikeThrough" aria-label="Riscado"><s>S</s></button>' +
+        '<button class="fbtn" data-fmt="normal" aria-label="Texto normal" style="font-weight:700;font-size:15px">Aa</button>' +
         '<button class="fbtn" data-fmt="h2" aria-label="Título grande" style="font-weight:800">H1</button><button class="fbtn" data-fmt="h3" aria-label="Subtítulo">H2</button>' +
         '<button class="fbtn" data-fmt="insertUnorderedList" aria-label="Lista com marcadores">' + svg('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>', 18) + '</button>' +
         '<button class="fbtn" data-fmt="insertOrderedList" aria-label="Lista numerada">' + svg('<path d="M10 6h10M10 12h10M10 18h10M4 4.5h1.5V9M4 9h3M4 14.5c0-.8.7-1.3 1.5-1.3s1.5.5 1.5 1.2c0 1.3-3 2.1-3 3.6h3"/>', 18) + '</button>' +
+        '<button class="fbtn" data-fmt="recuo-menos" aria-label="Diminuir recuo da lista">' + svg('<path d="M11 6h9M11 12h9M11 18h9M7 9l-3 3 3 3"/>', 18) + '</button>' +
+        '<button class="fbtn" data-fmt="recuo-mais" aria-label="Aumentar recuo da lista">' + svg('<path d="M11 6h9M11 12h9M11 18h9M4 9l3 3-3 3"/>', 18) + '</button>' +
+        '<button class="fbtn" data-fmt="toggle" aria-label="Lista suspensa (abre e fecha)">' + svg('<path d="M4 5l4 3-4 3z" fill="currentColor"/><path d="M11 8h9M8 14h12M8 19h12"/>', 18) + '</button>' +
         '<button class="fbtn" data-fmt="quote" aria-label="Citação ou destaque">' + svg('<path d="M5 18V9a4 4 0 0 1 4-4M13 18V9a4 4 0 0 1 4-4"/>', 18) + '</button>' +
+        '<button class="fbtn" data-fmt="divisor" aria-label="Linha divisória">' + svg('<path d="M3 12h18"/><path d="M8 6h8M8 18h8" opacity=".45"/>', 18) + '</button>' +
         '<button class="fbtn' + (p === 'cor' ? ' on' : '') + '" data-fmt="painel" data-v="cor" aria-label="Cor do texto"><span style="font-weight:800;border-bottom:3px solid #C2417A;line-height:1">A</span></button>' +
         '<button class="fbtn' + (p === 'fundo' ? ' on' : '') + '" data-fmt="painel" data-v="fundo" aria-label="Marca-texto"><span style="background:#FFE066;padding:0 4px;border-radius:3px;color:#1E1B3A">A</span></button>' +
         '<button class="fbtn" data-fmt="code" aria-label="Código no meio do texto">' + svg(IC.codigo, 18) + '</button>' +
+        '<button class="fbtn" data-fmt="virar-codigo" aria-label="Virar bloco de código (com cores)">' + svg('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 10l-2 2 2 2M14 10l2 2-2 2"/>', 18) + '</button>' +
         '<button class="fbtn" data-fmt="removeFormat" aria-label="Limpar formatação">' + svg('<path d="M6 5h12M12 5l-3 14M15 13l5 5M20 13l-5 5"/>', 18) + '</button>';
     } else {
       // linha de opções da ferramenta escolhida
@@ -716,8 +722,78 @@
   const normalizarSaida = (t) => String(t || '').replace(/\r/g, '').split('\n').map((l) => l.replace(/\s+$/, '')).join('\n').trim();
 
   // HTML seguro para os blocos de texto
-  const PERMITIDAS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'H2', 'H3', 'BLOCKQUOTE', 'UL', 'OL', 'LI', 'BR', 'P', 'DIV', 'MARK', 'SPAN', 'FONT', 'CODE']);
-  function limparHTML(html) {
+  const PERMITIDAS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'H2', 'H3', 'BLOCKQUOTE', 'UL', 'OL', 'LI', 'BR', 'P', 'DIV', 'MARK', 'SPAN', 'FONT', 'CODE', 'HR']);
+  // ---------- contraste das cores do texto (1.8.3) ----------
+  // texto colado de sites no modo escuro vem com letra clara (some no papel branco) ou com fundo escuro
+  const rgbDe = (c) => {
+    const s = String(c || '').trim();
+    const m = s.match(/^rgba?\(\s*(\d+)\D+(\d+)\D+(\d+)(?:\D+([\d.]+))?/i);
+    if (m) return [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]];
+    const h = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (h) { const x = h[1].length === 3 ? h[1].replace(/./g, '$&$&') : h[1]; return [parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16), 1]; }
+    return null;
+  };
+  const luz = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const contraste = (a, b) => { const x = luz(a), y = luz(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  // escurece (ou clareia, se o fundo for escuro) a cor, mantendo o tom, até ficar legível
+  function corLegivel(cor, fundo) {
+    let c = cor.slice(0, 3); if (contraste(c, fundo) >= 4.5) return null;
+    const escurecer = luz(fundo) > 0.18;
+    for (let i = 0; i < 30 && contraste(c, fundo) < 4.5; i++) c = c.map((v) => (escurecer ? Math.round(v * 0.85) : Math.round(v + (255 - v) * 0.2)));
+    return 'rgb(' + c.join(', ') + ')';
+  }
+  // usado no PDF: o papel é branco, então toda letra clara demais fica mais escura
+  function ajustarContraste(raiz) {
+    raiz.querySelectorAll('.ex-txt [style]').forEach((n) => {
+      const cor = rgbDe(n.style.color); if (!cor) return;
+      let fundo = [255, 255, 255];
+      for (let p = n; p && p !== raiz; p = p.parentElement) { const f = p.style && rgbDe(p.style.backgroundColor); if (f && f[3] > 0.5) { fundo = f; break; } }
+      const nova = corLegivel(cor, fundo); if (nova) n.style.color = nova;
+    });
+  }
+  // na tela: cor legível no tema atual, sem mudar o que fica guardado. A cor ajustada vai na variável --cl,
+  // que o limparHTML não guarda (ele só copia color e background-color), e o style.css usa no lugar da original.
+  function ajustarCoresTela(so) {
+    (so ? [so] : $$('[data-txt]')).forEach((ed) => {
+      const fb = rgbDe(getComputedStyle(ed.closest('.blk') || ed).backgroundColor);
+      const fundoBloco = fb && fb[3] > 0.5 ? fb : (document.documentElement.getAttribute('data-tema-atual') === 'escuro' ? [29, 26, 51, 1] : [255, 255, 255, 1]);
+      ed.querySelectorAll('[style]').forEach((n) => {
+        n.style.removeProperty('--cl');
+        const cor = rgbDe(n.style.color); if (!cor) return;
+        let fundo = fundoBloco;
+        for (let p = n; p && p !== ed; p = p.parentElement) { const f = rgbDe(p.style.backgroundColor); if (f && f[3] > 0.5) { fundo = f; break; } }
+        const nova = corLegivel(cor, fundo); if (nova) n.style.setProperty('--cl', nova);
+      });
+    });
+  }
+  // trocou o tema (claro/escuro): refaz
+  new MutationObserver(() => ajustarCoresTela()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema-atual'] });
+  const CLASSES_TG = new Set(['tg', 'fechado', 'tg-t', 'tg-c', 'g1', 'g2']);
+  // colado (1.8.3): limpa o que vem de outro site, deixando negrito, itálico, listas e títulos, mas sem as cores de lá
+  function htmlColado(html) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = String(html || '').replace(/<!--[\s\S]*?-->/g, '');
+    // código (<pre>): cada linha vira uma linha do texto, sem perder os espaços do começo
+    tpl.content.querySelectorAll('pre').forEach((pre) => {
+      const frag = document.createDocumentFragment();
+      pre.textContent.replace(/\n$/, '').split('\n').forEach((l) => {
+        const d = document.createElement('div');
+        d.textContent = l.replace(/^ +/, (s) => ' '.repeat(s.length)).replace(/\t/g, '    ') || '';
+        if (!d.textContent) d.innerHTML = '<br>';
+        frag.appendChild(d);
+      });
+      pre.replaceWith(frag);
+    });
+    // títulos de fora viram os do app (H1 → título grande; os outros → subtítulo)
+    tpl.content.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((h) => {
+      const novo = document.createElement(h.tagName === 'H1' ? 'h2' : 'h3');
+      while (h.firstChild) novo.appendChild(h.firstChild); h.replaceWith(novo);
+    });
+    // o Google Docs embrulha tudo num <b> que não é negrito
+    tpl.content.querySelectorAll('b, strong').forEach((b) => { if (/^(normal|400)$/.test(b.style.fontWeight)) { while (b.firstChild) b.before(b.firstChild); b.remove(); } });
+    return limparHTML(tpl.innerHTML, true);
+  }
+  function limparHTML(html, semCores) {
     const tpl = document.createElement('template');
     tpl.innerHTML = String(html || '');
     const corOk = (v) => { v = String(v || '').trim(); return /^(#[0-9a-f]{3,8}|rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*(,\s*[\d.]+\s*)?\))$/i.test(v) && !/^rgba\([^)]*,\s*0\s*\)$/i.test(v) ? v : ''; };
@@ -731,16 +807,24 @@
             n.replaceWith(frag); andar(no); return;
           }
           const st = n.style || {};
-          const cor = corOk(n.tagName === 'FONT' ? n.getAttribute('color') : st.color);
-          const fundo = corOk(st.backgroundColor);
+          const cor = semCores ? '' : corOk(n.tagName === 'FONT' ? n.getAttribute('color') : st.color);
+          const fundo = semCores ? '' : corOk(st.backgroundColor);
           const riscado = /line-through/i.test(st.textDecoration || st.textDecorationLine || '');
+          // lista suspensa (1.8.3): só estas classes passam
+          const classes = n.tagName === 'DIV' ? Array.from(n.classList).filter((c) => CLASSES_TG.has(c)) : [];
           Array.from(n.attributes).forEach((a) => n.removeAttribute(a.name));
+          if (classes.length) n.className = classes.join(' ');
           let tag = n.tagName === 'FONT' ? 'SPAN' : (n.tagName === 'STRIKE' || n.tagName === 'DEL' || (riscado && n.tagName === 'SPAN')) ? 'S' : n.tagName;
           if (fundo && (tag === 'SPAN' || tag === 'MARK')) tag = 'MARK';
+          if (semCores && tag === 'MARK') tag = 'SPAN';
           let el = n;
           if (tag !== n.tagName) { el = document.createElement(tag); while (n.firstChild) el.appendChild(n.firstChild); n.replaceWith(el); }
           if (cor && cor.replace(/\s/g, '').toLowerCase() !== 'rgb(30,27,58)') el.style.color = cor;
-          if (tag === 'MARK' && fundo) el.style.backgroundColor = fundo;
+          if (tag === 'MARK' && fundo) {
+            el.style.backgroundColor = fundo;
+            // fundo escuro sem cor própria: letra branca (senão some)
+            const f = rgbDe(fundo); if (!el.style.color && f && luz(f) < 0.18) el.style.color = '#FFFFFF';
+          }
           andar(el);
         } else if (n.nodeType !== 3) n.remove();
       });
@@ -791,6 +875,7 @@
     montarFolhas();
     montarCodigos();
     centralizarMapas();
+    ajustarCoresTela();
     $$('.dsf-enun').forEach((t) => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; });
   }
 
@@ -1072,11 +1157,32 @@
       if (n.nodeType === 3) { const t = n.textContent.trim(); if (t) out.push(t); return; }
       if (n.nodeType !== 1) return;
       const tag = n.tagName;
-      if (tag === 'H2') out.push('### ' + inline(n).trim());
+      if (tag === 'HR') out.push('---');
+      else if (tag === 'H2') out.push('### ' + inline(n).trim());
       else if (tag === 'H3') out.push('#### ' + inline(n).trim());
       else if (tag === 'BLOCKQUOTE') out.push(inline(n).trim().split('\n').map((l) => '> ' + l).join('\n'));
-      else if (tag === 'UL' || tag === 'OL') out.push(Array.from(n.children).map((li, i) => (tag === 'OL' ? (i + 1) + '. ' : '- ') + inline(li).trim()).join('\n'));
-      else if (tag === 'DIV' || tag === 'P') { if (Array.from(n.children).some((c) => /^(UL|OL|H2|H3|BLOCKQUOTE|DIV|P)$/.test(c.tagName))) Array.from(n.childNodes).forEach(bloco); else { const t = inline(n).trim(); if (t) out.push(t); } }
+      else if (tag === 'UL' || tag === 'OL') {
+        // listas dentro de listas ganham recuo de 3 espaços por nível
+        const linhas = [];
+        const lista = (l, nivel) => {
+          let i = 0;
+          Array.from(l.children).forEach((li) => {
+            if (/^(UL|OL)$/.test(li.tagName)) { lista(li, nivel + 1); return; }
+            const subs = Array.from(li.children).filter((c) => /^(UL|OL)$/.test(c.tagName));
+            const so = { childNodes: Array.from(li.childNodes).filter((c) => !subs.includes(c)) };
+            linhas.push('   '.repeat(nivel) + (l.tagName === 'OL' ? (++i) + '. ' : '- ') + inline(so).trim());
+            subs.forEach((s) => lista(s, nivel + 1));
+          });
+        };
+        lista(n, 0); out.push(linhas.join('\n'));
+      }
+      else if (tag === 'DIV' && n.classList.contains('tg')) {
+        // lista suspensa: no Markdown vira <details>, que abre e fecha no GitHub e no Obsidian
+        const t = n.querySelector(':scope > .tg-t'), c = n.querySelector(':scope > .tg-c');
+        const dentro = c ? htmlParaMd(c.innerHTML) : '';
+        out.push('<details><summary>' + (t ? inline(t).trim() : '') + '</summary>\n\n' + dentro + (dentro ? '\n\n' : '') + '</details>');
+      }
+      else if (tag === 'DIV' || tag === 'P') { if (Array.from(n.children).some((c) => /^(UL|OL|H2|H3|BLOCKQUOTE|DIV|P|HR)$/.test(c.tagName))) Array.from(n.childNodes).forEach(bloco); else { const t = inline(n).trim(); if (t) out.push(t); } }
       else { const t = inline({ childNodes: [n] }).trim(); if (t) out.push(t); }
     };
     // texto solto no começo vira um parágrafo
@@ -1204,6 +1310,7 @@
     let el = document.getElementById('exportar');
     if (!el) { el = document.createElement('div'); el.id = 'exportar'; document.body.appendChild(el); }
     el.innerHTML = h;
+    ajustarContraste(el);
     await Promise.all(Array.from(el.querySelectorAll('img')).map((i) => (i.complete ? null : new Promise((ok) => { i.onload = ok; i.onerror = ok; }))));
     return el;
   }
@@ -2509,6 +2616,7 @@
     const b = $('#pg-barra'); if (!b) return;
     const novo = document.createElement('div'); novo.innerHTML = barraHTML();
     b.replaceWith(novo.firstChild);
+    marcarBarra();
   }
 
   document.addEventListener('click', (e) => {
@@ -2517,6 +2625,380 @@
     const fn = acoes[el.dataset.c];
     if (fn) { e.preventDefault(); fn(el); }
   });
+  // ---------- texto (1.8.3): texto normal, recuo das listas e lista suspensa ----------
+  const faixaTxt = () => { const s = window.getSelection(); return s && s.rangeCount ? s.getRangeAt(0) : null; };
+  const guardarSel = () => { const r = faixaTxt(); return r ? [r.startContainer, r.startOffset, r.endContainer, r.endOffset] : null; };
+  function voltarSel(g) { if (!g) return; try { const r = document.createRange(); r.setStart(g[0], g[1]); r.setEnd(g[2], g[3]); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (er) { /* */ } }
+  function cursorEm(el, noFim) { const r = document.createRange(); r.selectNodeContents(el); r.collapse(!noFim); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  const noCursor = () => { const r = faixaTxt(); if (!r) return null; const n = r.startContainer; return n.nodeType === 1 ? n : n.parentElement; };
+  const ehBlocoTxt = (n) => n && n.nodeType === 1 && /^(DIV|P|H2|H3|BLOCKQUOTE|UL|OL|LI)$/.test(n.tagName);
+  const linhaVazia = () => { const d = document.createElement('div'); d.innerHTML = '<br>'; return d; };
+  function salvarTxt(ed) { const b = acharBloco(ed.dataset.txt); if (b) { b.html = limparHTML(ed.innerHTML); gravarDepois(editando); } }
+  // a "linha" onde está o cursor, como filho direto de cont (o editor ou o conteúdo de uma lista suspensa)
+  function linhaEm(cont) {
+    const r = faixaTxt(); if (!r) return null;
+    let n = r.startContainer;
+    if (n === cont) n = cont.childNodes[r.startOffset] || cont.childNodes[r.startOffset - 1] || null;
+    while (n && n.parentNode !== cont) n = n.parentNode;
+    return n;
+  }
+  // junta o texto solto (sem linha própria) em linhas <div>, para o Enter não duplicar a caixa de fora
+  function envolverSoltos(cont) {
+    const g = guardarSel(); let grupo = null;
+    Array.from(cont.childNodes).forEach((n) => {
+      if (ehBlocoTxt(n)) { grupo = null; return; }
+      if (!grupo) { grupo = document.createElement('div'); cont.insertBefore(grupo, n); }
+      grupo.appendChild(n);
+      if (n.nodeName === 'BR') grupo = null;
+    });
+    voltarSel(g);
+  }
+
+  function recuoLista(mais) {
+    const no = noCursor(), ed = no && no.closest('[data-txt]'); if (!ed) return;
+    const li = no.closest('li');
+    if (!li || !ed.contains(li)) { C().toast('O recuo funciona nas listas com marcadores ou números'); return; }
+    const g = guardarSel(), lista = li.parentElement;
+    if (mais) {
+      const ant = li.previousElementSibling;
+      if (!ant || ant.tagName !== 'LI') { C().toast('O primeiro item da lista não tem onde entrar'); return; }
+      let sub = ant.lastElementChild;
+      if (!sub || !/^(UL|OL)$/.test(sub.tagName)) { sub = document.createElement(lista.tagName); ant.appendChild(sub); }
+      sub.appendChild(li);
+    } else {
+      const pai = lista.parentElement;
+      if (pai && pai.tagName === 'LI' && ed.contains(pai)) {
+        // os itens de baixo continuam embaixo deste, como filhos
+        const resto = []; for (let n = li.nextElementSibling; n; n = n.nextElementSibling) resto.push(n);
+        if (resto.length) {
+          let sub = li.lastElementChild;
+          if (!sub || !/^(UL|OL)$/.test(sub.tagName)) { sub = document.createElement(lista.tagName); li.appendChild(sub); }
+          resto.forEach((n) => sub.appendChild(n));
+        }
+        pai.after(li);
+        if (!lista.children.length) lista.remove();
+      } else {
+        // já está na margem: sai da lista e vira texto normal
+        voltarSel(g); document.execCommand(lista.tagName === 'OL' ? 'insertOrderedList' : 'insertUnorderedList'); return;
+      }
+    }
+    voltarSel(g);
+  }
+
+  function criarToggle() {
+    const no = noCursor(), ed = no && no.closest('[data-txt]'); if (!ed) return;
+    if (no.closest('.tg-t')) return;
+    const cont = no.closest('.tg-c, [data-txt]');
+    const tg = document.createElement('div'); tg.className = 'tg';
+    const t = document.createElement('div'); t.className = 'tg-t';
+    const c = document.createElement('div'); c.className = 'tg-c'; c.appendChild(linhaVazia());
+    tg.append(t, c);
+    let linha = linhaEm(cont);
+    // usa a linha mais de dentro (uma <div> sem outras linhas dentro), e não a caixa de fora inteira
+    const interna = no.closest('div, p, h2, h3');
+    if (interna && interna !== cont && cont.contains(interna) && !interna.className && !Array.from(interna.children).some(ehBlocoTxt)) linha = interna;
+    if (!linha) cont.appendChild(tg);
+    else if (linha.nodeType === 1 && /^(DIV|P|H2|H3)$/.test(linha.tagName) && !linha.className) {
+      // a linha vira o título da lista suspensa
+      if (linha.tagName === 'H2') t.classList.add('g1'); else if (linha.tagName === 'H3') t.classList.add('g2');
+      while (linha.firstChild) t.appendChild(linha.firstChild);
+      linha.replaceWith(tg);
+    } else if (ehBlocoTxt(linha) || (linha.classList && linha.classList.contains('tg'))) linha.after(tg);
+    else {
+      // texto solto: pega o pedaço da linha (até a quebra) e usa como título
+      let ini = linha, fim = linha;
+      while (ini.previousSibling && !ehBlocoTxt(ini.previousSibling) && ini.previousSibling.nodeName !== 'BR') ini = ini.previousSibling;
+      while (fim.nodeName !== 'BR' && fim.nextSibling && !ehBlocoTxt(fim.nextSibling)) fim = fim.nextSibling;
+      cont.insertBefore(tg, ini);
+      for (let n = ini, prox; n; n = prox) { prox = n === fim ? null : n.nextSibling; if (n.nodeName === 'BR') n.remove(); else t.appendChild(n); }
+    }
+    if (!t.textContent && !t.querySelector('img')) t.innerHTML = '<br>';
+    cursorEm(t, true);
+  }
+
+  // virar bloco de código (1.8.3): as linhas selecionadas (ou a linha do cursor) saem do texto e viram um bloco de código.
+  // O texto de antes fica neste bloco; o de depois vai para um bloco de texto novo, embaixo do código.
+  function textoComLinhas(raiz) {
+    let s = '';
+    const andar = (n) => {
+      if (n.nodeType === 3) { s += n.textContent.replace(/ /g, ' '); return; }
+      if (n.nodeType !== 1 && n.nodeType !== 11) return;
+      if (n.nodeName === 'BR') { s += '\n'; return; }
+      const bloco = n.nodeType === 1 && /^(DIV|P|H2|H3|LI|BLOCKQUOTE|UL|OL|HR)$/.test(n.tagName);
+      if (bloco && s && !s.endsWith('\n')) s += '\n';
+      Array.from(n.childNodes).forEach(andar);
+      if (bloco && s && !s.endsWith('\n')) s += '\n';
+    };
+    andar(raiz);
+    return s.replace(/\n+$/, '');
+  }
+  function adivinharLang(c) {
+    if (/^\s*</.test(c) && /<\/?[a-z][\w-]*[\s>/]/i.test(c)) return 'xml';
+    if (/^\s*[{[]/.test(c) && /"\s*:/.test(c)) return 'json';
+    if (/(^|\n)\s*(def |class \w+:|import \w|from \w+ import|elif |print\()/.test(c)) return 'python';
+    if (/\b(SELECT|INSERT|UPDATE|DELETE|CREATE TABLE)\b/i.test(c) && /\b(FROM|INTO|SET|TABLE|WHERE)\b/i.test(c)) return 'sql';
+    if (/#include|std::|cout\s*<</.test(c)) return 'cpp';
+    if (/public\s+(static\s+)?(class|void)|System\.out/.test(c)) return 'java';
+    if (/\b(const|let|var|function)\s|=>|document\.|console\./.test(c)) return 'javascript';
+    if (/[\w\-.#:\]]+\s*\{[^}]*:[^}]*\}/.test(c)) return 'css';
+    if (/(^|\n)\s*(\$ |npm |git |cd |ls\b|pip |python )/.test(c)) return 'bash';
+    return 'plaintext';
+  }
+  function virarCodigo() {
+    const no = noCursor(), ed = no && no.closest('[data-txt]'); if (!ed || !editando) return;
+    const b = acharBloco(ed.dataset.txt); if (!b) return;
+    envolverSoltos(ed);
+    const r = faixaTxt(); if (!r) return;
+    // pega as linhas inteiras do começo ao fim da seleção
+    const linhaDe = (n) => { const x = (n.nodeType === 1 ? n : n.parentElement).closest('div, p, h2, h3, li, blockquote'); return x && x !== ed && ed.contains(x) && !x.matches('.tg, .tg-c') ? x : null; };
+    const a = linhaDe(r.startContainer), z = linhaDe(r.endContainer);
+    const sel = document.createRange();
+    if (a) sel.setStartBefore(a); else sel.setStart(r.startContainer, r.startOffset);
+    if (z) sel.setEndAfter(z); else sel.setEnd(r.endContainer, r.endOffset);
+    const codigo = textoComLinhas(sel.cloneContents());
+    if (!codigo.trim()) { C().toast('Ponha o cursor na linha do código (ou selecione as linhas) antes'); return; }
+    const antes = document.createRange(); antes.setStart(ed, 0); antes.setEnd(sel.startContainer, sel.startOffset);
+    const depois = document.createRange(); depois.setStart(sel.endContainer, sel.endOffset); depois.setEnd(ed, ed.childNodes.length);
+    const htmlDe = (rg) => { const d = document.createElement('div'); d.appendChild(rg.cloneContents()); return (d.textContent.trim() || d.querySelector('img, hr')) ? limparHTML(d.innerHTML) : ''; };
+    const hA = htmlDe(antes), hD = htmlDe(depois);
+    const p = editando, i = p.blocos.indexOf(b);
+    const cod = { id: uid(), t: 'codigo', lang: adivinharLang(codigo), codigo };
+    const novos = [cod]; if (hD) novos.push({ id: uid(), t: 'texto', html: hD });
+    if (hA) { b.html = hA; ed.innerHTML = hA; p.blocos.splice(i + 1, 0, ...novos); }
+    else { ed.removeAttribute('data-txt'); p.blocos.splice(i, 1, ...novos); } // o texto todo virou código
+    ui.blocoAtual = cod.id;
+    gravarPagina(p);
+    rerenderPagina();
+    C().toast('Virou bloco de código. Troque a linguagem no topo do bloco, se precisar.');
+  }
+
+  // linha divisória (1.8.3): entra abaixo da linha do cursor (ou no lugar dela, se estiver vazia)
+  function inserirDivisor() {
+    const no = noCursor(), ed = no && no.closest('[data-txt]'); if (!ed) return;
+    const t = no.closest('.tg-t');
+    const cont = t ? t.parentElement.parentElement : no.closest('.tg-c, [data-txt]');
+    if (!t) envolverSoltos(cont);
+    let linha = t ? t.parentElement : linhaEm(cont);
+    const hr = document.createElement('hr');
+    if (!linha) { const v = linhaVazia(); cont.append(hr, v); cursorEm(v, false); return; }
+    if (linha.nodeType === 1 && linha.tagName === 'DIV' && !linha.className && !linha.textContent.trim() && !linha.querySelector('img, hr')) { linha.before(hr); cursorEm(linha, false); return; }
+    const v = linhaVazia(); linha.after(hr, v); cursorEm(v, false);
+  }
+
+  // tira a lista suspensa: o título vira uma linha e o conteúdo fica embaixo
+  function desfazerToggle(tg) {
+    const t = tg.querySelector(':scope > .tg-t'), c = tg.querySelector(':scope > .tg-c');
+    const linha = document.createElement(t && t.classList.contains('g1') ? 'h2' : t && t.classList.contains('g2') ? 'h3' : 'div');
+    if (t) while (t.firstChild) linha.appendChild(t.firstChild);
+    if (!linha.firstChild) linha.innerHTML = '<br>';
+    const frag = document.createDocumentFragment(); frag.appendChild(linha);
+    if (c) Array.from(c.childNodes).forEach((n) => { if (!(n.nodeType === 1 && n.tagName === 'DIV' && !n.textContent.trim() && !n.querySelector('img'))) frag.appendChild(n); });
+    tg.replaceWith(frag);
+    cursorEm(linha, false);
+  }
+
+  // lembra o cursor contando letras desde o começo do texto (sobrevive quando a linha vira lista ou título)
+  function posTexto(ed) {
+    const r = faixaTxt(); if (!r || !r.collapsed || !ed.contains(r.startContainer)) return null;
+    const a = document.createRange(); a.selectNodeContents(ed); a.setEnd(r.startContainer, r.startOffset);
+    return a.toString().length;
+  }
+  function irParaPos(ed, n) {
+    if (n == null) return;
+    const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let t, ult = null;
+    while ((t = w.nextNode())) { ult = t; if (n <= t.length) { const r = document.createRange(); r.setStart(t, n); r.collapse(true); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); return; } n -= t.length; }
+    if (ult) { const r = document.createRange(); r.setStart(ult, ult.length); r.collapse(true); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  }
+  function formatarTexto(cmd, f) {
+    const no0 = noCursor(), ed0 = no0 && no0.closest('[data-txt]');
+    if (ed0 && /^(h2|h3|quote|normal|insertUnorderedList|insertOrderedList)$/.test(cmd)) {
+      const p = posTexto(ed0); formatarTexto2(cmd, f); if (p != null) irParaPos(ed0, p); return;
+    }
+    formatarTexto2(cmd, f);
+  }
+  function formatarTexto2(cmd, f) {
+    const no = noCursor();
+    const ed = no && no.closest('[data-txt]');
+    const titulo = ed && no.closest('.tg-t');
+    if (cmd === 'recuo-mais' || cmd === 'recuo-menos') { recuoLista(cmd === 'recuo-mais'); return; }
+    if (cmd === 'toggle') { if (titulo) desfazerToggle(titulo.parentElement); else criarToggle(); return; }
+    if (cmd === 'divisor') { inserirDivisor(); return; }
+    if (cmd === 'virar-codigo') { virarCodigo(); return; }
+    if (titulo && /^(h2|h3|normal)$/.test(cmd)) {
+      // no título da lista suspensa, H1 e H2 só mudam o tamanho
+      const k = cmd === 'h2' ? 'g1' : cmd === 'h3' ? 'g2' : null;
+      if (!k) { if (titulo.classList.contains('g1') || titulo.classList.contains('g2')) titulo.classList.remove('g1', 'g2'); else desfazerToggle(titulo.parentElement); return; }
+      const tinha = titulo.classList.contains(k); titulo.classList.remove('g1', 'g2'); if (!tinha) titulo.classList.add(k);
+      return;
+    }
+    if (titulo && /^(quote|insertUnorderedList|insertOrderedList)$/.test(cmd)) return;
+    if (cmd === 'normal') {
+      const li = no && no.closest('li');
+      if (li && ed && ed.contains(li)) { const l = li.parentElement; document.execCommand(l.tagName === 'OL' ? 'insertOrderedList' : 'insertUnorderedList'); return; }
+      if (/h[23]|blockquote/i.test(document.queryCommandValue('formatBlock') || '')) document.execCommand('formatBlock', false, 'div');
+      return;
+    }
+    if (cmd === 'h3' || cmd === 'h2' || cmd === 'quote') { const tg = cmd === 'quote' ? 'blockquote' : cmd; const atual = document.queryCommandValue('formatBlock'); document.execCommand('formatBlock', false, new RegExp(tg, 'i').test(atual) ? 'div' : tg); }
+    else if (cmd === 'cor') { document.execCommand('styleWithCSS', false, true); document.execCommand('foreColor', false, f.dataset.v || '#1E1B3A'); }
+    else if (cmd === 'fundo') { document.execCommand('styleWithCSS', false, true); document.execCommand('hiliteColor', false, f.dataset.v || 'transparent'); }
+    else if (cmd === 'mark') document.execCommand('hiliteColor', false, '#FFE066');
+    else if (cmd === 'code') { const sel = String(window.getSelection() || ''); document.execCommand('insertHTML', false, '<code>' + esc(sel || 'código') + '</code>&nbsp;'); }
+    else {
+      document.execCommand('styleWithCSS', false, false); document.execCommand(cmd, false, null);
+      if (cmd === 'insertUnorderedList' || cmd === 'insertOrderedList') tirarCaixaDaLista();
+    }
+  }
+  // o Chrome às vezes cria a lista dentro de uma <div> que só tem ela: tira essa caixa extra
+  function tirarCaixaDaLista() {
+    const no = noCursor(), li = no && no.closest('li'); if (!li) return;
+    const lista = li.closest('ul, ol'), pai = lista && lista.parentElement;
+    if (!pai || pai.tagName !== 'DIV' || pai.className || pai.matches('[data-txt]')) return;
+    if (Array.from(pai.childNodes).some((n) => n !== lista && !(n.nodeType === 3 && !n.textContent.trim()) && n.nodeName !== 'BR')) return;
+    const g = guardarSel(); pai.replaceWith(lista); voltarSel(g);
+  }
+
+  // setinha da lista suspensa: abre e fecha (sem mexer no cursor)
+  const naSeta = (e) => {
+    const t = e.target.closest && e.target.closest('[data-txt] .tg-t'); if (!t) return null;
+    const p = e.touches ? e.touches[0] : e, r = t.getBoundingClientRect();
+    return p.clientX - r.left < 24 && p.clientY - r.top < 30 ? t : null;
+  };
+  let setaTocada = 0;
+  const abrirFecharSeta = (e) => {
+    const t = naSeta(e); if (!t) return false;
+    e.preventDefault();
+    if (Date.now() - setaTocada < 400) return true; // o mesmo toque chega como touch e como pointer
+    setaTocada = Date.now();
+    t.parentElement.classList.toggle('fechado');
+    salvarTxt(t.closest('[data-txt]'));
+    return true;
+  };
+  document.addEventListener('touchstart', (e) => { abrirFecharSeta(e); }, { passive: false });
+  document.addEventListener('mousedown', (e) => { if (naSeta(e)) e.preventDefault(); });
+  document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') abrirFecharSeta(e); });
+
+  // colar no texto: entra a formatação básica, sem as cores do site de onde veio
+  document.addEventListener('paste', (e) => {
+    const ed = e.target.closest && e.target.closest('[data-txt]'); if (!ed || !e.clipboardData) return;
+    const html = e.clipboardData.getData('text/html');
+    const txt = e.clipboardData.getData('text/plain');
+    if (!html && !txt) return; // imagem ou arquivo: deixa o navegador cuidar
+    e.preventDefault();
+    if (html) document.execCommand('insertHTML', false, htmlColado(html));
+    else document.execCommand('insertText', false, txt);
+    salvarTxt(ed);
+  });
+
+  // barra de texto (1.8.3): acende os botões do que está ligado onde o cursor está
+  function marcarBarra() {
+    const bar = $('#pg-barra'); if (!bar) return;
+    const no = noCursor(), ed = no && no.closest('[data-txt]');
+    const on = new Set();
+    if (ed) {
+      try { ['bold', 'italic', 'underline', 'strikeThrough'].forEach((c) => { if (document.queryCommandState(c)) on.add(c); }); } catch (er) { /* */ }
+      const t = no.closest('.tg-t'), li = no.closest('li'), q = no.closest('blockquote'), h = no.closest('h2, h3');
+      if (t) { on.add('toggle'); if (t.classList.contains('g1')) on.add('h2'); else if (t.classList.contains('g2')) on.add('h3'); }
+      else if (h && ed.contains(h)) on.add(h.tagName.toLowerCase());
+      if (li && ed.contains(li)) on.add(li.parentElement.tagName === 'OL' ? 'insertOrderedList' : 'insertUnorderedList');
+      if (q && ed.contains(q)) on.add('quote');
+      if (!on.has('h2') && !on.has('h3') && !on.has('toggle') && !(li && ed.contains(li)) && !(q && ed.contains(q))) on.add('normal');
+      if (no.closest('code')) on.add('code');
+      if (on.has('h2') || on.has('h3')) on.delete('bold'); // título já é negrito de nascença
+    }
+    bar.querySelectorAll('[data-fmt]').forEach((b) => {
+      const f = b.dataset.fmt; if (f === 'painel' || f === 'cor' || f === 'fundo') return; // esses já usam o "on" para o painel aberto
+      const liga = on.has(f); b.classList.toggle('on', liga);
+      if (!/^(recuo-|removeFormat)/.test(f)) b.setAttribute('aria-pressed', liga ? 'true' : 'false');
+    });
+  }
+  let marcarPend = 0;
+  document.addEventListener('selectionchange', () => { cancelAnimationFrame(marcarPend); marcarPend = requestAnimationFrame(marcarBarra); });
+
+  // atalhos de digitação (1.8.3), como no Notion: no começo da linha, o sinal + espaço muda a linha
+  const ATALHOS_MD = { '-': 'insertUnorderedList', '*': 'insertUnorderedList', '•': 'insertUnorderedList', '1.': 'insertOrderedList', '#': 'h2', '##': 'h3', '>': 'toggle', '---': 'divisor', '—': 'divisor', '—-': 'divisor','"': 'quote', '“': 'quote', '”': 'quote' };
+  function atalhoMd(ed, r) {
+    const cont = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement;
+    const caixa = cont.closest('.tg-c, [data-txt]');
+    const linha = linhaEm(caixa); if (!linha) return false;
+    // onde a linha começa
+    let ini;
+    if (linha.nodeType === 1 && /^(DIV|P|H2|H3|BLOCKQUOTE)$/.test(linha.tagName) && !linha.className) {
+      // dentro de uma <div> pode haver outra <div> (linhas aninhadas): usa a mais de dentro
+      let bl = cont.closest('div, p, h2, h3, blockquote'); if (!bl || !linha.contains(bl)) bl = linha;
+      ini = document.createRange(); ini.setStart(bl, 0);
+    } else if (linha.nodeType === 1 && ehBlocoTxt(linha)) return false;
+    else {
+      let a = linha; while (a.previousSibling && !ehBlocoTxt(a.previousSibling) && a.previousSibling.nodeName !== 'BR') a = a.previousSibling;
+      ini = document.createRange(); ini.setStartBefore(a);
+    }
+    ini.setEnd(r.startContainer, r.startOffset);
+    const sinal = ini.toString();
+    const cmd = ATALHOS_MD[sinal]; if (!cmd) return false;
+    // já é título e digitou # de novo: deixa como está
+    if ((cmd === 'h2' || cmd === 'h3') && /^H[23]$/.test((cont.closest('h2, h3') || {}).tagName || '') ) return false;
+    // texto solto (sem linha própria) ganha uma <div>, senão o navegador não consegue transformar a linha
+    if (!(linha.nodeType === 1 && ehBlocoTxt(linha))) envolverSoltos(caixa);
+    // apaga o sinal do jeito do navegador (assim a linha não fica sem lugar para o cursor)
+    const r2 = faixaTxt(); if (!r2) return false;
+    const apagar = document.createRange();
+    apagar.setStart(r2.startContainer, r2.startOffset); apagar.collapse(true);
+    const tn = r2.startContainer;
+    if (tn.nodeType === 3 && r2.startOffset >= sinal.length) apagar.setStart(tn, r2.startOffset - sinal.length);
+    else { const b2 = (tn.nodeType === 1 ? tn : tn.parentElement).closest('div, p, h2, h3, blockquote'); apagar.setStart(b2, 0); }
+    const s = window.getSelection(); s.removeAllRanges(); s.addRange(apagar);
+    document.execCommand('delete');
+    if (cmd === 'toggle') criarToggle();
+    else formatarTexto2(cmd); // o cursor já está no começo da linha: não precisa guardar a posição
+    return true;
+  }
+
+  // Enter e apagar dentro da lista suspensa
+  document.addEventListener('beforeinput', (e) => {
+    const ed = e.target.closest && e.target.closest('[data-txt]'); if (!ed) return;
+    const r = faixaTxt(), no = noCursor(); if (!r || !no || !ed.contains(no)) return;
+    const t = no.closest('.tg-t'), c = no.closest('.tg-c');
+    if (e.inputType === 'insertText' && e.data === ' ' && r.collapsed && !t && !no.closest('li, pre, code') && atalhoMd(ed, r)) { e.preventDefault(); salvarTxt(ed); return; }
+    if (e.inputType === 'insertParagraph') {
+      // Enter numa citação vazia: vira texto normal (como nas listas)
+      const cit = no.closest('blockquote');
+      if (cit && ed.contains(cit) && !cit.textContent.trim() && !cit.querySelector('img')) { e.preventDefault(); document.execCommand('formatBlock', false, 'div'); salvarTxt(ed); return; }
+      if (t) {
+        e.preventDefault();
+        const tg = t.parentElement;
+        if (tg.classList.contains('fechado')) {
+          // fechada: cria outra lista suspensa embaixo
+          const nova = document.createElement('div'); nova.className = 'tg';
+          const nt = document.createElement('div'); nt.className = 'tg-t' + (t.classList.contains('g1') ? ' g1' : t.classList.contains('g2') ? ' g2' : ''); nt.innerHTML = '<br>';
+          const nc = document.createElement('div'); nc.className = 'tg-c'; nc.appendChild(linhaVazia());
+          nova.append(nt, nc); tg.after(nova); cursorEm(nt, true);
+        } else {
+          // aberta: vai para a primeira linha de dentro
+          let cc = tg.querySelector(':scope > .tg-c'); if (!cc) { cc = document.createElement('div'); cc.className = 'tg-c'; tg.appendChild(cc); }
+          let pri = cc.firstElementChild;
+          if (!pri || pri.textContent.trim() || pri.tagName !== 'DIV') { pri = linhaVazia(); cc.prepend(pri); }
+          cursorEm(pri, false);
+        }
+        salvarTxt(ed); return;
+      }
+      if (c && ed.contains(c)) {
+        const linha = linhaEm(c);
+        if (linha && linha.nodeType === 1 && linha.tagName === 'DIV' && !linha.className && !linha.textContent.trim() && !linha.querySelector('img') && linha === c.lastChild) {
+          // Enter numa linha vazia no fim: sai da lista suspensa
+          e.preventDefault();
+          if (c.childNodes.length > 1) linha.remove();
+          const fora = linhaVazia(); c.parentElement.after(fora); cursorEm(fora, false);
+          salvarTxt(ed); return;
+        }
+        if (!linha || !ehBlocoTxt(linha)) envolverSoltos(c);
+      }
+      return;
+    }
+    if (e.inputType === 'deleteContentBackward' && t && r.collapsed) {
+      const antes = document.createRange(); antes.setStart(t, 0); antes.setEnd(r.startContainer, r.startOffset);
+      if (antes.toString() === '' && !antes.cloneContents().querySelector('img')) { e.preventDefault(); desfazerToggle(t.parentElement); salvarTxt(ed); }
+    }
+  });
+
   // formatação do texto (mantém a seleção)
   document.addEventListener('mousedown', (e) => { if (e.target.closest('[data-fmt]')) e.preventDefault(); });
   document.addEventListener('pointerdown', (e) => {
@@ -2525,15 +3007,9 @@
     e.preventDefault();
     const cmd = f.dataset.fmt;
     if (cmd === 'painel') { ui.painelTxt = ui.painelTxt === f.dataset.v ? null : f.dataset.v; trocarBarra(); return; }
-    try {
-      if (cmd === 'h3' || cmd === 'h2' || cmd === 'quote') { const tg = cmd === 'quote' ? 'blockquote' : cmd; const atual = document.queryCommandValue('formatBlock'); document.execCommand('formatBlock', false, new RegExp(tg, 'i').test(atual) ? 'div' : tg); }
-      else if (cmd === 'cor') { document.execCommand('styleWithCSS', false, true); document.execCommand('foreColor', false, f.dataset.v || '#1E1B3A'); }
-      else if (cmd === 'fundo') { document.execCommand('styleWithCSS', false, true); document.execCommand('hiliteColor', false, f.dataset.v || 'transparent'); }
-      else if (cmd === 'mark') document.execCommand('hiliteColor', false, '#FFE066');
-      else if (cmd !== 'code') { document.execCommand('styleWithCSS', false, false); document.execCommand(cmd, false, null); }
-      else if (cmd === 'code') { const sel = String(window.getSelection() || ''); document.execCommand('insertHTML', false, '<code>' + esc(sel || 'código') + '</code>&nbsp;'); }
-      else document.execCommand(cmd, false, null);
-    } catch (er) { /* */ }
+    try { formatarTexto(cmd, f); } catch (er) { /* */ }
+    const edCor = document.activeElement && document.activeElement.closest('[data-txt]'); if (edCor && (cmd === 'cor' || cmd === 'fundo')) ajustarCoresTela(edCor);
+    marcarBarra();
     const ativo = document.activeElement && document.activeElement.closest('[data-txt]');
     if (ativo) { const b = acharBloco(ativo.dataset.txt); if (b) { b.html = limparHTML(ativo.innerHTML); gravarDepois(editando); } }
   });
@@ -2558,7 +3034,11 @@
     if (el.hasAttribute('data-adesivo-input')) { const v = el.value.trim(); if (v) { ui.emoji = Array.from(v).slice(0, 8).join(''); ui.ferr = 'adesivo'; guardarUi(); C().fecharModal(); rerenderPagina(); } return; }
     if (el.dataset.rc === 'emoji') return;
     if (el.matches('[data-pg-titulo]')) { editando.titulo = el.value.slice(0, 120); gravarDepois(editando); return; }
-    if (el.dataset.txt) { const b = acharBloco(el.dataset.txt); if (b) { b.html = el.innerHTML; gravarDepois(editando); } return; }
+    if (el.dataset.txt) {
+      const b = acharBloco(el.dataset.txt); if (b) { b.html = el.innerHTML; gravarDepois(editando); }
+      clearTimeout(el._cores); el._cores = setTimeout(() => ajustarCoresTela(el), 300);
+      return;
+    }
     if (el.dataset.tb) { const b = acharBloco(el.dataset.tb); if (b && b.linhas[el.dataset.r]) { b.linhas[el.dataset.r][el.dataset.col] = el.textContent; gravarDepois(editando); } return; }
     if (el.dataset.code) { const b = acharBloco(el.dataset.code); if (b) { b.codigo = el.value; colorir(b.id); gravarDepois(editando); } return; }
     const campo = el.dataset.campo;
@@ -2611,6 +3091,10 @@
       }
       el.dispatchEvent(new Event('input', { bubbles: true }));
       return;
+    }
+    if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey && el.closest && el.closest('[data-txt]')) {
+      const no = noCursor(), li = no && no.closest('li');
+      if (li && el.contains(li)) { e.preventDefault(); recuoLista(!e.shiftKey); salvarTxt(el.closest('[data-txt]')); return; }
     }
     if (e.key === 'Enter' && el.dataset && el.dataset.campo === 'ck') { e.preventDefault(); acoes['ck-add']({ dataset: { id: el.dataset.id } }); }
     if (e.key === 'Enter' && el.dataset && el.dataset.campo === 'fc-v') { e.preventDefault(); acoes['fc-add']({ dataset: { id: el.dataset.id } }); }

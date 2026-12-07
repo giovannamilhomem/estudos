@@ -151,7 +151,30 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 - **Zoom até 800%** na escrita (botões − e + ou pinça com dois dedos). Com zoom alto, o app desenha só a parte da folha que aparece na tela, por isso a escrita e os PDFs continuam nítidos.
 - **Seleção (laço):** modo **Livre** (contorne com o dedo ou a caneta, como o laço do Photoshop) ou **Retângulo**. Depois, arraste para mover, puxe a bolinha do canto para aumentar ou diminuir, ou use Pintar, Duplicar e Apagar. Dá para desfazer tudo.
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
-- **Texto digitado:** riscado, título grande (H1) e subtítulo (H2), lista numerada, citação, cor do texto, marca-texto colorido e limpar formatação.
+- **Texto digitado:** riscado, texto normal (Aa), título grande (H1) e subtítulo (H2), lista com marcadores e numerada, recuo das listas, lista suspensa, citação, cor do texto, marca-texto colorido e limpar formatação.
+
+## Novidades da versão 1.8.3
+
+- **Marca-texto legível:** no modo escuro, o texto marcado ficava claro em cima do amarelo. Agora a letra fica sempre escura por cima do marca-texto.
+- **Colar sem as cores do site:** ao colar um texto no caderno, ficam o negrito, o itálico, as listas e os títulos, mas as cores de letra e de fundo do site de origem saem. Código colado (como do ChatGPT) mantém as linhas e o recuo.
+- **Atalhos de digitação (como no Notion):** no começo de uma linha, digite o sinal e um espaço:
+  - `- ` ou `* ` → lista com marcadores
+  - `1. ` → lista numerada
+  - `# ` → título grande (H1) e `## ` → subtítulo (H2)
+  - `> ` → lista suspensa
+  - `" ` → citação
+  - `--- ` → linha divisória (no iPhone, que troca `--` por travessão, `— ` também serve)
+
+  Enter numa citação vazia volta para o texto normal.
+- **Menu:** nas telas "A agendar" e "Provas e prazos" a aba Planner fica marcada, e no "Resumo da semana" a aba Início.
+- **Virar bloco de código:** selecione as linhas de um código no texto (ou só ponha o cursor na linha) e toque no botão com `<>` dentro de um quadrado. As linhas saem do texto e viram um bloco de código com cores; o texto de antes e o de depois continuam em volta. O app tenta adivinhar a linguagem (HTML, CSS, JavaScript, Python, SQL...); se errar, troque no topo do bloco.
+- **Linha divisória:** botão com um traço na barra de texto, para separar partes da página. Sai também no PDF e no Markdown.
+- **A barra mostra o que está ligado:** onde o cursor está, os botões ficam acesos (fundo branco): negrito, itálico, sublinhado, riscado, texto normal, H1, H2, listas, lista suspensa, citação e código.
+- **Cores legíveis na tela:** texto colorido que ficaria difícil de ler no tema atual (letra clarinha no modo claro, letra escura no modo escuro) aparece num tom mais forte ou mais claro da mesma cor. A cor que você escolheu continua guardada; muda só o jeito de mostrar.
+- **Cores no PDF:** texto colado de sites no modo escuro (como código do ChatGPT) vinha com letra clarinha e sumia no papel branco. No PDF, essas cores agora ficam mais escuras, mantendo o tom. Texto com fundo escuro ganha letra branca.
+- **Texto normal (Aa):** volta a linha para texto comum, tirando título, citação ou lista.
+- **Recuo das listas:** os botões de setinha diminuem ou aumentam o recuo de um item, criando sub-itens (na lista numerada eles viram a, b, c). No computador, Tab e Shift+Tab fazem o mesmo.
+- **Lista suspensa (toggle):** como no Notion. A linha vira um título com uma setinha; toque na setinha para abrir ou fechar o conteúdo. Enter no título entra no conteúdo; Enter numa linha vazia no fim sai da lista; apagar no começo do título desfaz a lista. H1 e H2 também funcionam no título. No PDF ela sai aberta; no Markdown vira um bloco que abre e fecha.
 
 ## Novidades da versão 1.8.2
 

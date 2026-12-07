@@ -400,8 +400,32 @@ body.escuro .icon-btn { background: var(--noite-2); color: #fff; }
 .blk-texto .txt { min-height: 28px; outline: none; font-size: 16px; line-height: 1.6; word-wrap: break-word; }
 .blk-texto .txt:empty::before { content: attr(data-placeholder); color: #B5B1C8; }
 .blk-texto .txt h3 { font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 20px; margin: 6px 0 2px; }
-.blk-texto .txt mark { background: #FFE066; color: inherit; border-radius: 3px; padding: 0 2px; }
+/* o marca-texto é sempre claro, então a letra por cima fica escura (no modo escuro também) */
+.blk-texto .txt mark { background: #FFE066; color: #1E1B3A; border-radius: 3px; padding: 0 2px; }
+/* cor de letra ajustada para ficar legível no tema atual (ajustarCoresTela, em cadernos.js) */
+.blk-texto .txt [style*="--cl"] { color: var(--cl) !important; }
+.blk-texto .txt span[style*="background"]:not([style*="transparent"]):not([style*="rgba(0, 0, 0, 0)"]) { color: #1E1B3A; }
 .blk-texto .txt ul, .blk-texto .txt ol { margin: 4px 0; padding-left: 22px; }
+.blk-texto .txt li > ul, .blk-texto .txt li > ol { margin: 0; }
+.blk-texto .txt ol ol, #exportar .ex-txt ol ol { list-style-type: lower-alpha; }
+.blk-texto .txt ol ol ol, #exportar .ex-txt ol ol ol { list-style-type: lower-roman; }
+/* linha divisória */
+.blk-texto .txt hr { border: 0; border-top: 2px solid currentColor; opacity: .22; margin: 12px 0; }
+#exportar .ex-txt hr { border: 0; border-top: .75pt solid #CFC9FA; margin: 8pt 0; }
+/* lista suspensa (toggle), como no Notion: a setinha abre e fecha */
+.txt .tg { margin: 2px 0; }
+.txt .tg-t { position: relative; padding-left: 26px; min-height: 1.6em; }
+.txt .tg-t::before { content: ''; position: absolute; left: 4px; top: .5em; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid var(--ink-3); transition: transform .15s; cursor: pointer; }
+.txt .tg.fechado > .tg-t::before { transform: rotate(-90deg); }
+.txt .tg-t:empty::after { content: 'Título da lista'; color: #B5B1C8; }
+.txt .tg-t.g1 { font-family: Fredoka, Nunito, sans-serif; font-size: 22px; font-weight: 600; }
+.txt .tg-t.g2 { font-family: Fredoka, Nunito, sans-serif; font-size: 19px; font-weight: 600; }
+.txt .tg-t.g1::before { top: .6em; } .txt .tg-t.g2::before { top: .55em; }
+.txt .tg-c { padding-left: 26px; }
+.txt .tg.fechado > .tg-c { display: none; }
+#exportar .ex-txt .tg-t { font-weight: 800; } #exportar .ex-txt .tg-t::before { content: '▾ '; color: #5B4BDB; }
+#exportar .ex-txt .tg-t.g1 { font-size: 15pt; } #exportar .ex-txt .tg-t.g2 { font-size: 13pt; }
+#exportar .ex-txt .tg-c { padding-left: 14pt; }
 .folha { position: relative; width: 100%; background: #fff; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); overflow: hidden; touch-action: auto; }
 .folha canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .escrevendo .folha .tinta { touch-action: none; cursor: crosshair; }
