@@ -793,6 +793,32 @@
     tpl.content.querySelectorAll('b, strong').forEach((b) => { if (/^(normal|400)$/.test(b.style.fontWeight)) { while (b.firstChild) b.before(b.firstChild); b.remove(); } });
     return limparHTML(tpl.innerHTML, true);
   }
+  // conserta listas quebradas pelo navegador (1.8.4): título que engoliu a lista e item vazio só com sub-itens
+  function arrumarListas(raiz) {
+    const sohListas = (el) => { const f = Array.from(el.childNodes).filter((n) => !(n.nodeType === 3 && !n.textContent.trim()) && n.nodeName !== 'BR'); return f.length && f.every((n) => n.nodeType === 1 && /^(UL|OL)$/.test(n.tagName)) ? f : null; };
+    // <h3><ul><li>X</li></ul></h3>  →  <ul><li><h3>X</h3></li></ul>
+    raiz.querySelectorAll('h2, h3').forEach((h) => {
+      const f = sohListas(h); if (!f || f.length !== 1) return;
+      const lista = f[0];
+      Array.from(lista.children).forEach((li) => {
+        const t = document.createElement(h.tagName);
+        Array.from(li.childNodes).filter((n) => !(n.nodeType === 1 && /^(UL|OL)$/.test(n.tagName))).forEach((n) => t.appendChild(n));
+        li.prepend(t);
+      });
+      h.replaceWith(lista);
+    });
+    // <li> que só tem sub-lista  →  a sub-lista vai para o item de cima
+    raiz.querySelectorAll('li').forEach((li) => {
+      const f = sohListas(li); if (!f) return;
+      const lista = li.parentElement;
+      let alvo = li.previousElementSibling;
+      if (!alvo && lista && lista.previousElementSibling && lista.previousElementSibling.tagName === lista.tagName) alvo = lista.previousElementSibling.lastElementChild;
+      if (!alvo || alvo.tagName !== 'LI') return;
+      f.forEach((s) => alvo.appendChild(s));
+      li.remove();
+      if (lista && !lista.children.length) lista.remove();
+    });
+  }
   function limparHTML(html, semCores) {
     const tpl = document.createElement('template');
     tpl.innerHTML = String(html || '');
@@ -830,6 +856,7 @@
       });
     };
     andar(tpl.content);
+    arrumarListas(tpl.content);
     return tpl.innerHTML;
   }
 
@@ -2832,6 +2859,25 @@
       return;
     }
     if (titulo && /^(quote|insertUnorderedList|insertOrderedList)$/.test(cmd)) return;
+    // item de lista: H1/H2 vão dentro do item, sem quebrar a lista (o navegador quebraria)
+    const liT = no && ed && no.closest('li');
+    if (liT && ed.contains(liT) && /^(h2|h3|normal)$/.test(cmd)) {
+      const ja = Array.from(liT.children).find((c) => /^H[23]$/.test(c.tagName));
+      if (cmd === 'normal' && !ja) { const l = liT.parentElement; document.execCommand(l.tagName === 'OL' ? 'insertOrderedList' : 'insertUnorderedList'); return; }
+      const g = guardarSel();
+      if (ja) {
+        const tira = () => { while (ja.firstChild) ja.before(ja.firstChild); ja.remove(); };
+        if (cmd === 'normal' || ja.tagName.toLowerCase() === cmd) tira();
+        else { const n = document.createElement(cmd); while (ja.firstChild) n.appendChild(ja.firstChild); ja.replaceWith(n); }
+      } else {
+        const h = document.createElement(cmd);
+        Array.from(liT.childNodes).filter((n) => !(n.nodeType === 1 && /^(UL|OL)$/.test(n.tagName))).forEach((n) => h.appendChild(n));
+        if (!h.firstChild) h.innerHTML = '<br>';
+        liT.prepend(h);
+      }
+      voltarSel(g);
+      return;
+    }
     if (cmd === 'normal') {
       const li = no && no.closest('li');
       if (li && ed && ed.contains(li)) { const l = li.parentElement; document.execCommand(l.tagName === 'OL' ? 'insertOrderedList' : 'insertUnorderedList'); return; }

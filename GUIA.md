@@ -153,6 +153,10 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, texto normal (Aa), título grande (H1) e subtítulo (H2), lista com marcadores e numerada, recuo das listas, lista suspensa, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.8.4
+
+- **Título dentro de lista:** transformar um item de lista em H1 ou H2 deixava uma bolinha a mais embaixo. Agora o título fica dentro do item, com os sub-itens no lugar. Páginas que já tinham ficado assim se arrumam sozinhas ao abrir.
+
 ## Novidades da versão 1.8.3
 
 - **Marca-texto legível:** no modo escuro, o texto marcado ficava claro em cima do amarelo. Agora a letra fica sempre escura por cima do marca-texto.
