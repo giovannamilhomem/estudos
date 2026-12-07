@@ -118,6 +118,13 @@ Depois de instalado, abra o app pelo ícone e toque em **Ajustes › Permitir no
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, título grande (H1) e subtítulo (H2), lista numerada, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.8.1
+
+- **Calendário novo:** para escolher uma data (agendar tarefa, começar um plano, provas e prazos), o app agora mostra o próprio calendário, nas cores do app e no modo claro e escuro. Hoje fica com contorno roxo, o dia escolhido fica todo roxo, e os dias que já têm tarefa ou prova ganham uma bolinha. Embaixo aparece quanta coisa já tem hoje e no dia escolhido.
+- **Botões com relevo:** os botões do app parecem teclas e afundam quando você toca.
+- **Desfazer ao apagar tarefa:** tocou no X sem querer? Aparece **Desfazer** no aviso por 5 segundos.
+- **Modo escuro:** o botão vermelho das confirmações (como Apagar) ficava ilegível; agora tem texto claro. E confirmações que não apagam nada (Importar plano, Restaurar, Desagendar) usam o botão roxo.
+
 ## Novidades da versão 1.8.0
 
 - **Planos sem datas:** dá para importar um plano em que as tarefas não têm dia, só a ordem (semana e sessão). Elas vão para a nova área **A agendar**, no Planner, agrupadas por plano e por semana.

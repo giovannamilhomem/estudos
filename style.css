@@ -138,17 +138,34 @@ h2 { font-size: 18px; }
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .spacer { flex: 1; }
 
+/* botão com relevo, que afunda ao tocar (baseado em Uiverse.io, por elijahgummer), nas cores do app.
+   --btn-lado é a cor da "lateral" que aparece embaixo; --btn-prof é a altura do relevo */
 .btn {
+  --btn-lado: #3B2FA8; --btn-prof: 5px; --btn-luz: rgba(255,255,255,.22);
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 48px; padding: 0 18px; border-radius: 14px; border: none;
   background: var(--roxo); color: #fff; font-weight: 700; font-size: 16px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 0 var(--btn-luz), 0 var(--btn-prof) 0 0 var(--btn-lado), 0 var(--btn-prof) 8px 0 var(--sombra);
+  transition: translate .15s ease, box-shadow .15s ease;
 }
-.btn.amarelo { background: var(--amarelo); color: #3D2600; }
-.btn.claro { background: var(--roxo-claro); color: var(--roxo-escuro); }
-.btn.contorno { background: transparent; border: 1px solid var(--borda-campo); color: var(--ink); }
-.btn.perigo { background: var(--vermelho-claro); color: #8A2A1E; }
+.btn:active:not(:disabled) {
+  translate: 0 calc(var(--btn-prof) - 1px);
+  box-shadow: inset 0 1px 0 0 var(--btn-luz), 0 1px 0 0 var(--btn-lado), 0 1px 3px 0 var(--sombra);
+}
+.btn:disabled { opacity: .6; cursor: default; }
+.btn.amarelo { background: var(--amarelo); color: #3D2600; --btn-lado: #D9952F; --btn-luz: rgba(255,255,255,.45); }
+.btn.claro { background: var(--roxo-claro); color: var(--roxo-escuro); --btn-lado: #CBC3F7; --btn-luz: rgba(255,255,255,.7); }
+.btn.contorno { background: var(--card); border: 1px solid var(--borda-campo); color: var(--ink); --btn-lado: var(--borda-campo); --btn-luz: transparent; }
+.btn.perigo { background: var(--vermelho-claro); color: #8A2A1E; --btn-lado: #EFC2BC; --btn-luz: rgba(255,255,255,.7); }
+:root[data-tema-atual="escuro"] .btn { --btn-lado: #3F31B5; --btn-luz: rgba(255,255,255,.14); }
+:root[data-tema-atual="escuro"] .btn.amarelo { --btn-lado: #B9761C; }
+:root[data-tema-atual="escuro"] .btn.claro { --btn-lado: #1B1840; --btn-luz: rgba(255,255,255,.06); }
+:root[data-tema-atual="escuro"] .btn.contorno { --btn-lado: var(--borda-campo); --btn-luz: transparent; }
+:root[data-tema-atual="escuro"] .btn.perigo { color: #FFB4A8; --btn-lado: #26120F; --btn-luz: rgba(255,255,255,.06); }
 .btn.bloco { width: 100%; }
-.btn.peq { min-height: 40px; font-size: 14px; padding: 0 14px; border-radius: 12px; }
+.btn.peq { min-height: 40px; font-size: 14px; padding: 0 14px; border-radius: 12px; --btn-prof: 4px; }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 .link { background: none; border: none; padding: 6px 0; color: var(--roxo-link); font-weight: 700; font-size: 14px; }
 .icon-btn {
   width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--card);
@@ -855,3 +872,48 @@ html[data-tema-atual="escuro"] { --nm-bg: #1D1A33; --nm-sa: #0E0C1C; --nm-sb: #2
 .ag-previa-dia:first-child { border-top: none; }
 .ag-previa-data { width: 74px; flex-shrink: 0; font-weight: 800; color: var(--ink); }
 .ag-previa-t { display: block; color: var(--ink-2); overflow-wrap: anywhere; }
+/* ===== Calendário para escolher data (1.8.1), baseado em Uiverse.io, por dexter-st, nas cores do app ===== */
+.cdt-lugar:empty { display: none; }
+.cdt {
+  --cdt-borda: var(--roxo); --cdt-aro: 4px; --cdt-raio: 22px; --cdt-ent-a: 32px; --cdt-ent-l: 64px;
+  position: relative; margin: var(--cdt-aro); border-radius: var(--cdt-raio); background: var(--suave); color: var(--ink);
+  box-shadow: 0 calc(2px + var(--cdt-aro)) var(--cdt-aro) calc(-1 * var(--cdt-aro)) var(--sombra), 0 0 0 var(--cdt-aro) var(--cdt-borda);
+  padding: 10px 10px 12px; user-select: none; -webkit-user-select: none;
+}
+.cdt-ano { position: absolute; top: 0; right: 0; width: var(--cdt-ent-l); height: var(--cdt-ent-a); display: grid; place-items: center; border-radius: 0 calc(0.9 * var(--cdt-raio)); background: var(--cdt-borda); color: #fff; font-size: 13px; font-weight: 800; }
+.cdt-canto { position: absolute; width: var(--cdt-ent-a); height: var(--cdt-ent-a); background: var(--cdt-borda); border-radius: 50% 0 50% 50%; pointer-events: none;
+  -webkit-mask: radial-gradient(circle at center, #0000 calc(0.5 * var(--cdt-ent-a)), #000 calc(0.5 * var(--cdt-ent-a) + 1px));
+  mask: radial-gradient(circle at center, #0000 calc(0.5 * var(--cdt-ent-a)), #000 calc(0.5 * var(--cdt-ent-a) + 1px)); }
+.cdt-canto.c1 { top: 0; right: var(--cdt-ent-l); }
+.cdt-canto.c2 { top: var(--cdt-ent-a); right: 0; }
+.cdt-topo { display: flex; align-items: center; gap: 2px; height: var(--cdt-ent-a); margin: -4px calc(var(--cdt-ent-l) + 6px) 8px 4px; }
+.cdt-mes { flex: 1; min-width: 0; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 17px; text-transform: capitalize; }
+.cdt-seta { width: 36px; height: 36px; border: none; border-radius: 10px; background: transparent; color: var(--ink-2); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.cdt-seta:active { background: var(--roxo-claro); }
+.cdt-seta svg { width: 18px; height: 18px; }
+.cdt-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; }
+.cdt-sem { text-align: center; font-size: 12px; font-weight: 800; color: var(--ink-3); padding-bottom: 4px; }
+.cdt-dia { position: relative; height: 38px; padding: 0; border: none; background: transparent; border-radius: 10px; font: 700 15px Nunito, sans-serif; color: var(--ink-2); cursor: pointer; display: grid; place-items: center; transition: background .2s, color .2s; }
+.cdt-dia.passado { color: var(--ink-3); opacity: .6; }
+.cdt-dia.hoje { color: var(--roxo-link); box-shadow: inset 0 0 0 1.5px var(--roxo); }
+.cdt-dia.tem::after { content: ""; position: absolute; bottom: 4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--roxo); }
+.cdt-dia.on { background: var(--roxo); color: #fff; box-shadow: none; opacity: 1; }
+.cdt-dia.on::after { background: #fff; }
+@media (hover: hover) { .cdt-dia:not(.on):hover { background: var(--roxo-claro); color: var(--ink); } }
+.cdt-dia:focus-visible, .cdt-seta:focus-visible { outline: 2px solid var(--roxo); outline-offset: 1px; }
+.cdt-rodape { display: grid; gap: 4px; margin-top: 10px; padding: 10px 4px 0; border-top: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.cdt-linha { display: flex; justify-content: space-between; gap: 12px; }
+.cdt-linha b { color: var(--ink); }
+/* campo que abre o calendário (no lugar do campo de data do navegador) */
+.cdt-campo { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid var(--borda-campo); padding: 0 12px; background: var(--card); color: var(--ink); font: 400 16px Nunito, sans-serif; text-align: left; cursor: pointer; }
+.cdt-campo span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cdt-campo svg { flex-shrink: 0; color: var(--ink-3); }
+.cdt-campo svg:last-child { transition: transform .25s; }
+.cdt-campo[aria-expanded="true"] { border-color: var(--roxo); }
+.cdt-campo[aria-expanded="true"] svg:last-child { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .cdt-dia, .cdt-campo svg:last-child { transition: none; } }
+
+/* aviso com botão "Desfazer" (só recebe toque enquanto aparece) */
+.toast.com-acao.on { pointer-events: auto; }
+.toast.com-acao { white-space: nowrap; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; }
+.toast-acao { border: none; background: transparent; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; min-height: 36px; padding: 0 10px; border-radius: 10px; cursor: pointer; }
