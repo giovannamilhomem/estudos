@@ -5,7 +5,7 @@ Escreva sempre em **português do Brasil**. Ela está aprendendo a programar: ex
 
 - Site: https://estudos.estudosmil.workers.dev
 - Repositório: github.com/giovannamilhomem/estudos (publicado por um Cloudflare Worker a partir da branch principal)
-- Versão atual: **1.7.0** (constante `VERSAO` em app.js; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
+- Versão atual: **1.7.1** (constante `VERSAO` em app.js; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
 - Usuários: a Giovanna e o namorado Leonardo (@leonardo), que usam juntos. Ela pensa em divulgar no Reddit.
 
 ## Regras importantes
@@ -50,6 +50,7 @@ Sem build. Sirva a pasta com `python3 -m http.server` e teste com Playwright em 
 - 1.6: componentes do Uiverse nas cores do app, modo claro e escuro (só o interruptor de sol e lua em Ajustes), menu lateral, botão de instalar, exportar PDF e Markdown.
 - 1.6.1: correção da largura no iPhone.
 - 1.7: aba Hábitos no Planner, com a vista "Hoje" (checklist neumórfico, abre primeiro) e a vista "Ano" (grade de bolinhas), calendário do mês para marcar dias passados e imagem para compartilhar o ano.
+- 1.7.1: texto legível na etiqueta branca das capas de caderno no modo escuro.
 
 ## Ideias e pendências (ela pediu para manter em mente)
 

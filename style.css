@@ -48,7 +48,8 @@
 :root[data-tema-atual="escuro"] .pill.verde { background: #15352A; color: #7FE0C0; }
 :root[data-tema-atual="escuro"] .pill.rosa { background: #3A1B2B; color: #FF9AC4; }
 :root[data-tema-atual="escuro"] .modal-fundo { background: rgba(0,0,0,.6); }
-:root[data-tema-atual="escuro"] .capa-nome { color: #1E1B3A; }
+/* a etiqueta da capa é sempre branca: usa as tintas escuras também no modo escuro (1.7.1) */
+:root[data-tema-atual="escuro"] .capa-nome { color: #1E1B3A; --ink: #1E1B3A; --ink-2: #5E5A78; }
 :root[data-tema-atual="escuro"] .pz-hoje, :root[data-tema-atual="escuro"] .pz-atraso { background: #4A1E19; color: #FFB4A8; }
 :root[data-tema-atual="escuro"] .pz-amanha { background: #45290F; color: #FFC58A; }
 :root[data-tema-atual="escuro"] .pz-perto { background: #3A2E15; color: #FFD98A; }
