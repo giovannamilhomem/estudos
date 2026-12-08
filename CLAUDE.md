@@ -5,13 +5,18 @@ Escreva sempre em **português do Brasil**. Ela está aprendendo a programar: ex
 
 - Site: https://estudos.estudosmil.workers.dev
 - Repositório: github.com/giovannamilhomem/estudos (publicado por um Cloudflare Worker a partir da branch principal)
-- Versão atual: **1.8.5** (constante `VERSAO` em app.js; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
+- Versão atual: **1.9.0** (constante `VERSAO` em app.js; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
 - Usuários: a Giovanna e o namorado Leonardo (@leonardo), que usam juntos. Ela pensa em divulgar no Reddit.
 
 ## Regras importantes
 
 - **Nunca** coloque nem faça commit da secret key do Supabase (`sb_secret_...`) ou da senha do banco. A publishable key em `config.js` é pública de propósito; quem protege os dados são as regras RLS no Supabase.
 - Faça commit ou push só quando ela pedir. No chat, ela subia os arquivos no GitHub ela mesma.
+- **Como escolher o número da versão (versionamento semântico):**
+  - último número (1.9.x): só correções, ajustes pequenos e refatorações que não mudam o que o app faz;
+  - número do meio (1.x.0): funções novas; o último volta a zero;
+  - primeiro número (x.0.0): mudanças enormes, como app nativo, visual totalmente novo ou mudança no formato dos dados.
+  Daqui para frente, escolha a versão por essa regra. Uma versão já publicada não muda: o que vier depois vai na próxima.
 - Ao mudar de versão, atualize as três coisas juntas: `VERSAO` em app.js, `version.json` e o nome do cache em `sw.js`. Isso faz aparecer o aviso "Nova versão — Atualizar" para quem já usa (só aparece quando a versão remota é maior que a local).
 - Componentes visuais vindos do Uiverse.io levam o crédito do autor num comentário no código.
 - Tudo precisa funcionar no iPhone (larguras de 320 a 390px, sem rolagem lateral), no modo claro e no escuro.
@@ -61,10 +66,11 @@ Sem build. Sirva a pasta com `python3 -m http.server` e teste com Playwright em 
 - 1.8.3: menu acende a aba de origem em agendar e prazos (Planner) e semana (Início), via `abaDe` em `renderNav`; virar bloco de código (`virarCodigo` divide o bloco de texto em antes, código e depois; `textoComLinhas`, `adivinharLang`); linha divisória (`<hr>` liberado no `limparHTML`, `inserirDivisor`, atalho `--- `); botões da barra de texto acesos conforme o cursor (`marcarBarra`, no `selectionchange`); atalhos de digitação no começo da linha (`ATALHOS_MD` e `atalhoMd`, no `beforeinput` do espaço; `tirarCaixaDaLista` tira a <div> que o Chrome põe em volta da lista nova); colar no texto passa por `htmlColado` (tira cores e fundos com `limparHTML(html, true)`, `<pre>` vira linhas, H1 de fora vira H2 e os outros H3); marca-texto com letra sempre escura (também no `span` com fundo que o Chrome cria ao editar; `mark` com fundo escuro ganha letra branca em `limparHTML`); na tela, `ajustarCoresTela` põe a cor legível na variável `--cl` (o CSS usa com !important; `limparHTML` não guarda), refeito ao renderizar, ao digitar e ao trocar o tema; no PDF, `ajustarContraste` escurece cores de texto ilegíveis no papel branco (`corLegivel`, contraste 4.5); na barra de texto, "Aa" (texto normal), recuo das listas (`recuoLista`, sub-listas dentro do `li`; Tab/Shift+Tab no PC) e lista suspensa (`div.tg` > `.tg-t` + `.tg-c`, classe `fechado`; `limparHTML` só deixa passar as classes de `CLASSES_TG`; Enter e apagar tratados no `beforeinput`). O cursor fica no lugar ao virar lista ou título (`posTexto`/`irParaPos`).
 - 1.8.4: H1/H2 num item de lista vão dentro do `li` (feito à mão em `formatarTexto2`; o `formatBlock` do Chrome quebrava a lista e deixava uma bolinha a mais); `arrumarListas` (chamado no fim do `limparHTML`) conserta listas já quebradas.
 - 1.8.5: exportação usa `nomeLang` (rótulo de LINGUAGENS) no PDF e `mdLang` (xml→html, plaintext→text) no Markdown, sem mudar o id interno.
+- 1.9.0: menu que dá para esconder no PC e no tablet (classe `menu-recolhido` no `<html>`, guardada em `localStorage['estudos-menu-recolhido']`, sem sincronizar; também aplicada no script inline do index.html; botão `.nav-recolher` no menu, botão flutuante `#gaveta-flut` que abre a gaveta, "Mostrar o menu" em `.gaveta-fixar`); "Ver a página" nos blocos de código xml/css/javascript (`montarDocPagina` junta os blocos num documento, iframe `sandbox="allow-scripts allow-forms"`, console e erros com a linha do bloco via `postMessage` `__estudosVp`; `vpAbertos` guarda quais caixas estão abertas); campo `link` na tarefa (`limparLink`, só http/https; `modalTarefa` edita texto, assunto, tempo e link ao tocar no nome; `importarPlano` aceita `link`); adiar (`adiarTarefas`, com Desfazer; "Levar as não feitas para amanhã"); cartão "Seus planos" no fim do Planner (`progressoPlano`, `cartaoPlanos`) e "Reagendar atrasadas" (`modalAgendarPlano(base, 'atrasadas')`, `tarefasDoAgendamento`); botão "Começar a estudar" no cartão roxo (`botaoComecar`, `ultimoAssunto`); hora dos lembretes em 24 h com `campoHora` (duas listas; o `change` traduz `data-input="hora24"` para o tipo de `data-hora24`); telas vazias com convite (`.vazio-convite`).
 
 ## Ideias e pendências (ela pediu para manter em mente)
 
 - **Apoio financeiro (depois):** cartão "Apoie o Estudos" em Ajustes e no menu, com Apoia.se (público brasileiro) e talvez Ko-fi (gringos do Reddit). App 100% grátis; agradecimento simbólico, como um selo de apoiador ou uma cor extra.
 - **Antes de divulgar:** política de privacidade (LGPD), botão "Apagar minha conta", conferir limites do plano grátis do Supabase, versão em inglês.
-- Adiados: plantinha que cresce com o nível (ela ainda não gostou), confete, flip clock, tarefas recorrentes, lembretes push, app nativo de iPhone com Capacitor (precisa do Apple Developer Program, US$ 99 por ano).
+- Adiados: plantinha que cresce com o nível (ela ainda não gostou), confete, tarefas recorrentes, app nativo de iPhone com Capacitor (precisa do Apple Developer Program, US$ 99 por ano). (Relógio de placas e lembretes push já foram feitos na 1.8.2.)
 - Itens do Uiverse que ela ainda pode mandar: efeito de botão, barra de progresso, campo de texto, card.

@@ -5,7 +5,7 @@
   // ====================================================================
   const CFG = window.ESTUDOS_CONFIG || {};
   const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-  const VERSAO = '1.8.5';
+  const VERSAO = '1.9.0';
   const BASE_CHAVE = 'estudos:v1';
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -98,6 +98,8 @@
   const CK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="1.5" width="21" height="21" rx="5" ry="5" stroke-width="3"></rect><polyline points="7 10 12 16 22 2" stroke-width="4"></polyline></g></svg>';
   const I = {
     home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    recolher: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M16 10l-2 2 2 2"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     caderno: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M12 8h4M12 12h4"/>',
     stats: '<path d="M6 20V12M12 20V5M18 20v-9"/>',
@@ -686,12 +688,15 @@
     const escondida = r === 'timer' || r === 'encerrar' || r === 'login';
     nav.classList.toggle('hidden', escondida);
     nav.classList.toggle('esconde-celular', r === 'cadernos' && rotaParam().indexOf('pagina-') === 0);
+    const flut = $('#gaveta-flut'); if (flut) flut.hidden = escondida;
     if (escondida) { nav.innerHTML = ''; return; }
     // o menu é montado uma vez só; nas outras vezes só troca a aba ativa, para o fundo poder deslizar
     if (!nav.querySelector('.nav-ind')) {
       const itens = [['inicio', 'Início', I.home], ['planner', 'Planner', I.cal], ['cadernos', 'Cadernos', I.caderno], ['stats', 'Estatísticas', I.stats], ['conquistas', 'Conquistas', I.trofeu]];
       nav.innerHTML = '<div class="marca"><img src="icons/icon.svg" alt="" width="28" height="28" style="border-radius:8px;vertical-align:-6px;margin-right:8px">Estudos</div><span class="nav-ind" aria-hidden="true"></span>' + itens.map((i) =>
-        '<a href="#' + i[0] + '" data-aba="' + i[0] + '">' + svg(i[2]) + '<span>' + i[1] + '</span></a>').join('');
+        '<a href="#' + i[0] + '" data-aba="' + i[0] + '">' + svg(i[2]) + '<span>' + i[1] + '</span></a>').join('') +
+        // botão de esconder o menu (só no PC e no tablet; no celular o CSS esconde) — 1.9.0
+        '<button type="button" class="nav-recolher" data-a="menu-recolher" aria-label="Esconder o menu">' + svg(I.recolher) + '<span>Esconder menu</span></button>';
     }
     // telas que abrem de dentro de uma aba acendem a aba de onde vieram (1.8.3)
     const abaDe = { agendar: 'planner', prazos: 'planner', semana: 'inicio' }[r] || r;
@@ -755,6 +760,16 @@
       (p > 0 ? '<circle cx="' + tam / 2 + '" cy="' + tam / 2 + '" r="' + r + '" fill="none" stroke="' + cores[1] + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (c * p).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 ' + tam / 2 + ' ' + tam / 2 + ')"/>' : '') + '</svg>';
   }
 
+  // botão do cartão roxo (1.9.0): continua a última matéria ou abre a escolha
+  function ultimoAssunto() {
+    let ult = null; S.sessoes.forEach((x) => { if (x.assuntoId && (!ult || x.inicio > ult.inicio)) ult = x; });
+    return ult ? acharAssunto(ult.assuntoId) : null;
+  }
+  function botaoComecar() {
+    if (S.atual) return '<a class="hero-btn" href="#timer">' + svg(I.clock, 16) + 'Voltar à sessão</a>';
+    const u = ultimoAssunto();
+    return '<button class="hero-btn" data-a="comecar-estudar">' + svg(I.play, 16) + 'Começar a estudar</button>' + (u ? '<span class="tiny hero-sub">Continua em ' + esc(u.assunto.nome) + '</span>' : '');
+  }
   function telaInicio() {
     const hoje = diaKey();
     const d = new Date();
@@ -785,7 +800,7 @@
 
     const faltam = Math.max(0, meta - totalHoje);
     h += '<div class="hero"><span id="anel-hoje">' + anel(meta ? totalHoje / meta : 0, 80, ['#7D70E6', '#FFC46B']) + '</span><div class="col" style="gap:2px"><div class="small muted">Estudado hoje</div><div class="display" style="font-size:32px;line-height:1.1" id="total-hoje">' + fmtDur(totalHoje) + '</div><div class="small muted" id="meta-hoje">' +
-      (meta ? 'Meta do dia: ' + fmtDur(meta) + ' · ' + (faltam ? 'faltam ' + fmtDur(faltam) : 'batida!') : 'Sem meta hoje') + '</div></div></div>';
+      (meta ? 'Meta do dia: ' + fmtDur(meta) + ' · ' + (faltam ? 'faltam ' + fmtDur(faltam) : 'batida!') : 'Sem meta hoje') + '</div>' + botaoComecar() + '</div></div>';
     h += cardPrazosInicio();
 
     const tarefasHoje = S.tarefas.filter((t) => ehData(t.data) && t.data <= hoje && !t.feita && !APAGANDO.has(t.id));
@@ -1255,7 +1270,8 @@
       '<div class="row" style="align-items:baseline;gap:6px"><span class="display" style="font-size:26px">' + fmtDur(tot) + '</span><span class="small muted">' + (meta ? 'de ' + fmtDur(meta) : 'sem meta neste dia') + '</span>' + (Array.isArray(S.metas.porDia) ? '<span class="tiny muted" style="margin-left:auto">meta de ' + DIAS_LONGOS[keyParaData(dia).getDay()] + '</span>' : '') + '</div>' +
       (meta ? '<div class="barra"><div style="width:' + clamp(100 * tot / meta, 0, 100).toFixed(1) + '%"></div></div>' : '') +
       (planejado ? '<div class="small ' + (meta && planejado > Math.max(0, meta - tot) ? '' : 'muted') + '" style="' + (meta && planejado > Math.max(0, meta - tot) ? 'color:var(--amarelo-texto);font-weight:700' : '') + '">Planejado nas tarefas: ' + fmtDur(planejado) + (meta ? (planejado > Math.max(0, meta - tot) ? ' · passa do que falta para a meta' : ' · cabe na meta') : '') + '</div>' : '') +
-      '<label class="row" style="border-top:1px solid var(--line-2);padding-top:10px;margin-top:4px;font-size:14px">' + svg(I.bell, 18) + '<span style="flex:1">Lembrete às <input type="time" value="' + esc(S.config.lembrete.hora) + '" data-input="lembrete-hora" style="border:1px solid var(--line);border-radius:8px;padding:2px 6px;font-weight:700" aria-label="Hora do lembrete"> se a meta não estiver batida</span><span class="sw"><input type="checkbox" class="check" role="switch" data-input="lembrete-ativo" ' + (S.config.lembrete.ativo ? 'checked' : '') + ' aria-label="Ligar lembrete"><span class="sw-trilho" aria-hidden="true"></span></span></label></div>';
+      '<div class="lemb-meta"><div class="row" style="gap:8px">' + svg(I.bell, 18) + '<span class="bold small" style="flex:1">Lembrete da meta</span><span class="sw"><input type="checkbox" class="check" role="switch" data-input="lembrete-ativo" ' + (S.config.lembrete.ativo ? 'checked' : '') + ' aria-label="Ligar lembrete da meta"><span class="sw-trilho" aria-hidden="true"></span></span></div>' +
+      '<div class="lemb-meta-hora small"><span>Às</span>' + campoHora(S.config.lembrete.hora, 'lembrete-hora', '', 'Hora do lembrete') + '<span class="muted">se a meta do dia não estiver batida</span></div></div></div>';
 
     const seg = segunda(keyParaData(dia));
     h += '<div class="card col"><div class="bold">Metas da semana por categoria</div>';
@@ -1273,25 +1289,31 @@
     h += '<div class="card col" style="gap:2px"><div class="bold" style="padding-bottom:6px">Para estudar ' + (dia === hoje ? 'hoje' : 'em ' + keyParaData(dia).getDate() + '/' + pad(keyParaData(dia).getMonth() + 1)) + '</div>';
     const pzDoDia = (S.prazos || []).filter((p) => p.data === dia);
     if (pzDoDia.length) h += '<div class="col" style="gap:6px;padding-bottom:8px">' + pzDoDia.map((p) => linhaPrazo(p, false)).join('') + '</div>';
-    if (!tarefas.length) h += '<div class="small muted" style="padding:4px 0 8px">Nada planejado ainda.</div>';
+    if (!tarefas.length) h += '<div class="vazio-convite"><span class="bold">' + (S.tarefas.length ? 'Nada planejado para ' + (dia === hoje ? 'hoje' : 'este dia') : 'Planeje sua primeira tarefa') + '</span><span class="small muted">Escreva o que quer estudar' + (dia === hoje ? ' hoje' : ' neste dia') + ' e, se quiser, o assunto e o tempo.</span><button class="btn peq" data-a="focar-nova-tarefa">+ Nova tarefa</button></div>';
     tarefas.forEach((t) => {
       const info = t.assuntoId ? acharAssunto(t.assuntoId) : null;
       const tt = info ? tons(info.cat.cor) : null;
       const atrasada = t.data < dia;
       const rodando = S.atual && S.atual.tarefaId === t.id;
       h += '<div class="lista-item tarefa"><span class="ck"><input type="checkbox" class="check" data-input="tarefa" data-id="' + t.id + '" ' + (t.feita ? 'checked' : '') + ' aria-label="Concluir: ' + esc(t.texto) + '">' + CK_SVG + '</span>' +
-        '<span style="flex:1;min-width:0"><span style="display:block;' + (t.feita ? 'text-decoration:line-through;color:var(--ink-3)' : '') + '">' + esc(t.texto) + '</span>' +
+        '<span style="flex:1;min-width:0"><button type="button" class="tarefa-txt" data-a="tarefa-editar" data-id="' + t.id + '" aria-label="Editar: ' + esc(t.texto) + '" style="' + (t.feita ? 'text-decoration:line-through;color:var(--ink-3)' : '') + '">' + esc(t.texto) + '</button>' +
         '<span class="tarefa-meta">' + (atrasada ? '<span class="tag-atraso">de ' + (diaKey(addDias(keyParaData(dia), -1)) === t.data ? 'ontem' : keyParaData(t.data).getDate() + '/' + pad(keyParaData(t.data).getMonth() + 1)) + '</span>' : '') +
         (info ? '<span class="tiny" style="background:' + tt.claro + ';color:' + tt.escuro + ';padding:2px 8px;border-radius:999px">' + esc(info.assunto.nome) + '</span>' : '') +
         (t.estMin ? '<span class="tiny muted">' + svg(I.clock, 12) + ' ' + fmtDur(t.estMin * 60) + '</span>' : '') +
-        (t.aAgendar && !t.feita ? '<button class="ag-voltar" data-a="desagendar" data-id="' + t.id + '" aria-label="Devolver para A agendar: ' + esc(t.texto) + '">↩ Desagendar</button>' : '') + '</span></span>' +
+        (t.link ? '<a class="tarefa-link" href="' + esc(t.link) + '" target="_blank" rel="noopener noreferrer">' + svg(I.link, 12) + ' Abrir material</a>' : '') +
+        '</span>' + (!t.feita && (t.data <= hoje || t.aAgendar) ? '<span class="tarefa-acoes">' +
+        (t.data <= hoje ? '<button class="ag-voltar" data-a="adiar-tarefa" data-id="' + t.id + '" aria-label="Adiar para amanhã: ' + esc(t.texto) + '">→ Adiar para amanhã</button>' : '') +
+        (t.aAgendar ? '<button class="ag-voltar" data-a="desagendar" data-id="' + t.id + '" aria-label="Devolver para A agendar: ' + esc(t.texto) + '">↩ Desagendar</button>' : '') + '</span>' : '') + '</span>' +
         (info && !t.feita ? '<button class="play" style="background:' + (rodando ? info.cat.cor : tt.claro) + ';color:' + (rodando ? '#fff' : tt.escuro) + '" data-a="play-tarefa" data-id="' + t.id + '" aria-label="Estudar agora: ' + esc(t.texto) + '">' + svg(rodando ? I.clock : I.play) + '</button>' : '') +
         '<button class="icon-btn" style="width:36px;height:36px;background:transparent" data-a="apagar-tarefa" data-id="' + t.id + '" aria-label="Apagar tarefa">' + svg(I.x, 16) + '</button></div>';
     });
+    const pendHoje = dia === hoje ? tarefas.filter((t) => !t.feita).length : 0;
+    if (pendHoje) h += '<button class="link small pl-levar" data-a="adiar-todas">Levar as não feitas para amanhã (' + pendHoje + ')</button>';
     h += '<form class="col" data-form="tarefa" style="border-top:1px solid var(--line-2);padding-top:10px;margin-top:4px"><input name="texto" placeholder="Nova tarefa, ex.: ler capítulo 2" aria-label="Nova tarefa" class="campo-linha" required>' +
       '<div class="row"><select name="assunto" aria-label="Assunto (opcional)" class="campo-linha" style="flex:1;min-width:0;padding:0 10px"><option value="">Sem assunto</option>' +
       S.categorias.map((c) => '<optgroup label="' + esc(c.nome) + '">' + c.assuntos.map((a) => '<option value="' + a.id + '">' + esc(a.nome) + '</option>').join('') + '</optgroup>').join('') +
       '</select><select name="est" aria-label="Tempo estimado" class="campo-linha" style="width:96px;padding:0 6px"><option value="">Tempo</option>' + [15, 25, 30, 40, 45, 60, 90, 120, 180].map((n) => '<option value="' + n + '">' + fmtDur(n * 60) + '</option>').join('') + '</select></div><div class="row" style="gap:8px"><button class="btn peq" type="submit">Adicionar tarefa</button><button class="btn peq claro" type="button" data-a="prazo-novo" data-k="' + dia + '">+ Prova ou prazo</button></div></form></div>';
+    h += cartaoPlanos();
     return h;
   }
 
@@ -1738,23 +1760,27 @@
     return { inicio: String(fd.get('inicio') || ''), dias: fd.getAll('dias').map(Number), porDia: clamp(parseInt(fd.get('pordia'), 10) || 1, 1, 10) };
   }
   function previaAgenda(f) {
-    const g = gruposAAgendar().find((x) => x.base === f.dataset.base); const box = $('#ag-previa'); const btn = f.querySelector('[type=submit]');
-    if (!g || !box) return;
+    const pend = tarefasDoAgendamento(f.dataset.base, f.dataset.modo); const box = $('#ag-previa'); const btn = f.querySelector('[type=submit]');
+    if (!pend.length || !box) return;
+    const g = { pend };
     const o = lerFormAgenda(f);
     const plano = calcAgenda(g.pend, o.inicio, o.dias, o.porDia);
-    if (btn) { btn.disabled = !plano.length; btn.textContent = plano.length ? 'Agendar ' + g.pend.length + (g.pend.length === 1 ? ' tarefa' : ' tarefas') : 'Agendar'; }
+    const verbo = f.dataset.modo === 'atrasadas' ? 'Reagendar ' : 'Agendar ';
+    if (btn) { btn.disabled = !plano.length; btn.textContent = plano.length ? verbo + g.pend.length + (g.pend.length === 1 ? ' tarefa' : ' tarefas') : verbo.trim(); }
     if (!o.dias.length) { box.innerHTML = '<div class="small muted">Escolha pelo menos um dia da semana.</div>'; return; }
     if (!plano.length) { box.innerHTML = '<div class="small muted">Escolha a data de início.</div>'; return; }
     box.innerHTML = '<div class="small"><b>' + g.pend.length + (g.pend.length === 1 ? ' tarefa' : ' tarefas') + ' em ' + plano.length + (plano.length === 1 ? ' dia' : ' dias') + '</b>, de ' + dataCurta(plano[0].data) + ' a ' + dataCurta(plano[plano.length - 1].data) + '</div>' +
       '<div class="ag-previa-lista">' + plano.map((p) => '<div class="ag-previa-dia"><span class="ag-previa-data">' + dataCurta(p.data) + '</span><span style="flex:1;min-width:0">' + p.tarefas.map((t) => '<span class="ag-previa-t">' + esc(t.texto) + '</span>').join('') + '</span></div>').join('') + '</div>';
   }
   function diaPadraoAgenda() { const hoje = diaKey(); return ui.plannerDia && ui.plannerDia > hoje ? ui.plannerDia : hoje; }
-  function modalAgendarPlano(base) {
-    const g = gruposAAgendar().find((x) => x.base === base); if (!g || !g.pend.length) return;
-    cdtNovo('ag-inicio', diaPadraoAgenda(), { recolhe: true });
-    abrirModal('<div class="row between"><h2>Agendar o plano</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(I.x) + '</button></div>' +
-      '<div class="small muted">' + esc(g.plano ? g.plano.nome : 'Plano') + ' · ' + g.pend.length + (g.pend.length === 1 ? ' tarefa' : ' tarefas') + ', na ordem das semanas e sessões.</div>' +
-      '<form class="col" data-form="agendar-plano" data-base="' + esc(base) + '">' +
+  function modalAgendarPlano(base, modo) {
+    const atr = modo === 'atrasadas';
+    const pend = tarefasDoAgendamento(base, modo); if (!pend.length) return;
+    const g = { pend, plano: (S.planos || []).find((x) => x.base === base) };
+    cdtNovo('ag-inicio', atr ? diaKey() : diaPadraoAgenda(), { recolhe: true });
+    abrirModal('<div class="row between"><h2>' + (atr ? 'Reagendar atrasadas' : 'Agendar o plano') + '</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(I.x) + '</button></div>' +
+      '<div class="small muted">' + esc(g.plano ? g.plano.nome : 'Plano') + ' · ' + g.pend.length + (g.pend.length === 1 ? ' tarefa' : ' tarefas') + (atr ? (g.pend.length === 1 ? ' atrasada' : ' atrasadas') + ', na ordem em que estavam. Elas continuam no plano; só muda o dia.' : ', na ordem das semanas e sessões.') + '</div>' +
+      '<form class="col" data-form="agendar-plano" data-base="' + esc(base) + '" data-modo="' + (atr ? 'atrasadas' : '') + '">' +
       '<div class="row" style="gap:8px;align-items:flex-end"><div class="campo" style="flex:1;min-width:0">Começar em' + cdtValor('ag-inicio', 'inicio', 'data-input="ag-previa"') + cdtCampo('ag-inicio') + '</div>' +
       '<label class="campo" style="width:118px">Por dia<select name="pordia" data-input="ag-previa">' + [1, 2, 3, 4, 5, 6].map((n) => '<option value="' + n + '">' + n + (n === 1 ? ' tarefa' : ' tarefas') + '</option>').join('') + '</select></label></div>' + cdtPainel('ag-inicio') +
       '<div class="campo">Dias da semana<div class="ag-dias">' + DIAS_AG.map((d) => '<label class="ag-dia"><input type="checkbox" name="dias" value="' + d[0] + '" data-input="ag-previa"' + ([1, 3, 5].indexOf(d[0]) >= 0 ? ' checked' : '') + '><span>' + d[1] + '</span></label>').join('') + '</div></div>' +
@@ -1780,6 +1806,77 @@
     ui.plannerDia = k;
   }
   function agendarTarefa(t, k) { t.data = k; t.atualizadoEm = Date.now(); }
+  // link de material da tarefa (1.9.0): só http e https; "site.com/x" vira "https://site.com/x"
+  function limparLink(v) {
+    let u = String(v || '').trim().slice(0, 600);
+    if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) { if (/^[\w-]+(\.[\w-]+)+([/?#].*)?$/.test(u)) u = 'https://' + u; else return ''; }
+    try { const x = new URL(u); return x.protocol === 'http:' || x.protocol === 'https:' ? x.href : ''; } catch (e) { return ''; }
+  }
+  // adiar (1.9.0): só muda a data; tarefa de plano continua ligada ao plano
+  const amanhaKey = () => diaKey(addDias(new Date(), 1));
+  function adiarTarefas(lista) {
+    const k = amanhaKey(); const antes = lista.map((t) => [t, t.data]);
+    lista.forEach((t) => agendarTarefa(t, k));
+    salvar(); render();
+    toast(lista.length === 1 ? 'Adiada para amanhã' : lista.length + ' tarefas levadas para amanhã', () => { antes.forEach((x) => agendarTarefa(x[0], x[1])); salvar(); render(); });
+  }
+  const naoFeitasAteHoje = () => { const hoje = diaKey(); return S.tarefas.filter((t) => ehData(t.data) && t.data <= hoje && !t.feita && !APAGANDO.has(t.id)); };
+  function modalTarefa(id) {
+    const t = S.tarefas.find((x) => x.id === id); if (!t) return;
+    const pl = planoDaTarefa(t);
+    const ests = [15, 25, 30, 40, 45, 60, 90, 120, 180]; if (t.estMin && ests.indexOf(t.estMin) < 0) ests.push(t.estMin);
+    abrirModal('<div class="row between"><h2>Editar tarefa</h2><button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">' + svg(I.x) + '</button></div>' +
+      (pl ? '<div class="tiny muted">Do plano ' + esc(pl.nome) + (t.semana != null ? ' · semana ' + t.semana : '') + '</div>' : '') +
+      '<form class="col" data-form="tarefa-editar" data-id="' + t.id + '"><label class="campo">Tarefa<input name="texto" value="' + esc(t.texto) + '" maxlength="200" required></label>' +
+      '<div class="row" style="gap:8px;align-items:flex-end"><label class="campo" style="flex:1;min-width:0">Assunto<select name="assunto"><option value="">Sem assunto</option>' +
+      S.categorias.map((c) => '<optgroup label="' + esc(c.nome) + '">' + c.assuntos.map((a) => '<option value="' + a.id + '"' + (t.assuntoId === a.id ? ' selected' : '') + '>' + esc(a.nome) + '</option>').join('') + '</optgroup>').join('') + '</select></label>' +
+      '<label class="campo" style="width:104px">Tempo<select name="est"><option value="">—</option>' + ests.sort((a, b) => a - b).map((n) => '<option value="' + n + '"' + (t.estMin === n ? ' selected' : '') + '>' + fmtDur(n * 60) + '</option>').join('') + '</select></label></div>' +
+      '<label class="campo">Link do material (opcional)<input name="link" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + esc(t.link || '') + '" placeholder="https://… (vídeo, PDF, aula)"></label>' +
+      '<button class="btn bloco" type="submit">Salvar</button></form>' +
+      (!t.feita && ehData(t.data) && t.data <= diaKey() ? '<button class="btn bloco contorno" data-a="adiar-tarefa" data-id="' + t.id + '">Adiar para amanhã</button>' : ''));
+  }
+
+  // progresso de cada plano importado (1.9.0)
+  function progressoPlano(pl) {
+    const hoje = diaKey();
+    const ts = S.tarefas.filter((t) => !APAGANDO.has(t.id) && (planoDaTarefa(t) || {}).base === pl.base);
+    const feitas = ts.filter((t) => t.feita).length;
+    const atrasadas = ts.filter((t) => !t.feita && ehData(t.data) && t.data < hoje);
+    const comSemana = ts.filter((t) => t.semana != null);
+    let semana = null, semanas = null;
+    if (comSemana.length) {
+      semanas = Math.max.apply(null, comSemana.map((t) => t.semana));
+      const prox = comSemana.filter((t) => !t.feita).sort(ordemPlano)[0];
+      semana = prox ? prox.semana : semanas;
+    }
+    return { ts, feitas, atrasadas, semana, semanas };
+  }
+  function cartaoPlanos() {
+    const linhas = (S.planos || []).slice().sort((a, b) => (a.em || 0) - (b.em || 0)).map((pl) => [pl, progressoPlano(pl)]).filter((x) => x[1].ts.length);
+    if (!linhas.length) return '';
+    return '<div class="card col pl-cartao"><div class="bold">' + (linhas.length === 1 ? 'Seu plano' : 'Seus planos') + '</div>' + linhas.map((x) => {
+      const pl = x[0], p = x[1], tot = p.ts.length, at = p.atrasadas.length;
+      const cat = pl.catId ? S.categorias.find((c) => c.id === pl.catId) : null;
+      const cor = cat ? cat.cor : '#7D70E6', tc = tons(cor);
+      const info = [p.feitas + ' de ' + tot + ' feitas'];
+      if (p.semana != null) info.push(p.feitas === tot ? p.semanas + (p.semanas === 1 ? ' semana' : ' semanas') : 'semana ' + p.semana + ' de ' + p.semanas);
+      return '<div class="pl-linha"><div class="row between" style="gap:8px;align-items:baseline"><span class="bold small" style="min-width:0;overflow-wrap:anywhere">' + esc(pl.nome) + '</span>' +
+        (p.feitas === tot ? '<span class="pill verde" style="flex-shrink:0">Concluído</span>' : '<span class="tiny muted" style="flex-shrink:0">' + Math.round(100 * p.feitas / tot) + '%</span>') + '</div>' +
+        '<div class="barra" style="height:7px;background:' + tc.claro + '" role="progressbar" aria-label="Progresso de ' + esc(pl.nome) + '" aria-valuemin="0" aria-valuemax="' + tot + '" aria-valuenow="' + p.feitas + '"><div style="background:' + cor + ';width:' + (100 * p.feitas / tot).toFixed(1) + '%"></div></div>' +
+        '<div class="row between" style="gap:8px;flex-wrap:wrap"><span class="tiny muted">' + info.join(' · ') + (at ? ' · <b class="pl-atraso">' + at + (at === 1 ? ' atrasada' : ' atrasadas') + '</b>' : '') + '</span>' +
+        (at ? '<button class="ag-voltar" data-a="reagendar-plano" data-id="' + esc(pl.base) + '">Reagendar atrasadas</button>' : '') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  // tarefas que o formulário de agendar vai distribuir: as que esperam um dia, ou as atrasadas do plano
+  function tarefasDoAgendamento(base, modo) {
+    if (modo === 'atrasadas') {
+      const pl = (S.planos || []).find((x) => x.base === base);
+      return pl ? progressoPlano(pl).atrasadas.sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : ordemPlano(a, b))) : [];
+    }
+    const g = gruposAAgendar().find((x) => x.base === base);
+    return g ? g.pend : [];
+  }
   function desagendarTarefa(t) { t.data = ''; t.atualizadoEm = Date.now(); }
 
   let rascPrazo = null;
@@ -2011,6 +2108,7 @@
       const id = base + i;
       if (S.tarefas.some((x) => x.id === id)) return;
       const nova = { id, texto: String(t.texto || 'Tarefa').slice(0, 200), data: '', feita: false, assuntoId: t.assunto ? (mapa[String(t.assunto).trim().toLowerCase()] || '') : '', estMin: clamp(parseInt(t.estMin, 10) || 0, 0, 600), atualizadoEm: Date.now() };
+      const lk = limparLink(t.link); if (lk) nova.link = lk;
       if (ehData(t.data)) nova.data = t.data;
       else {
         // sem data: fica em "A agendar", guardando a ordem do plano (semana, sessão e posição no arquivo)
@@ -2272,7 +2370,7 @@
     });
 
     if (!aceitos.length) {
-      h += '<div class="card vazio">Quando alguém aceitar seu pedido, aparece aqui o resumo do dia dessa pessoa e o ranking da semana.</div>';
+      h += '<div class="card vazio-convite"><span class="vc-ic" aria-hidden="true">👋</span><span class="bold">Chame alguém para estudar junto</span><span class="small muted">Mande um pedido pelo @ da pessoa. Quando ela aceitar, aparece aqui o resumo do dia dela e o ranking da semana.</span><button class="btn peq" data-a="focar-amigo">+ Adicionar amigo</button></div>';
     } else {
       // ranking da semana
       const linhas = aceitos.map((id) => ({ id, nome: nomeAmigo(id), seg: semanaDe(AMG.resumos[id]) }))
@@ -2361,6 +2459,12 @@
     'pomo-foco': () => { if (!S.atual) return; comecarFase('foco'); fecharModal(); render(); },
     'pomo-mais': () => { if (!S.atual) return; comecarFase('pausa'); fecharModal(); render(); },
     'testar-alarme': () => { Alarme.preparar(); Alarme.tocar(4); toast('Se não ouviu, aumente o volume do aparelho'); },
+    'comecar-estudar': () => {
+      if (S.atual) { ir('timer'); return; }
+      const u = ultimoAssunto();
+      if (u) iniciarSessao(u.assunto.id, S.config.modoPadrao || 'livre');
+      ir('timer');
+    },
     'play-tarefa': (el) => {
       const t = S.tarefas.find((x) => x.id === el.dataset.id); if (!t || !t.assuntoId) return;
       if (S.atual && S.atual.assuntoId !== t.assuntoId) { toast('Encerre a sessão atual antes de começar outra'); ir('timer'); return; }
@@ -2383,6 +2487,8 @@
       setTimeout(() => { el.classList.remove('ativo', 'animando'); }, 600);
     },
     'menu': () => abrirMenu(),
+    'menu-recolher': () => { menuRecolhido(true); toast('Menu escondido. Abra pelo botão ☰ no topo'); setTimeout(() => flutBtn.focus({ preventScroll: true }), 50); },
+    'menu-mostrar': () => { menuRecolhido(false); fecharMenu(); },
     'menu-fechar': () => fecharMenu(),
     'tema': (el) => { try { localStorage.setItem('estudos:tema', el.dataset.v); } catch (e) { /* */ } aplicarTema(); render(); },
     'prazo-novo': (el) => modalPrazo(null, el.dataset.k && el.dataset.k >= diaKey() ? el.dataset.k : null),
@@ -2513,6 +2619,12 @@
       const lugar = $('[data-cdt="' + el.dataset.cal + '"]'); if (st.aberto && lugar && lugar.scrollIntoView) lugar.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     },
     'ag-plano': (el) => modalAgendarPlano(el.dataset.id),
+    'reagendar-plano': (el) => modalAgendarPlano(el.dataset.id, 'atrasadas'),
+    'tarefa-editar': (el) => modalTarefa(el.dataset.id),
+    'focar-amigo': () => { const inp = $('[data-form="amigo-add"] input'); if (inp) { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); inp.focus({ preventScroll: true }); } },
+    'focar-nova-tarefa': () => { const inp = $('[data-form="tarefa"] [name=texto]'); if (inp) { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); inp.focus({ preventScroll: true }); } },
+    'adiar-tarefa': (el) => { const t = S.tarefas.find((x) => x.id === el.dataset.id); if (!t) return; fecharModal(); adiarTarefas([t]); },
+    'adiar-todas': () => { const l = naoFeitasAteHoje(); if (l.length) adiarTarefas(l); },
     'ag-tarefa': (el) => modalAgendarTarefa(el.dataset.id),
     'ag-tarefa-dia': (el) => {
       const t = S.tarefas.find((x) => x.id === el.dataset.id); const k = el.dataset.k; if (!t || !ehData(k)) return;
@@ -2598,8 +2710,14 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#modal-root').innerHTML) fecharModal(); });
 
   document.addEventListener('change', (e) => {
-    const el = e.target;
-    const tipo = el.dataset.input;
+    let el = e.target;
+    let tipo = el.dataset.input;
+    if (tipo === 'hora24') {
+      const w = el.closest('[data-hora24]'); if (!w) return;
+      const sel = w.querySelectorAll('select');
+      el = { value: sel[0].value + ':' + sel[1].value, dataset: w.dataset, checked: false };
+      tipo = w.dataset.hora24;
+    }
     if (tipo === 'tema-sw') {
       const escuro = el.checked;
       try { localStorage.setItem('estudos:tema', escuro ? 'escuro' : 'claro'); } catch (er) { /* */ }
@@ -2716,14 +2834,24 @@
       return;
     }
     if (tipo === 'agendar-plano') {
-      const g = gruposAAgendar().find((x) => x.base === f.dataset.base); if (!g) { fecharModal(); return; }
+      const g = { pend: tarefasDoAgendamento(f.dataset.base, f.dataset.modo) }; if (!g.pend.length) { fecharModal(); return; }
       const o = lerFormAgenda(f);
       const plano = calcAgenda(g.pend, o.inicio, o.dias, o.porDia);
       if (!plano.length) { toast(o.dias.length ? 'Escolha a data de início' : 'Escolha pelo menos um dia da semana'); return; }
       plano.forEach((p) => p.tarefas.forEach((t) => agendarTarefa(t, p.data)));
       irParaDia(plano[0].data);
       salvar(); fecharModal(); ir('planner');
-      toast(g.pend.length + (g.pend.length === 1 ? ' tarefa agendada' : ' tarefas agendadas') + ', até ' + dataCurta(plano[plano.length - 1].data));
+      toast(g.pend.length + (g.pend.length === 1 ? (f.dataset.modo === 'atrasadas' ? ' tarefa reagendada' : ' tarefa agendada') : (f.dataset.modo === 'atrasadas' ? ' tarefas reagendadas' : ' tarefas agendadas')) + ', até ' + dataCurta(plano[plano.length - 1].data));
+      return;
+    }
+    if (tipo === 'tarefa-editar') {
+      const t = S.tarefas.find((x) => x.id === f.dataset.id); if (!t) { fecharModal(); return; }
+      const texto = String(fd.get('texto') || '').trim(); if (!texto) { toast('Escreva a tarefa'); return; }
+      const bruto = String(fd.get('link') || '').trim(), link = limparLink(bruto);
+      if (bruto && !link) { toast('Esse link não parece um endereço da internet (https://…)'); return; }
+      t.texto = texto.slice(0, 200); t.assuntoId = String(fd.get('assunto') || ''); t.estMin = parseInt(fd.get('est'), 10) || 0;
+      if (link) t.link = link; else delete t.link;
+      t.atualizadoEm = Date.now(); salvar(); fecharModal(); render(); toast('Tarefa salva');
       return;
     }
     if (tipo === 'agendar-tarefa') {
@@ -2800,6 +2928,15 @@
     ['lembretePrazo', 'Provas e prazos', 'no dia, na véspera, 3 e 7 dias antes', '09:00'],
     ['lembreteHabito', 'Hábitos', 'os que ainda faltam no dia', '21:00'],
   ];
+  // hora sempre em 24 horas (1.9.0): duas listas (hora e minutos) em vez do input type=time,
+  // que mostra AM/PM conforme o idioma do navegador. Minutos de 15 em 15, como o servidor dos lembretes
+  function campoHora(valor, tipo, k, rotulo) {
+    const p = String(valor || '20:00').split(':'); const hh = pad(clamp(parseInt(p[0], 10) || 0, 0, 23)), mm = pad(clamp(parseInt(p[1], 10) || 0, 0, 59));
+    const mins = ['00', '15', '30', '45']; if (mins.indexOf(mm) < 0) { mins.push(mm); mins.sort(); }
+    return '<span class="hora24" data-hora24="' + tipo + '"' + (k ? ' data-k="' + k + '"' : '') + ' role="group" aria-label="' + esc(rotulo) + '">' +
+      '<select data-input="hora24" aria-label="Hora">' + Array.from({ length: 24 }, (_, i) => pad(i)).map((x) => '<option' + (x === hh ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+      '<b aria-hidden="true">:</b><select data-input="hora24" aria-label="Minutos">' + mins.map((x) => '<option' + (x === mm ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></span>';
+  }
   function cartaoLembretes() {
     const e = Push.estado;
     const permitir = '<button class="btn peq claro" style="align-self:flex-start" data-a="permitir-notif">Permitir notificações</button>';
@@ -2816,7 +2953,7 @@
       LEMBRETES.map(([k, nome, desc, padrao]) => {
         const c = S.config[k] || { ativo: false, hora: padrao };
         return '<div class="lemb-linha"><span class="lemb-txt"><b>' + nome + '</b><span class="small muted">' + desc + '</span></span>' +
-          '<input type="time" class="lemb-hora" value="' + esc(c.hora || padrao) + '" data-input="lemb-hora" data-k="' + k + '" aria-label="Horário do lembrete: ' + nome + '">' +
+          '<span class="lemb-hora">' + campoHora(c.hora || padrao, 'lemb-hora', k, 'Horário do lembrete: ' + nome) + '</span>' +
           '<span class="sw"><input type="checkbox" class="check" role="switch" data-input="lemb-ativo" data-k="' + k + '"' + (c.ativo ? ' checked' : '') + ' aria-label="Lembrete: ' + nome + '"><span class="sw-trilho" aria-hidden="true"></span></span></div>';
       }).join('') + '</div>';
   }
@@ -3135,10 +3272,29 @@
   ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, (e) => { if (e.pointerType !== 'touch') return; clearTimeout(dicaT); if (dicaEl) dicaSai = setTimeout(esconderDica, 1200); }));
   window.addEventListener('scroll', esconderDica, { passive: true });
 
+  // ---------- menu que dá para esconder (PC e tablet) — 1.9.0 ----------
+  // a escolha fica só neste aparelho (não sincroniza): no PC você pode querer o menu, no tablet não
+  const MENU_KEY = 'estudos-menu-recolhido';
+  const telaGrande = () => window.matchMedia('(min-width: 600px)').matches;
+  function menuRecolhido(v) {
+    if (v !== undefined) {
+      try { if (v) localStorage.setItem(MENU_KEY, '1'); else localStorage.removeItem(MENU_KEY); } catch (e) { /* sem espaço */ }
+      document.documentElement.classList.toggle('menu-recolhido', !!v);
+      if (!v) setTimeout(() => moverIndicadorNav(true), 0);
+    }
+    return document.documentElement.classList.contains('menu-recolhido');
+  }
+  try { document.documentElement.classList.toggle('menu-recolhido', localStorage.getItem(MENU_KEY) === '1'); } catch (e) { /* ok */ }
+  const flutBtn = document.createElement('button');
+  flutBtn.id = 'gaveta-flut'; flutBtn.type = 'button'; flutBtn.className = 'gaveta-btn gaveta-flut';
+  flutBtn.dataset.a = 'menu'; flutBtn.setAttribute('aria-label', 'Abrir menu'); flutBtn.setAttribute('aria-expanded', 'false'); flutBtn.setAttribute('aria-controls', 'gaveta');
+  flutBtn.innerHTML = LINHAS_MENU;
+  $('#app').appendChild(flutBtn);
+
   // ---------- menu lateral (gaveta) ----------
   const gaveta = document.createElement('div');
   gaveta.id = 'gaveta'; gaveta.className = 'gaveta'; gaveta.setAttribute('aria-hidden', 'true');
-  gaveta.innerHTML = '<div class="gaveta-fundo" data-a="menu-fechar"></div><aside class="gaveta-painel" role="dialog" aria-modal="true" aria-label="Menu"><button class="gaveta-btn aberto" data-a="menu-fechar" aria-label="Fechar menu">' + LINHAS_MENU + '</button><nav aria-label="Telas do app"><ul class="gaveta-lista"></ul></nav><div class="gaveta-rodape"></div></aside>';
+  gaveta.innerHTML = '<div class="gaveta-fundo" data-a="menu-fechar"></div><aside class="gaveta-painel" role="dialog" aria-modal="true" aria-label="Menu"><button class="gaveta-btn aberto" data-a="menu-fechar" aria-label="Fechar menu">' + LINHAS_MENU + '</button><nav aria-label="Telas do app"><ul class="gaveta-lista"></ul></nav><div class="gaveta-fixar"></div><div class="gaveta-rodape"></div></aside>';
   document.body.appendChild(gaveta);
   function abrirMenu() {
     const r = rota();
@@ -3146,6 +3302,8 @@
     const itens = [['inicio', 'Início'], ['planner', 'Planner'], ['cadernos', 'Cadernos'], ['stats', 'Estatísticas'], ['conquistas', 'Conquistas'], ['prazos', 'Provas e prazos', pz || ''], ['semana', 'Resumo da semana']]
       .concat(amigosOk() ? [['amigos', 'Amigos']] : []).concat([['ajustes', 'Ajustes']]);
     gaveta.querySelector('.gaveta-lista').innerHTML = itens.map((x, i) => '<li class="gaveta-item" style="--i:' + i + '"><span class="gaveta-sobe"><a class="gaveta-link' + (r === x[0] ? ' atual' : '') + '" href="#' + x[0] + '"' + (r === x[0] ? ' aria-current="page"' : '') + '><span class="gaveta-txt">' + x[1] + '</span>' + (x[2] ? '<span class="gaveta-num">' + x[2] + '</span>' : '') + '</a></span></li>').join('');
+    // menu escondido no PC ou no tablet: opção de mostrar de novo
+    gaveta.querySelector('.gaveta-fixar').innerHTML = menuRecolhido() && telaGrande() ? '<button type="button" data-a="menu-mostrar">' + svg(I.recolher, 18) + (window.matchMedia('(min-width: 900px)').matches ? 'Mostrar o menu na lateral' : 'Mostrar a barra de baixo') + '</button>' : '';
     const nv = nivelDe(resumoXP().xp);
     gaveta.querySelector('.gaveta-rodape').innerHTML = '<img src="icons/icon.svg" alt="" width="28" height="28"><span style="flex:1">Nível ' + nv.nivel + ' · ' + esc(nv.titulo) + '<br><span style="opacity:.6">versão ' + VERSAO + '</span></span>' + botaoTema();
     gaveta.classList.add('aberta'); gaveta.setAttribute('aria-hidden', 'false');
@@ -3160,7 +3318,7 @@
     gaveta.classList.remove('aberta'); gaveta.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('sem-rolar');
     document.querySelectorAll('[data-a="menu"]').forEach((b) => { b.setAttribute('aria-expanded', 'false'); });
-    const t = document.querySelector('.view [data-a="menu"]'); if (t) t.focus({ preventScroll: true });
+    const t = [flutBtn].concat(Array.from(document.querySelectorAll('.view [data-a="menu"]'))).find((b) => b.offsetParent); if (t) t.focus({ preventScroll: true });
   }
   gaveta.addEventListener('click', (e) => { if (e.target.closest('.gaveta-link')) setTimeout(fecharMenu, 60); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharMenu(); });

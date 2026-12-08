@@ -153,6 +153,17 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, texto normal (Aa), título grande (H1) e subtítulo (H2), lista com marcadores e numerada, recuo das listas, lista suspensa, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.9.0
+
+- **Esconder o menu (PC e tablet):** no fim do menu da lateral (ou na ponta da barra de baixo, no tablet) tem o botão **Esconder menu**. Escondido, a tela fica toda para o conteúdo e o botão ☰ aparece no topo de todas as telas, para abrir o menu por cima. Para voltar, abra o ☰ e toque em **Mostrar o menu na lateral** (ou **Mostrar a barra de baixo**). A escolha fica guardada só naquele aparelho. No celular nada muda.
+- **Ver a página (cadernos):** nos blocos de código de HTML, CSS ou JavaScript tem o botão **Ver a página**. Ele junta todos esses blocos da página num site só e mostra o resultado ali mesmo, numa caixinha isolada do app. Mudou o código? Toque em **Atualizar**. O que o `console.log` mostra e os erros do JavaScript aparecem embaixo, com o número da linha.
+- **Material em cada tarefa:** toque no nome de uma tarefa no Planner para editar o texto, o assunto, o tempo e o **link do material**. Com link, aparece o botão **Abrir material**. O arquivo de plano também aceita `"link"` em cada tarefa (veja "Importar plano de estudos").
+- **Adiar:** tarefas não feitas de hoje (ou atrasadas) ganham **Adiar para amanhã**, com "Desfazer". No dia de hoje, **Levar as não feitas para amanhã** muda todas de uma vez. Tarefas de plano continuam no plano; só muda o dia.
+- **Seus planos:** no fim do Planner, um cartão com o progresso de cada plano importado (feitas, semana do plano e atrasadas) e o botão **Reagendar atrasadas**, com prévia.
+- **Começar a estudar:** o cartão roxo "Estudado hoje", no Início, tem um botão que continua a última matéria que você estudou (ou abre a escolha, se ainda não houver sessão). Se já tem uma sessão aberta, ele vira **Voltar à sessão**.
+- **Lembretes em 24 horas:** a hora dos lembretes (no Planner e em Ajustes) agora é escolhida em duas listas, hora e minutos, sempre no formato 24 horas (ex.: 20:00), em qualquer idioma do navegador. A linha do lembrete da meta no Planner foi reorganizada para não quebrar de um jeito estranho no celular.
+- **Telas vazias com convite:** "Para estudar hoje" sem tarefas, cadernos sem nenhum caderno ou sem páginas e amigos sem ninguém agora mostram um convite com botão (ex.: **Planeje sua primeira tarefa** › **+ Nova tarefa**).
+
 ## Novidades da versão 1.8.5
 
 - **Linguagem do código na exportação:** no PDF, os blocos de código (e os desafios) mostram o mesmo nome da tela, como "HTML", "JavaScript" e "Terminal"; antes o HTML aparecia como "XML". No Markdown, o HTML sai como `html`, que os editores reconhecem.
@@ -269,7 +280,7 @@ Em **Ajustes › Importar plano de estudos**, escolha um arquivo `.estudos.json`
   "nome": "Meu plano",
   "categoria": { "nome": "Faculdade" },
   "tarefas": [
-    { "semana": 1, "sessao": 1, "assunto": "Fundamentos", "estMin": 45, "texto": "Ler artigo X" },
+    { "semana": 1, "sessao": 1, "assunto": "Fundamentos", "estMin": 45, "texto": "Ler artigo X", "link": "https://exemplo.com/artigo-x" },
     { "semana": 1, "sessao": 2, "assunto": "Fundamentos", "estMin": 30, "texto": "Resumo do artigo X" }
   ]
 }
@@ -282,6 +293,10 @@ As tarefas sem data vão para **Planner › A agendar**. Lá dá para:
 - **Desagendar:** no Planner, toque em **↩ Desagendar** embaixo da tarefa para devolvê-la a "A agendar". Na tela A agendar, **Desagendar as não feitas** devolve todas de uma vez.
 
 Tarefa sem data não aparece como atrasada nem conta no "Para estudar hoje". Em **Ajustes**, cada plano mostra quantas tarefas já foram agendadas e quantas faltam.
+
+**Material da tarefa (`"link"`, opcional):** qualquer tarefa, com ou sem data, pode trazer um `"link"` para o material (vídeo, PDF, aula). No Planner, ele vira o botão **Abrir material**, que abre numa aba nova. Só valem endereços `https://` ou `http://`; um endereço sem o começo, como `exemplo.com/aula`, vira `https://exemplo.com/aula`. Dá para pôr ou trocar o link depois, tocando no nome da tarefa no Planner.
+
+**Progresso do plano:** no fim do Planner, o cartão **Seus planos** mostra, para cada plano, quantas tarefas já foram feitas, em que semana do plano você está e quantas estão atrasadas. **Reagendar atrasadas** abre a mesma janela do "Agendar o plano todo" (a partir de quando, dias da semana, quantas por dia e prévia); as tarefas continuam no plano, só muda o dia.
 
 ## Cadernos
 

@@ -40,6 +40,8 @@
     codigo: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
     desafio: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>',
     rodar: '<path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/>',
+    olho: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    atualizar: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>',
     copiar: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
     mao: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3 14a1.5 1.5 0 0 1 2.5-1.7L8 15"/>'
   };
@@ -321,7 +323,7 @@
     let h = '<div class="row between"><h1>Cadernos</h1><button class="btn peq" data-c="novo-caderno">+ Novo</button></div>';
     h += '<label class="busca">' + svg(IC.busca, 18) + '<input type="search" data-cbusca placeholder="Buscar em cadernos e páginas" aria-label="Buscar"></label>';
     if (!lista.length) {
-      h += '<div class="card vazio">Crie seu primeiro caderno. Dá para digitar, escrever à mão, anexar PDFs, fotos, áudios e montar flashcards e questionários.</div>';
+      h += '<div class="card vazio-convite"><span class="vc-ic" aria-hidden="true">📒</span><span class="bold">Crie seu primeiro caderno</span><span class="small muted">Dá para digitar, escrever à mão, anexar PDFs, fotos, áudios e montar flashcards e questionários.</span><button class="btn peq" data-c="novo-caderno">+ Novo caderno</button></div>';
       return h;
     }
     h += '<div class="capas" id="grade-capas">';
@@ -376,7 +378,7 @@
       '<button class="btn bloco" data-c="nova-pagina" data-id="' + c.id + '" data-tipo="texto">' + svg(IC.texto, 18) + 'Página para digitar</button>' +
       '<button class="btn bloco claro" data-c="nova-pagina" data-id="' + c.id + '" data-tipo="folha">' + svg(IC.folha, 18) + 'Folha para escrever</button>' +
       '<label class="btn bloco contorno">' + svg(IC.pdf, 18) + 'Importar PDF<input type="file" accept="application/pdf,.pdf" class="sr-only" data-carq="pdf-novo" data-id="' + c.id + '"></label></div></div>';
-    if (!lista.length) h += '<div class="card vazio">Este caderno ainda está vazio.</div>';
+    if (!lista.length) h += '<div class="card vazio-convite"><span class="vc-ic" aria-hidden="true">✏️</span><span class="bold">Escreva a primeira página</span><span class="small muted">Este caderno ainda está vazio. Comece com uma página para digitar; depois dá para juntar folhas de escrever à mão e PDFs.</span><button class="btn peq" data-c="nova-pagina" data-id="' + c.id + '" data-tipo="texto">+ Primeira página</button></div>';
     else {
       h += '<div class="card" style="padding:4px 14px">';
       lista.forEach((p, i) => {
@@ -576,6 +578,7 @@
     let h = '<div class="code-topo"><select data-campo="code-lang" data-id="' + b.id + '" aria-label="Linguagem">' + opcoes + '</select><span class="spacer"></span>';
     if (comBarra) {
       h += '<button class="btn peq claro" data-c="code-copiar" data-id="' + b.id + '">' + svg(IC.copiar, 14) + 'Copiar</button>' +
+        (VP_LANGS[lang] ? '<button class="btn peq claro" data-c="vp-abrir" data-id="' + b.id + '">' + svg(IC.olho, 14) + 'Ver a página</button>' : '') +
         (RODA[lang] ? '<button class="btn peq amarelo" data-c="code-rodar" data-id="' + b.id + '">' + svg(IC.rodar, 14) + 'Rodar</button>' : '');
     } else {
       h += '<button class="btn peq claro" data-c="code-rodar" data-id="' + b.id + '">' + svg(IC.rodar, 14) + 'Testar</button>';
@@ -586,8 +589,76 @@
       '<textarea class="code-in" data-code="' + b.id + '" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Código" placeholder="' + (lang === 'python' ? 'print(&quot;olá&quot;)' : 'Escreva seu código aqui') + '">' + esc(b.codigo || '') + '</textarea></div></div>';
     if (b.saida) h += '<pre class="code-saida' + (b.saida.erro ? ' erro-saida' : '') + '" data-saida="' + b.id + '">' + esc(b.saida.texto || '(sem saída)') + '</pre>';
     else h += '<pre class="code-saida" data-saida="' + b.id + '" hidden></pre>';
+    if (comBarra && vpAbertos.has(b.id)) h += caixaVerPagina(b.id);
     return h;
   }
+
+  // ------------------------------------------------------------------
+  // Ver a página (1.9.0): junta os blocos de HTML, CSS e JavaScript da página
+  // num documento só e mostra o resultado numa caixinha isolada (iframe com sandbox)
+  // ------------------------------------------------------------------
+  const VP_LANGS = { xml: true, css: true, javascript: true };
+  const vpAbertos = new Set();
+  function caixaVerPagina(id) {
+    return '<div class="vp" data-vp="' + id + '"><div class="vp-topo"><span class="bold small">Resultado</span><span class="spacer"></span>' +
+      '<button class="btn peq claro" data-c="vp-atualizar" data-id="' + id + '" aria-label="Atualizar o resultado">' + svg(IC.atualizar, 14) + '<span class="vp-rot">Atualizar</span></button>' +
+      '<button class="icon-btn mini" data-c="vp-fechar" data-id="' + id + '" aria-label="Fechar o resultado">' + svg(C().I.x, 14) + '</button></div>' +
+      '<iframe class="vp-quadro" sandbox="allow-scripts allow-forms" title="Resultado da página" referrerpolicy="no-referrer"></iframe>' +
+      '<div class="tiny muted vp-dica" data-vp-info="' + id + '"></div>' +
+      '<pre class="code-saida vp-console" data-vp-console="' + id + '" hidden></pre></div>';
+  }
+  // monta o documento: HTML (head e body, se tiver), depois o CSS e, no fim do body, cada bloco de JavaScript
+  function montarDocPagina() {
+    const blocos = (editando ? editando.blocos : []).filter((b) => b.t === 'codigo');
+    const de = (l) => blocos.filter((b) => (b.lang || 'python') === l).map((b) => String(b.codigo || ''));
+    const htmls = de('xml'), csss = de('css'), jss = de('javascript');
+    let cabeca = '', corpo = htmls.join('\n');
+    corpo = corpo.replace(/<!doctype[^>]*>/gi, '').replace(/<head[^>]*>([\s\S]*?)<\/head>/gi, (m, dentro) => { cabeca += dentro; return ''; })
+      .replace(/<\/?(html|body)\b[^>]*>/gi, '');
+    const semFechar = (t, tag) => t.replace(new RegExp('<\\/(' + tag + ')', 'gi'), '<\\/$1');
+    const linhas = (t) => t.split('\n').length - 1;
+    // o script que pega o console.log fica numa linha só, para a conta das linhas dos erros dar certo
+    const MARCA = '__ESTUDOS_INICIOS__';
+    let doc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>' + MARCA + '<\/script>' + cabeca +
+      (csss.length ? '<style>' + semFechar(csss.join('\n'), 'style') + '</style>' : '') + '</head><body>' + corpo;
+    const inicios = [];
+    jss.forEach((c, i) => {
+      doc += '\n<script>';
+      inicios.push([linhas(doc) + 1, linhas(c) + 1, jss.length > 1 ? i + 1 : 0]);
+      doc += semFechar(c, 'script') + '\n<\/script>';
+    });
+    doc += '\n</body></html>';
+    const captura = 'const __I=' + JSON.stringify(inicios) + ';' +
+      'const P=(t,x)=>parent.postMessage({__estudosVp:1,tipo:t,txt:x},"*");' +
+      'const F=a=>a.map(v=>{if(typeof v==="string")return v;try{return JSON.stringify(v)}catch(e){return String(v)}}).join(" ");' +
+      'console.log=(...a)=>P("log",F(a));console.info=console.log;console.warn=console.log;console.error=(...a)=>P("erro",F(a));' +
+      'window.alert=m=>P("log","alert: "+String(m));window.prompt=()=>null;window.confirm=()=>false;' +
+      'window.onerror=(m,s,l)=>{let o="";const b=__I.find(x=>l>=x[0]&&l<x[0]+x[1]);if(b)o=" (linha "+(l-b[0]+1)+(b[2]?" do "+b[2]+"º bloco de JavaScript":"")+")";P("erro",String(m)+o);return true};' +
+      'window.addEventListener("unhandledrejection",e=>P("erro",String(e.reason)));';
+    return { doc: doc.replace(MARCA, captura), n: { html: htmls.length, css: csss.length, js: jss.length } };
+  }
+  function vpAtualizar(id) {
+    const box = document.querySelector('[data-vp="' + id + '"]'); if (!box) return;
+    lerTextosAbertos();
+    const fr = box.querySelector('iframe'), cons = box.querySelector('[data-vp-console]'), info = box.querySelector('[data-vp-info]');
+    const m = montarDocPagina();
+    const partes = [[m.n.html, 'HTML'], [m.n.css, 'CSS'], [m.n.js, 'JavaScript']].filter((x) => x[0]).map((x) => x[0] + ' de ' + x[1]);
+    info.textContent = partes.length ? 'Juntei os blocos desta página: ' + partes.join(', ') + '.' : 'Esta página ainda não tem blocos de HTML, CSS ou JavaScript.';
+    const linhas = [];
+    let erro = false;
+    cons.hidden = true; cons.textContent = ''; cons.className = 'code-saida vp-console';
+    if (fr._ouvir) window.removeEventListener('message', fr._ouvir);
+    fr._ouvir = (ev) => {
+      if (ev.source !== fr.contentWindow || !ev.data || ev.data.__estudosVp !== 1) return;
+      if (ev.data.tipo === 'erro') erro = true;
+      linhas.push(String(ev.data.txt));
+      if (linhas.length > 300) linhas.splice(0, linhas.length - 300);
+      cons.hidden = false; cons.textContent = linhas.join('\n'); cons.className = 'code-saida vp-console' + (erro ? ' erro-saida' : '');
+    };
+    window.addEventListener('message', fr._ouvir);
+    fr.srcdoc = m.doc;
+  }
+  function vpMontar() { vpAbertos.forEach((id) => { if (document.querySelector('[data-vp="' + id + '"]')) vpAtualizar(id); }); }
 
   let hljsPronto = null;
   function carregarHljs() {
@@ -901,6 +972,7 @@
     for (const au of $$('[data-arq-audio]')) { const u = await urlDe(au.dataset.arqAudio); if (u) au.src = u; }
     montarFolhas();
     montarCodigos();
+    vpMontar();
     centralizarMapas();
     ajustarCoresTela();
     $$('.dsf-enun').forEach((t) => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; });
@@ -2613,6 +2685,24 @@
       const b = acharBloco(el.dataset.id); if (!b) return;
       try { await navigator.clipboard.writeText(b.codigo || ''); C().toast('Código copiado'); }
       catch (e) { const ta = document.querySelector('[data-code="' + b.id + '"]'); if (ta) { ta.focus(); ta.select(); } C().toast('Selecionei o código: use Ctrl+C para copiar'); }
+    },
+    'vp-abrir': (el) => {
+      const b = acharBloco(el.dataset.id); if (!b) return;
+      let box = document.querySelector('[data-vp="' + b.id + '"]');
+      if (!box) {
+        vpAbertos.add(b.id);
+        const saida = document.querySelector('[data-saida="' + b.id + '"]');
+        if (saida) saida.insertAdjacentHTML('afterend', caixaVerPagina(b.id));
+        box = document.querySelector('[data-vp="' + b.id + '"]');
+      }
+      vpAtualizar(b.id);
+      if (box) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    },
+    'vp-atualizar': (el) => vpAtualizar(el.dataset.id),
+    'vp-fechar': (el) => {
+      vpAbertos.delete(el.dataset.id);
+      const box = document.querySelector('[data-vp="' + el.dataset.id + '"]');
+      if (box) { const fr = box.querySelector('iframe'); if (fr && fr._ouvir) window.removeEventListener('message', fr._ouvir); box.remove(); }
     },
     'code-rodar': async (el) => {
       const b = acharBloco(el.dataset.id); if (!b) return;
