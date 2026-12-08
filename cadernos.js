@@ -1232,8 +1232,8 @@
       case 'checklist': return (b.itens || []).filter((it) => (it.t || '').trim()).map((it) => '- [' + (it.ok ? 'x' : ' ') + '] ' + it.t).join('\n');
       case 'tabela': { const L = b.linhas || []; if (!L.length) return ''; const linha = (r) => '| ' + r.map((c) => String(c || '').replace(/\|/g, '\\|').replace(/\n/g, ' ')).join(' | ') + ' |'; return [linha(L[0]), '| ' + L[0].map(() => '---').join(' | ') + ' |'].concat(L.slice(1).map(linha)).join('\n'); }
       case 'flashcards': return '**Flashcards**\n\n' + (b.cards || []).filter((c) => (c.f || '').trim()).map((c, i) => b.codigo ? (i + 1) + '. Frente:\n\n' + cerca('', c.f) + '\n\n   Verso: ' + c.v : (i + 1) + '. **' + c.f + '** — ' + c.v).join('\n');
-      case 'codigo': return cerca(b.lang, b.codigo) + (b.saida && b.saida.texto ? '\n\nSaída:\n\n' + cerca('', b.saida.texto) : '');
-      case 'desafio': return '**Desafio:** ' + (b.enunciado || '') + '\n\n' + cerca(b.lang, b.codigo) + (b.esperado ? '\n\nSaída esperada:\n\n' + cerca('', b.esperado) : '');
+      case 'codigo': return cerca(mdLang(b.lang || 'python'), b.codigo) + (b.saida && b.saida.texto ? '\n\nSaída:\n\n' + cerca('', b.saida.texto) : '');
+      case 'desafio': return '**Desafio:** ' + (b.enunciado || '') + '\n\n' + cerca(mdLang(b.lang || 'python'), b.codigo) + (b.esperado ? '\n\nSaída esperada:\n\n' + cerca('', b.esperado) : '');
       case 'quiz': return '**' + (b.titulo || 'Questionário') + '**\n\n' + (b.perguntas || []).filter((q) => q.p.trim()).map((q, i) => (i + 1) + '. ' + q.p + '\n' + q.opcoes.filter((o) => o.trim()).map((o) => '   - ' + (resp ? '[' + (q.opcoes[q.certa] === o ? 'x' : ' ') + '] ' : '') + o).join('\n')).join('\n');
       default: return '';
     }
@@ -1297,6 +1297,11 @@
     cx.drawImage(f.fundo, 0, 0, W, H); cx.drawImage(f.tinta, 0, 0, W, H);
     return final.toDataURL('image/jpeg', 0.92);
   }
+  // nome da linguagem na exportação: no PDF, o mesmo rótulo da tela; no Markdown, o nome que os editores reconhecem.
+  // O id interno continua igual ('xml' é o HTML, nome que o highlight.js usa).
+  const nomeLang = (l) => (LINGUAGENS.find((x) => x[0] === l) || [l, l || ''])[1];
+  const MD_LANG = { xml: 'html', plaintext: 'text' };
+  const mdLang = (l) => (l in MD_LANG ? MD_LANG[l] : l || '');
   async function blocoParaImpressao(b, resp) {
     switch (b.t) {
       case 'texto': return '<div class="ex-txt">' + limparHTML(b.html) + '</div>';
@@ -1309,8 +1314,8 @@
       case 'checklist': return '<ul class="ex-ck">' + (b.itens || []).filter((it) => (it.t || '').trim()).map((it) => '<li class="' + (it.ok ? 'ok' : '') + '"><span>' + (it.ok ? '☑' : '☐') + '</span>' + esc(it.t) + '</li>').join('') + '</ul>';
       case 'tabela': return '<table class="ex-tab">' + (b.linhas || []).map((r, i) => '<tr>' + r.map((c) => (i === 0 ? '<th>' : '<td>') + esc(c) + (i === 0 ? '</th>' : '</td>')).join('') + '</tr>').join('') + '</table>';
       case 'flashcards': return '<div class="ex-titulo-bloco">Flashcards</div><table class="ex-tab ex-fc"><tr><th>Frente</th><th>Verso</th></tr>' + (b.cards || []).filter((c) => (c.f || '').trim()).map((c) => '<tr><td>' + (b.codigo ? '<pre>' + esc(c.f) + '</pre>' : esc(c.f)) + '</td><td>' + (b.codigo ? '<pre>' + esc(c.v) + '</pre>' : esc(c.v)) + '</td></tr>').join('') + '</table>';
-      case 'codigo': return '<pre class="ex-code"><span class="ex-lang">' + esc(b.lang || '') + '</span>' + esc(b.codigo || '') + '</pre>' + (b.saida && b.saida.texto ? '<pre class="ex-saida">' + esc(b.saida.texto) + '</pre>' : '');
-      case 'desafio': return '<div class="ex-titulo-bloco">Desafio</div><p>' + esc(b.enunciado || '') + '</p><pre class="ex-code">' + esc(b.codigo || '') + '</pre>' + (b.esperado ? '<div class="ex-titulo-bloco">Saída esperada</div><pre class="ex-saida">' + esc(b.esperado) + '</pre>' : '');
+      case 'codigo': return '<pre class="ex-code"><span class="ex-lang">' + esc(nomeLang(b.lang || 'python')) + '</span>' + esc(b.codigo || '') + '</pre>' + (b.saida && b.saida.texto ? '<pre class="ex-saida">' + esc(b.saida.texto) + '</pre>' : '');
+      case 'desafio': return '<div class="ex-titulo-bloco">Desafio</div><p>' + esc(b.enunciado || '') + '</p><pre class="ex-code"><span class="ex-lang">' + esc(nomeLang(b.lang || 'python')) + '</span>' + esc(b.codigo || '') + '</pre>' + (b.esperado ? '<div class="ex-titulo-bloco">Saída esperada</div><pre class="ex-saida">' + esc(b.esperado) + '</pre>' : '');
       case 'quiz': return '<div class="ex-titulo-bloco">' + esc(b.titulo || 'Questionário') + '</div><ol class="ex-quiz">' + (b.perguntas || []).filter((q) => q.p.trim()).map((q) => '<li><b>' + esc(q.p) + '</b><ul>' + q.opcoes.map((o, k) => o.trim() ? '<li class="' + (resp && q.certa === k ? 'certa' : '') + '">' + esc(o) + (resp && q.certa === k ? ' ✓' : '') + '</li>' : '').join('') + '</ul></li>').join('') + '</ol>';
       default: return '';
     }

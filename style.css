@@ -790,7 +790,7 @@ body.sem-rolar { overflow: hidden; }
   #exportar .ex-tab { border-collapse: collapse; width: 100%; } #exportar .ex-tab th, #exportar .ex-tab td { border: 0.5pt solid #CFC9FA; padding: 4pt 6pt; vertical-align: top; text-align: left; } #exportar .ex-tab th { background: #ECE9FF; }
   #exportar .ex-fc pre { margin: 0; white-space: pre-wrap; }
   #exportar .ex-code { background: #1E1B3A; color: #E8E6F7; padding: 8pt 10pt; border-radius: 6pt; white-space: pre-wrap; margin: 0; }
-  #exportar .ex-lang { display: block; font-size: 8pt; color: #A99EFF; text-transform: uppercase; margin-bottom: 2pt; }
+  #exportar .ex-lang { display: block; font-size: 8pt; font-weight: 700; color: #A99EFF; margin-bottom: 2pt; }
   #exportar .ex-saida { background: #F1EFF7; padding: 6pt 10pt; border-radius: 6pt; white-space: pre-wrap; margin: 4pt 0 0; }
   #exportar .ex-titulo-bloco { font-weight: 800; color: #3B2FA8; margin-bottom: 4pt; }
   #exportar .ex-quiz li.certa { font-weight: 800; color: #0E6B55; }

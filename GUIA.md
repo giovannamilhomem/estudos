@@ -156,6 +156,7 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 ## Novidades da versão 1.8.4
 
 - **Título dentro de lista:** transformar um item de lista em H1 ou H2 deixava uma bolinha a mais embaixo. Agora o título fica dentro do item, com os sub-itens no lugar. Páginas que já tinham ficado assim se arrumam sozinhas ao abrir.
+- **Linguagem do código na exportação:** no PDF, os blocos de código (e os desafios) mostram o mesmo nome da tela, como "HTML", "JavaScript" e "Terminal"; antes o HTML aparecia como "XML". No Markdown, o HTML sai como `html`, que os editores reconhecem.
 
 ## Novidades da versão 1.8.3
 
