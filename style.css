@@ -136,6 +136,7 @@ h2 { font-size: 18px; }
 .row.between { justify-content: space-between; }
 .col { display: flex; flex-direction: column; gap: 8px; }
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .spacer { flex: 1; }
 
 /* botão com relevo, que afunda ao tocar (baseado em Uiverse.io, por elijahgummer), nas cores do app.

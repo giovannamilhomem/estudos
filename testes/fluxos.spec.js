@@ -193,6 +193,74 @@ test('Cadernos: texto, código, Rodar e exportar Markdown', async ({ page }) => 
   expect(md).toContain('console.log(2 + 3)');
 });
 
+test('Cadernos: agenda de revisão dos flashcards', async ({ page }) => {
+  await abrirApp(page, 'cadernos');
+  await page.click('[data-c="novo-caderno"] >> nth=0');
+  await page.fill('#modal-root input', 'Inglês');
+  await page.click('[data-c="salvar-capa"]');
+  await page.click('[data-c="nova-pagina"][data-tipo="texto"] >> nth=0');
+  await page.click('[data-c="inserir"]');
+  await page.click('[data-c="ins"][data-v="flashcards"]');
+  // dois cartões
+  await page.fill('[data-campo="fc-f"] >> nth=0', 'dog');
+  await page.fill('[data-campo="fc-v"] >> nth=0', 'cachorro');
+  await page.click('[data-c="fc-add"]');
+  await page.fill('[data-campo="fc-f"] >> nth=1', 'cat');
+  await page.fill('[data-campo="fc-v"] >> nth=1', 'gato');
+  // cartões novos (sem agenda) contam como "para revisar hoje"
+  expect(await page.evaluate(() => window.EstudosCadernos.cartoesParaHoje().length)).toBe(2);
+
+  // revisar: um "Acertei" e um "Errei"
+  await page.click('[data-c="revisar"]');
+  for (const resposta of ['acertei', 'errei']) {
+    await page.click('[data-c="virar"]');
+    await page.click('[data-c="rev-resp"][data-v="' + resposta + '"]');
+  }
+  await expect(page.locator('#modal-root')).toContainText('1 de 2');
+  const cards = await page.evaluate(() => {
+    const id = location.hash.replace('#pagina-', '');
+    return window.EstudosCadernos.paraTeste.paginas.get(id).blocos.find((b) => b.t === 'flashcards')
+      .cards;
+  });
+  // os dois voltam amanhã (Errei: amanhã; Acertei no primeiro: intervalo de 1 dia)
+  expect(cards.map((c) => [c.intervalo, c.revisarEm])).toEqual([
+    [1, '2026-12-09'],
+    [1, '2026-12-09']
+  ]);
+  expect(await page.evaluate(() => window.EstudosCadernos.cartoesParaHoje().length)).toBe(0);
+
+  // a regra, cartão por cartão (hoje é 08/12/2026)
+  const regra = await page.evaluate(() => {
+    const ag = window.EstudosCadernos.paraTeste.agendarCartao;
+    const casos = [
+      [{}, 'acertei'],
+      [{ intervalo: 1 }, 'acertei'],
+      [{ intervalo: 3 }, 'acertei'],
+      [{ intervalo: 7 }, 'acertei'],
+      [{ intervalo: 14 }, 'acertei'],
+      [{ intervalo: 30 }, 'acertei'],
+      [{ intervalo: 7 }, 'dificil'],
+      [{}, 'dificil'],
+      [{ intervalo: 14 }, 'errei']
+    ];
+    return casos.map(([c, r]) => {
+      ag(c, r);
+      return [c.intervalo, c.revisarEm];
+    });
+  });
+  expect(regra).toEqual([
+    [1, '2026-12-09'],
+    [3, '2026-12-11'],
+    [7, '2026-12-15'],
+    [14, '2026-12-22'],
+    [30, '2027-01-07'],
+    [30, '2027-01-07'],
+    [7, '2026-12-15'],
+    [1, '2026-12-09'],
+    [1, '2026-12-09']
+  ]);
+});
+
 test('Cadernos: escrita à mão (um traço na folha)', async ({ page }) => {
   await abrirApp(page, 'cadernos');
   await page.click('[data-c="novo-caderno"] >> nth=0');

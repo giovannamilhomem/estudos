@@ -4,6 +4,67 @@
 // questionários (ganha XP).
 // =====================================================================
 
+// ---------- agenda de revisão (revisão espaçada) ----------
+// Cada cartão guarda duas coisas a mais, junto com a pergunta (f) e a resposta (v):
+//   revisarEm: o dia em que deve ser revisado, como "2026-12-09";
+//   intervalo: quantos dias faltam entre uma revisão e a próxima.
+// Cartão sem revisarEm (os que já existiam) conta como "para revisar hoje".
+// A agenda fica dentro da página, então sincroniza junto com ela.
+
+// os intervalos, em dias, conforme a pessoa vai acertando
+const INTERVALOS_REVISAO = [1, 3, 7, 14, 30];
+
+// o próximo intervalo depois de "Acertei" (1 -> 3 -> 7 -> 14 -> 30, e fica em 30)
+function proximoIntervalo(atual) {
+  const maior = INTERVALOS_REVISAO.find((d) => d > (atual || 0));
+  return maior || INTERVALOS_REVISAO[INTERVALOS_REVISAO.length - 1];
+}
+
+// muda a agenda do cartão conforme a resposta: 'errei', 'dificil' ou 'acertei'
+//   errei: volta amanhã (e o intervalo recomeça em 1 dia)
+//   dificil: mantém o intervalo de agora
+//   acertei: o intervalo aumenta
+function agendarCartao(c, resposta) {
+  if (resposta === 'errei') c.intervalo = 1;
+  else if (resposta === 'dificil') c.intervalo = c.intervalo || 1;
+  else c.intervalo = proximoIntervalo(c.intervalo);
+  c.revisarEm = diaKey(addDias(new Date(), c.intervalo));
+}
+
+// o cartão está para revisar hoje? (sem data, ou com a data de hoje ou de antes)
+function cartaoParaHoje(c, hoje) {
+  return !c.revisarEm || c.revisarEm <= (hoje || diaKey());
+}
+
+// todos os cartões para revisar hoje, de todos os cadernos (os atrasados primeiro).
+// Cada item diz onde o cartão está: caderno, página, bloco e a posição (i) no bloco.
+function cartoesParaHoje() {
+  const hoje = diaKey();
+  const lista = [];
+  cadernos().forEach((cad) => {
+    paginasDe(cad.id).forEach((p) => {
+      (p.blocos || []).forEach((b) => {
+        if (b.t !== 'flashcards') return;
+        (b.cards || []).forEach((c, i) => {
+          if (!c.f.trim() || !cartaoParaHoje(c, hoje)) return;
+          lista.push({
+            cadernoId: cad.id,
+            paginaId: p.id,
+            blocoId: b.id,
+            i,
+            codigo: !!b.codigo,
+            cartao: c
+          });
+        });
+      });
+    });
+  });
+  // quem não tem data vem antes; depois, a data mais antiga
+  return lista.sort((a, b) =>
+    (a.cartao.revisarEm || '').localeCompare(b.cartao.revisarEm || '')
+  );
+}
+
 // revisar flashcards
 let rev = null;
 // começa a revisão dos flashcards do bloco
@@ -60,11 +121,13 @@ function desenharRevisao() {
         ? '<pre class="fc-pre">' + esc(r.virado ? c.v || '(sem resposta)' : c.f) + '</pre>'
         : '<span class="fc-texto">' + esc(r.virado ? c.v || '(sem resposta)' : c.f) + '</span>') +
       '</button>';
+    // as três respostas mudam a agenda do cartão (veja agendarCartao, no começo do arquivo)
     if (r.virado)
       h +=
-        '<div class="grid2">' +
-        '<button class="btn perigo" data-c="rev-resp" data-v="0">Errei</button>' +
-        '<button class="btn" style="background:var(--verde)" data-c="rev-resp" data-v="1">Acertei</button>' +
+        '<div class="grid3">' +
+        '<button class="btn perigo" data-c="rev-resp" data-v="errei">Errei</button>' +
+        '<button class="btn amarelo" data-c="rev-resp" data-v="dificil">Difícil</button>' +
+        '<button class="btn" style="background:var(--verde)" data-c="rev-resp" data-v="acertei">Acertei</button>' +
         '</div>';
   }
   abrirModal(h);
@@ -210,7 +273,12 @@ Object.assign(acoesCaderno, {
   },
   'rev-resp': (el) => {
     if (!rev) return;
-    if (el.dataset.v === '1') rev.acertos++;
+    const resposta = el.dataset.v; // 'errei', 'dificil' ou 'acertei'
+    // "Difícil" também conta como acerto no placar do fim
+    if (resposta !== 'errei') rev.acertos++;
+    // guarda a nova agenda do cartão na página (e a página vai para a sincronização)
+    agendarCartao(rev.fila[rev.i], resposta);
+    if (editando) gravarPagina(editando);
     rev.i++;
     rev.virado = false;
     desenharRevisao();

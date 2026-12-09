@@ -405,7 +405,10 @@ window.EstudosCadernos = {
   enviar,
   gravarAgora,
   editando: () => !!editando,
+  // cartões de flashcards para revisar hoje, de todos os cadernos (1.10.0)
+  cartoesParaHoje,
   paraTeste: {
+    agendarCartao,
     paginas,
     folhas,
     ui: uiCaderno,
