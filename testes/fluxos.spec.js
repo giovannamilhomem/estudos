@@ -281,11 +281,10 @@ async function criarCadernoComCartoes(page, nome, cartoes) {
   await page.click('[data-c="inserir"]');
   await page.click('[data-c="ins"][data-v="flashcards"]');
   for (let i = 0; i < cartoes.length; i++) {
-    if (i) {
-      await page.click('[data-c="fc-add"]');
-      // o app põe o cursor na frente do cartão novo logo depois; espera, senão o texto vai para lá
-      await expect(page.locator('[data-campo="fc-f"] >> nth=' + i)).toBeFocused();
-    }
+    // o app põe o cursor na frente do cartão logo depois de criar o bloco (inserirBlocos, 60 ms)
+    // e de criar um cartão novo (focarUltimo, 30 ms); espera, senão o texto do verso vai para lá
+    if (i) await page.click('[data-c="fc-add"]');
+    await expect(page.locator('[data-campo="fc-f"] >> nth=' + i)).toBeFocused();
     await page.fill('[data-campo="fc-f"] >> nth=' + i, cartoes[i][0]);
     await page.fill('[data-campo="fc-v"] >> nth=' + i, cartoes[i][1]);
   }
