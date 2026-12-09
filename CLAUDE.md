@@ -5,7 +5,7 @@ Escreva sempre em **português do Brasil**. Ela está aprendendo a programar: ex
 
 - Site: https://estudos.estudosmil.workers.dev
 - Repositório: github.com/giovannamilhomem/estudos (publicado por um Cloudflare Worker a partir da branch principal)
-- Versão atual: **1.9.1** (constante `VERSAO` em `js/app/estado.js`; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
+- Versão atual: **1.10.0** (constante `VERSAO` em `js/app/estado.js`; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
 - Usuários: a Giovanna e o namorado Leonardo (@leonardo), que usam juntos. Ela pensa em divulgar no Reddit.
 
 ## Regras importantes
@@ -78,6 +78,7 @@ Sem build. Testes automáticos: na pasta `testes/`, `npm install` (uma vez) e de
 - 1.8.5: exportação usa `nomeLang` (rótulo de LINGUAGENS) no PDF e `mdLang` (xml→html, plaintext→text) no Markdown, sem mudar o id interno.
 - 1.9.0: menu que dá para esconder no PC e no tablet (classe `menu-recolhido` no `<html>`, guardada em `localStorage['estudos-menu-recolhido']`, sem sincronizar; também aplicada no script inline do index.html; botão `.nav-recolher` no menu, botão flutuante `#gaveta-flut` que abre a gaveta, "Mostrar o menu" em `.gaveta-fixar`); "Ver a página" nos blocos de código xml/css/javascript (`montarDocPagina` junta os blocos num documento, iframe `sandbox="allow-scripts allow-forms"`, console e erros com a linha do bloco via `postMessage` `__estudosVp`; `vpAbertos` guarda quais caixas estão abertas); campo `link` na tarefa (`limparLink`, só http/https; `modalTarefa` edita texto, assunto, tempo e link ao tocar no nome; `importarPlano` aceita `link`); adiar (`adiarTarefas`, com Desfazer; "Levar as não feitas para amanhã"); cartão "Seus planos" no fim do Planner (`progressoPlano`, `cartaoPlanos`) e "Reagendar atrasadas" (`modalAgendarPlano(base, 'atrasadas')`, `tarefasDoAgendamento`); botão "Começar a estudar" no cartão roxo (`botaoComecar`, `ultimoAssunto`); hora dos lembretes em 24 h com `campoHora` (duas listas; o `change` traduz `data-input="hora24"` para o tipo de `data-hora24`); telas vazias com convite (`.vazio-convite`).
 - 1.9.1: refatoração, sem mudar nada no uso: `app.js` e `cadernos.js` divididos em 37 arquivos na pasta `js/` (scripts comuns em ordem), funções repetidas juntadas em `js/base.js`, `topoJanela()` no topo das janelas, linhas longas quebradas e comentários em português, código sem uso removido; testes Playwright em `testes/`; no menu escondido, o botão "Mostrar o menu na lateral" virou um alfinete (`.gaveta-pino`, ícone `I.fixar`) no canto da gaveta.
+- 1.10.0: revisão espaçada dos flashcards (cada cartão guarda `revisarEm` e `intervalo`; `agendarCartao` com Errei amanhã, Difícil mantém, Acertei 1, 3, 7, 14, 30 dias; `cartoesParaHoje()` e `responderCartao()` em `cadernos/flashcards.js`; cartão no Início e tela `#revisao` com filtro por caderno, em `app/revisao.js`) e sala de estudo em dupla (`supabase-sala.sql`; `app/sala.js`: botão "Estudar junto" em Amigos, convite com Aceitar/Recusar, tela `#sala` com os dois cronômetros pelo presence do canal privado `sala:<id>`, pomodoro junto com relógio combinado e versão `v`; testes em `testes/sala.spec.js` com o Supabase de mentira `testes/supabase-falso.js`).
 
 ## Ideias e pendências (ela pediu para manter em mente)
 

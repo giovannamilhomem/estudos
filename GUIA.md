@@ -153,6 +153,27 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, texto normal (Aa), título grande (H1) e subtítulo (H2), lista com marcadores e numerada, recuo das listas, lista suspensa, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.10.0
+
+**Revisão de flashcards (revisão espaçada)**
+
+- Cada flashcard dos cadernos (os comuns e os de código) agora tem uma agenda: o app lembra quando ele deve voltar.
+- Ao revisar, depois de virar o cartão você responde **Errei**, **Difícil** ou **Acertei**:
+  - **Errei:** o cartão volta amanhã;
+  - **Difícil:** ele volta depois do mesmo intervalo de agora;
+  - **Acertei:** o intervalo aumenta: 1, 3, 7, 14 e 30 dias.
+- No Início aparece o cartão **"X cartões para revisar hoje"** (só quando há cartões). Ele abre a revisão do dia com os cartões de todos os cadernos. No topo dá para escolher um caderno só, e no fim aparece quantos você acertou.
+- Os flashcards que você já tinha continuam lá e entram como "para revisar hoje". A agenda vai para os outros aparelhos junto com as páginas.
+
+**Sala de estudo em dupla**
+
+- Em **Amigos**, cada amigo tem o botão **"Estudar junto"**. Ele recebe o convite na hora e pode aceitar ou recusar; o convite vale por 1 hora.
+- Na sala, os dois cronômetros ficam lado a lado, ao vivo, com o nome e a matéria de cada um ("Estudando", "Pausado", "No intervalo" ou "Fora do app agora").
+- **Pomodoro junto:** um dos dois toca em "🍅 Pomodoro junto" e o outro entra no mesmo ciclo. O foco e as pausas acontecem ao mesmo tempo nos dois, e se um pausar, pular ou começar o intervalo, o outro acompanha. Valem as durações de quem começou.
+- Se alguém sair da sala ou perder a internet, o outro continua sozinho, sem perder nada.
+- Cada um continua com a própria sessão: sair da sala não apaga nada, e cada um salva a sua no diário como sempre.
+- **Uma vez só, no Supabase:** abra SQL Editor › New query, cole todo o arquivo `supabase-sala.sql` e clique em **Run** (precisa do `supabase-amigos.sql` já rodado antes). Pode rodar de novo sem problema.
+
 ## Novidades da versão 1.9.1
 
 - A 1.9.1 organizou o código por dentro (em arquivos menores, com comentários) e não muda nada no uso; a única diferença à vista é que, com o menu escondido, para fixá-lo de novo você toca no alfinete no canto de cima do menu ☰ (no lugar do botão "Mostrar o menu na lateral").
