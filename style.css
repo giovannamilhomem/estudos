@@ -1060,3 +1060,5 @@ html[data-tema-atual="escuro"] { --nm-bg: #1D1A33; --nm-sa: #0E0C1C; --nm-sb: #2
 @media (max-width: 350px) { .sala-tempo { font-size: 25px; } }
 .sala-convite { gap: 10px; border: 2px solid var(--roxo-claro); }
 .amigo .btn.peq.claro { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+.sala-pomo { gap: 12px; font-size: 22px; }
+.sala-pomo b { font-size: 15px; }

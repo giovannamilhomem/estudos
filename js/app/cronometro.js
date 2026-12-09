@@ -8,8 +8,11 @@
 let ultimoPP = 0; // para a animação do play/pause (baseada em Uiverse.io, por catraco)
 
 // ---------- Timer (cronômetro e pomodoro) ----------
+// as durações do pomodoro: as da sala em dupla, se a sessão entrou num pomodoro junto (1.10),
+// ou as dos Ajustes
+const cfgPomodoro = () => (S.atual && S.atual.salaCfg) || S.config.pomodoro;
 const faseDur = (fase) => {
-  const p = S.config.pomodoro;
+  const p = cfgPomodoro();
   return 60 * (fase === 'foco' ? p.foco : fase === 'longa' ? p.longa : p.pausa);
 };
 // segundos passados na fase atual
@@ -41,7 +44,7 @@ function avancarPomodoro(now) {
   if (a.fase === 'foco') {
     a.estudadoSeg += dur;
     a.pomodoros += 1;
-    a.fase = a.pomodoros % S.config.pomodoro.ciclos === 0 ? 'longa' : 'pausa';
+    a.fase = a.pomodoros % cfgPomodoro().ciclos === 0 ? 'longa' : 'pausa';
   } else {
     a.fase = 'foco';
   }
@@ -386,12 +389,12 @@ function htmlFimPomodoro(escuro) {
       '<button class="btn amarelo bloco" data-a="pomo-foco">' +
       svg(I.play, 16) +
       'Começar próximo pomodoro (' +
-      S.config.pomodoro.foco +
+      cfgPomodoro().foco +
       ' min)</button>' +
       '<button class="' +
       sec +
       '" data-a="pomo-mais">Mais ' +
-      S.config.pomodoro.pausa +
+      cfgPomodoro().pausa +
       ' min de intervalo</button>';
   }
   h +=
@@ -497,7 +500,17 @@ function telaTimer() {
   h += '<div class="display" style="font-size:20px;font-weight:500" id="t-fase"></div>';
   if (pomo) h += '<div class="ciclos" id="t-ciclos" aria-hidden="true"></div>';
   h += '<div class="small" style="color:var(--noite-texto)" id="t-info"></div></div>';
-  if (pomo) {
+  // no pomodoro junto (sala em dupla), as durações são as da sala e não dá para mudar aqui
+  if (pomo && a.salaCfg) {
+    h +=
+      '<div class="small" style="color:var(--noite-texto);text-align:center">Pomodoro junto: ' +
+      a.salaCfg.foco +
+      ' min de foco, ' +
+      a.salaCfg.pausa +
+      ' de pausa e ' +
+      a.salaCfg.longa +
+      ' de pausa longa</div>';
+  } else if (pomo) {
     h +=
       '<div class="cfg-pomo">' +
       '<label>Foco (min)<input type="number" min="1" max="180" inputmode="numeric" value="' +
@@ -636,7 +649,7 @@ function atualizarAoVivo() {
     const ci = $('#t-ciclos');
     if (ci) {
       let s2 = '';
-      const n = S.config.pomodoro.ciclos;
+      const n = cfgPomodoro().ciclos;
       const feitos = a.pomodoros % n || (a.pomodoros ? n : 0);
       for (let i = 0; i < n; i++) s2 += '<span class="' + (i < feitos ? 'feito' : '') + '"></span>';
       ci.innerHTML = s2;
@@ -647,7 +660,7 @@ function atualizarAoVivo() {
     tempo = fmtRelogio(dur - dec);
     pct = dec / dur;
     sub = a.fase === 'foco' ? 'restam do foco de ' + Math.round(dur / 60) + ' min' : 'de pausa';
-    const n = S.config.pomodoro.ciclos;
+    const n = cfgPomodoro().ciclos;
     fase =
       a.fase === 'foco'
         ? 'Foco · ciclo ' + ((a.pomodoros % n) + 1) + ' de ' + n

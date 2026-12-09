@@ -16,7 +16,8 @@ const SALA = {
   canal: null, // canal do Realtime da sala aberta
   outro: null, // o que o outro mostra (presence): nome, matéria, cronômetro...
   ultimoEnvio: '', // o último estado que eu mandei (para só mandar quando mudar)
-  ultimoVigia: 0
+  ultimoVigia: 0,
+  pomo: null // o relógio do pomodoro junto mais novo que eu conheço (veja "pomodoro junto")
 };
 // um convite vale por 1 hora (o banco também confere)
 const CONVITE_VALIDADE = 3600e3;
@@ -84,7 +85,8 @@ function desligarSala() {
     atual: null,
     canal: null,
     outro: null,
-    ultimoEnvio: ''
+    ultimoEnvio: '',
+    pomo: null
   });
 }
 
@@ -242,6 +244,7 @@ function entrarNaSala(linha) {
   SALA.enviado = null;
   SALA.outro = null;
   SALA.ultimoEnvio = '';
+  SALA.pomo = null;
   SALA.convites = SALA.convites.filter((x) => x.id !== linha.id);
   try {
     localStorage.setItem(chaveSala(), linha.id);
@@ -255,6 +258,9 @@ function entrarNaSala(linha) {
   canal.on('presence', { event: 'sync' }, () => {
     const lista = canal.presenceState()[outro];
     SALA.outro = lista && lista.length ? lista[lista.length - 1] : null;
+    // o outro mexeu no pomodoro junto: copia o relógio dele
+    if (SALA.outro && SALA.outro.pomo && maisNovo(SALA.outro.pomo, SALA.pomo))
+      aplicarPomo(SALA.outro.pomo);
     if (rota() === 'sala') renderSuave();
   });
   canal.subscribe((status) => {
@@ -281,6 +287,12 @@ function fecharSala() {
   SALA.canal = null;
   SALA.atual = null;
   SALA.outro = null;
+  SALA.pomo = null;
+  // o pomodoro continua sozinho, com as mesmas durações até o fim da sessão
+  if (S.atual && S.atual.salaPomo) {
+    S.atual.salaPomo = null;
+    salvar();
+  }
   esquecerSala();
 }
 // apaga a sala guardada no aparelho
@@ -307,7 +319,8 @@ function meuEstadoSala() {
     fase: a ? a.fase : '',
     base: 0,
     max: null,
-    pub: 0
+    pub: 0,
+    pomo: pomoJunto() ? SALA.pomo : null
   };
   if (a) {
     const now = Date.now();
@@ -324,7 +337,14 @@ function enviarMeuEstado() {
   if (!SALA.canal) return;
   const est = meuEstadoSala();
   // a "assinatura" ignora o relógio: só o que muda de verdade
-  const assinatura = JSON.stringify([est.nome, est.assunto, est.sessao, est.rodando, est.fase]);
+  const assinatura = JSON.stringify([
+    est.nome,
+    est.assunto,
+    est.sessao,
+    est.rodando,
+    est.fase,
+    est.pomo && est.pomo.v
+  ]);
   if (assinatura === SALA.ultimoEnvio) return;
   SALA.ultimoEnvio = assinatura;
   SALA.canal.track(est);
@@ -407,6 +427,7 @@ function telaSala() {
     ladoSala('eu', 'Você', meuEstadoSala(), true) +
     ladoSala('outro', nomeAmigo(outro), SALA.outro, !!SALA.outro) +
     '</div>';
+  h += painelPomoSala();
   // meu cronômetro: começar ou voltar para a sessão (é a mesma sessão de sempre)
   h += S.atual
     ? '<a class="btn bloco claro" href="#timer">Abrir meu cronômetro</a>'
@@ -423,11 +444,213 @@ function atualizarSalaVivo() {
   if (eu) eu.textContent = fmtRelogio(segundosSala(meuEstadoSala()));
   const ou = $('[data-sala-vivo="outro"]');
   if (ou) ou.textContent = fmtRelogio(segundosSala(SALA.outro));
+  const po = $('[data-sala-pomo]');
+  if (po) po.textContent = textoPomoSala();
 }
+
+// ---------- pomodoro junto (passo 5) ----------
+// O pomodoro da sala é um "relógio combinado": a fase (foco, pausa ou pausa longa), quando ela
+// começou, se está rodando, quantos pomodoros já foram e as durações (as de quem começou).
+// Quem mexe (começa, pausa, pula...) põe o relógio no próprio "estou aqui" (presence), com um
+// número de versão (v) que sempre cresce; o outro copia o relógio mais novo para a própria sessão.
+// Como os dois ficam com o mesmo relógio, as trocas de fase caem juntas sozinhas, sem mensagem.
+// Se o outro sair ou a internet cair, cada um continua com o relógio que já tem.
+// O tempo estudado continua de cada um: salaOffset guarda a diferença entre o total da pessoa
+// e o foco somado do relógio combinado (relogio.foco).
+
+// minha sessão está no pomodoro junto desta sala?
+const pomoJunto = () =>
+  !!(S.atual && SALA.atual && S.atual.modo === 'pomodoro' && S.atual.salaPomo === SALA.atual.id);
+
+// segundos passados na fase do relógio combinado
+const decorridaDe = (P, now) =>
+  P.faseAcum + (P.rodando && P.faseInicio ? (now - P.faseInicio) / 1000 : 0);
+
+// o relógio p é mais novo que o q? (versão maior; empate: o mais recente e depois o id,
+// para os dois aparelhos escolherem o mesmo)
+function maisNovo(p, q) {
+  if (!q) return true;
+  if (p.v !== q.v) return p.v > q.v;
+  if (p.em !== q.em) return p.em > q.em;
+  return p.por > q.por;
+}
+
+// monta o relógio combinado a partir da minha sessão
+function relogioDaSessao() {
+  const a = S.atual;
+  return {
+    v: ((SALA.pomo && SALA.pomo.v) || 0) + 1,
+    por: meuId(),
+    em: Date.now(),
+    cfg: a.salaCfg,
+    foco: a.estudadoSeg - (a.salaOffset || 0),
+    fase: a.fase,
+    faseInicio: a.faseInicio,
+    faseAcum: a.faseAcum,
+    rodando: a.rodando,
+    aguardando: a.aguardando || null,
+    pomodoros: a.pomodoros
+  };
+}
+
+// eu mexi no pomodoro (comecei, pausei, pulei, comecei o intervalo...): passa o relógio para a sala
+function compartilharPomo() {
+  const a = S.atual;
+  if (!SALA.atual || !a || a.modo !== 'pomodoro') return;
+  a.salaFora = null;
+  if (a.salaPomo !== SALA.atual.id) {
+    // o outro já está num pomodoro junto? então eu entro no dele
+    if (SALA.outro && SALA.outro.pomo) {
+      aplicarPomo(SALA.outro.pomo, true);
+      return;
+    }
+    // se não, começo um, com as minhas durações
+    a.salaPomo = SALA.atual.id;
+    a.salaCfg = Object.assign({}, S.config.pomodoro);
+    a.salaOffset = a.estudadoSeg;
+  }
+  SALA.pomo = relogioDaSessao();
+  salvar();
+  enviarMeuEstado();
+}
+
+// copia o relógio combinado para a minha sessão (entrando no pomodoro junto, se preciso)
+function aplicarPomo(P, pedi) {
+  if (!SALA.atual) return;
+  let a = S.atual;
+  // quem saiu do pomodoro junto (trocou para o cronômetro livre) não é puxado de volta
+  if (a && a.salaFora === SALA.atual.id && !pedi) return;
+  const now = Date.now();
+  const nome = nomeAmigo(SALA.atual.outro);
+  if (!a) {
+    // sem sessão: começa uma no último assunto estudado
+    const u = ultimoAssunto();
+    if (!u) {
+      SALA.pomo = P;
+      toast(nome + ' começou um pomodoro. Escolha uma matéria para entrar junto.');
+      return;
+    }
+    iniciarSessao(u.assunto.id, 'pomodoro');
+    a = S.atual;
+    toast('Pomodoro junto com ' + nome + ' (' + u.assunto.nome + ')');
+  } else if (a.modo !== 'pomodoro') {
+    trocarModo('pomodoro');
+    toast('Pomodoro junto com ' + nome);
+  }
+  if (a.salaPomo !== SALA.atual.id) {
+    // entrando agora: guarda a diferença, para o meu tempo estudado continuar o mesmo
+    avancarPomodoro(now);
+    const parcial = P.fase === 'foco' ? Math.min(decorridaDe(P, now), 60 * P.cfg.foco) : 0;
+    a.salaOffset = estudadoAgora(now) - P.foco - parcial;
+    a.salaPomo = SALA.atual.id;
+    a.salaFora = null;
+  }
+  Object.assign(a, {
+    salaCfg: P.cfg,
+    fase: P.fase,
+    faseInicio: P.faseInicio,
+    faseAcum: P.faseAcum,
+    rodando: P.rodando,
+    aguardando: P.aguardando,
+    pomodoros: P.pomodoros,
+    estudadoSeg: a.salaOffset + P.foco
+  });
+  SALA.pomo = P;
+  // a fase começou do outro lado: para o alarme e fecha a janela de "acabou o foco"
+  if (!a.aguardando) {
+    Alarme.parar();
+    if ($('#modal-root [data-fim-pomodoro]')) fecharModal();
+  }
+  if (a.rodando) pedirTelaLigada();
+  salvar();
+  enviarMeuEstado();
+  if (rota() === 'timer' || rota() === 'sala') render();
+}
+
+// saí do pomodoro junto (troquei para o cronômetro livre): sigo sozinha
+function sairDoPomoJunto() {
+  const a = S.atual;
+  if (!a || !SALA.atual || a.salaPomo !== SALA.atual.id) return;
+  a.salaPomo = null;
+  a.salaCfg = null;
+  a.salaFora = SALA.atual.id;
+  salvar();
+  enviarMeuEstado();
+}
+
+// a frase do pomodoro junto, com o tempo que falta
+function textoPomoSala() {
+  const a = S.atual;
+  if (!pomoJunto()) return '';
+  if (a.aguardando)
+    return a.fase === 'foco' ? 'Intervalo acabou' : 'Foco acabou · hora do intervalo';
+  const resta = fmtRelogio(Math.max(0, faseDur(a.fase) - faseDecorrida(Date.now())));
+  const nomeFase = a.fase === 'foco' ? 'Foco' : a.fase === 'longa' ? 'Pausa longa' : 'Pausa';
+  return nomeFase + ' · faltam ' + resta + (a.rodando ? '' : ' · pausado');
+}
+
+// o quadro do pomodoro na sala
+function painelPomoSala() {
+  if (pomoJunto())
+    return (
+      '<div class="card row sala-pomo"><span aria-hidden="true">🍅</span>' +
+      '<span style="flex:1"><b>Pomodoro junto</b><br><span class="small" data-sala-pomo>' +
+      textoPomoSala() +
+      '</span></span></div>'
+    );
+  const doOutro = SALA.outro && SALA.outro.pomo;
+  return (
+    '<button class="btn bloco amarelo" data-a="sala-pomo">🍅 ' +
+    (doOutro ? 'Entrar no pomodoro de ' + esc(nomeAmigo(SALA.atual.outro)) : 'Pomodoro junto') +
+    '</button>'
+  );
+}
+
+// depois das ações do cronômetro, passa a mudança para a sala (se eu estiver numa)
+const ACOES_DO_POMODORO = [
+  'pausar',
+  'pular',
+  'pomo-intervalo',
+  'pomo-foco',
+  'pomo-mais',
+  'modo',
+  'play',
+  'comecar-estudar',
+  'play-tarefa'
+];
+ACOES_DO_POMODORO.forEach((nome) => {
+  const original = acoes[nome];
+  acoes[nome] = (el) => {
+    original(el);
+    if (!SALA.atual || !S.atual) return;
+    if (S.atual.modo === 'pomodoro') {
+      // na sala, o pomodoro é junto; só não puxa quem saiu dele (a não ser que escolha de novo)
+      if (nome === 'modo' || S.atual.salaFora !== SALA.atual.id) compartilharPomo();
+    } else sairDoPomoJunto();
+  };
+});
 
 // ações dos botões desta parte
 Object.assign(acoes, {
   'sala-convidar': (el) => convidarParaSala(el.dataset.id),
+  // começa um pomodoro junto (ou entra no do outro)
+  'sala-pomo': () => {
+    const doOutro = SALA.outro && SALA.outro.pomo;
+    if (doOutro) aplicarPomo(doOutro, true);
+    else {
+      if (!S.atual) {
+        const u = ultimoAssunto();
+        if (!u) {
+          toast('Escolha uma matéria primeiro');
+          ir('timer');
+          return;
+        }
+        iniciarSessao(u.assunto.id, 'pomodoro');
+      } else if (S.atual.modo !== 'pomodoro') trocarModo('pomodoro');
+      compartilharPomo();
+    }
+    render();
+  },
   'sala-fechar-convite': () => {
     fecharModal();
     renderSuave();
