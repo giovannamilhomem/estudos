@@ -35,6 +35,7 @@ const ARQUIVOS = [
   'js/app/revisao.js',
   'js/app/estatisticas.js',
   'js/app/amigos.js',
+  'js/app/sala.js',
   'js/app/ajustes.js',
   'js/app/lembretes.js',
   'js/app/sincronizacao.js',

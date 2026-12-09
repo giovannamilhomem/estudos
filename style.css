@@ -575,6 +575,8 @@ body:has(.view.larga) .toast { bottom: calc(170px + var(--safe-bottom)); }
 /* ===== Amigos (1.4) ===== */
 .pill.rosa { background: #FBE3ED; color: #A3315F; }
 .avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 700; color: var(--roxo-escuro, #3B2FA8); flex-shrink: 0; font-size: 16px; }
+/* no escuro o fundo do avatar continua claro, então a letra fica escura (1.10) */
+:root[data-tema-atual="escuro"] .avatar { color: #3B2FA8; }
 .dot.vivo { background: #1FB57F; box-shadow: 0 0 0 0 rgba(31,181,127,.5); animation: pulso 1.6s infinite; }
 @keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(31,181,127,.55); } 70% { box-shadow: 0 0 0 8px rgba(31,181,127,0); } 100% { box-shadow: 0 0 0 0 rgba(31,181,127,0); } }
 @media (prefers-reduced-motion: reduce) { .dot.vivo { animation: none; } }
@@ -1047,3 +1049,14 @@ html[data-tema-atual="escuro"] { --nm-bg: #1D1A33; --nm-sa: #0E0C1C; --nm-sb: #2
 .toast.com-acao.on { pointer-events: auto; }
 .toast.com-acao { white-space: nowrap; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; }
 .toast-acao { border: none; background: transparent; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; min-height: 36px; padding: 0 10px; border-radius: 10px; cursor: pointer; }
+
+/* sala em dupla (1.10): os dois cronômetros lado a lado */
+.sala-lados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sala-lado { align-items: center; text-align: center; gap: 4px; padding: 14px 8px; min-width: 0; }
+.sala-lado.vivo { box-shadow: inset 0 0 0 2px #1FB57F; }
+.sala-nome, .sala-materia { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sala-tempo { font-size: 30px; line-height: 1.1; margin-top: 4px; }
+.sala-situacao { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+@media (max-width: 350px) { .sala-tempo { font-size: 25px; } }
+.sala-convite { gap: 10px; border: 2px solid var(--roxo-claro); }
+.amigo .btn.peq.claro { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }

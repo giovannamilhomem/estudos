@@ -18,6 +18,9 @@ function tick() {
     atualizarAoVivo();
   }
   if (rota() === 'amigos') atualizarAmigosVivo();
+  // sala em dupla: liga para o usuário certo e atualiza os dois cronômetros
+  if (SYNC_ATIVO) vigiarSala();
+  if (rota() === 'sala') atualizarSalaVivo();
   if (now - ultimoSeg > 30000) {
     ultimoSeg = now;
     if (S) {

@@ -163,6 +163,7 @@ function telaInicio() {
     ' XP</span></div><div class="barra"><div style="width:' +
     ((100 * nv.atual) / nv.prox).toFixed(1) +
     '%"></div></div></a>';
+  h += cardConvitesSala();
   h += cardAmigosInicio();
 
   const faltam = Math.max(0, meta - totalHoje);

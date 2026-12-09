@@ -439,6 +439,8 @@ function telaAmigos() {
     '<input name="u" aria-label="@ do amigo" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@ do amigo" class="campo-linha" style="flex:1;min-width:0" required>' +
     '<button class="btn peq" type="submit">Adicionar</button></div></form>';
 
+  h += cardConvitesSala();
+
   if (recebidos.length) {
     h +=
       '<div class="card col"><div class="bold">Pedidos para você</div>' +
@@ -602,6 +604,13 @@ function telaAmigos() {
             fmtDur(semanaDe(r)) +
             '</b></div></div>'
           : '<div class="small muted">Ainda não abriu o app desde que vocês viraram amigos.</div>') +
+        // sala em dupla (1.10): chamar para estudar junto, ou voltar para a sala com este amigo
+        '<button class="btn peq claro" data-a="sala-convidar" data-id="' +
+        esc(id) +
+        '">' +
+        svg(I.amigos, 16) +
+        (SALA.atual && SALA.atual.outro === id ? 'Voltar para a sala' : 'Estudar junto') +
+        '</button>' +
         '<div class="row reacoes">' +
         EMOJIS.map(
           (em) =>
