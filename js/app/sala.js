@@ -227,7 +227,7 @@ async function convidarParaSala(outro) {
 function erroSala(e) {
   const m = String((e && e.message) || e || '');
   if (/does not exist|schema cache|relation/i.test(m))
-    return 'A sala em dupla ainda não foi ligada no Supabase (rode o supabase-sala.sql).';
+    return 'A sala em dupla ainda não está disponível.';
   if (/expirou/.test(m)) return 'Este convite expirou.';
   if (/row-level security|policy/i.test(m)) return 'Só dá para estudar junto com amigos.';
   return erroAmigos(e);

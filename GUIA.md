@@ -153,6 +153,35 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, texto normal (Aa), título grande (H1) e subtítulo (H2), lista com marcadores e numerada, recuo das listas, lista suspensa, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.11.0
+
+**Menu revisado e ícones**
+
+- A barra do menu agora tem **Início, Planner, Cadernos, Amigos e Estatísticas**. **Conquistas** saiu da barra, mas continua no menu ☰, na barra de nível do Início e no botão "Ver conquistas" em Estatísticas.
+- No topo do Início há atalhos: **Hábitos** (abre o Planner já na aba Hábitos, mostrando quantos estão feitos hoje), **Provas e prazos** (com quantos vêm aí) e **Revisar** (só quando há flashcards para hoje). No iPhone pequeno, "Provas e prazos" aparece como "Prazos".
+- O menu ☰ ganhou um ícone em cada tela e entradas próprias para Hábitos e Revisar flashcards.
+- Os emojis que serviam de ícone na interface (tipos de prova e prazo, resumo da semana, sequência, ranking, sala em dupla) viraram ícones de linha, no mesmo estilo do menu. Os emojis que você escolhe (hábitos, adesivos, capas) continuam iguais.
+
+**Duas colunas no PC e Início mais limpo**
+
+- No PC, o Início e o Planner usam duas colunas: no Início, o resumo do dia de um lado e as categorias do outro; no Planner, a semana e as metas de um lado e as tarefas do dia e os planos do outro. Com o menu escondido, as colunas aparecem antes e ocupam mais espaço. As outras telas ficam com uma largura confortável de ler. No celular e no tablet nada muda.
+- No Início, o nível foi para dentro do cartão roxo de "Estudado hoje", e o botão "Começar a estudar" continua em destaque.
+- Os avisos ("Seus dados estão só neste aparelho" e o resumo da semana) viraram uma linha fina no fim da coluna e somem quando você fecha ou depois que você abre (Ajustes ou o resumo). O resumo volta na semana seguinte.
+- O campo do nome saiu do Início: o nome fica em Ajustes (e nas boas-vindas).
+
+**Detalhes do plano, exportar e agendar**
+
+- Toque no nome de um plano (em "Seus planos", no Planner, ou em Ajustes) para ver o plano completo: o progresso, a categoria e todas as tarefas, agrupadas por semana (ou por data). Cada tarefa mostra se está feita, agendada, atrasada ou a agendar, o assunto, o tempo e o material. Dá para marcar como feita, abrir o material e ir para o dia da tarefa no Planner.
+- **Exportar** gera um arquivo Markdown (.md) com o plano, o progresso e as tarefas em lista de tarefas (`- [x]` feitas, `- [ ]` não feitas), com a data e o link do material. No iPhone, abre o compartilhar ou mostra o texto para copiar.
+- **Agendar** aparece em todos os planos, inclusive nos que já vêm com datas: ele reorganiza só as tarefas não feitas, na ordem do plano. As feitas não mudam. **Desagendar o que falta** manda as não feitas de volta para "A agendar".
+
+**Boas-vindas**
+
+- Quem abre o app pela primeira vez vê 3 passos: o nome, as categorias e matérias (com sugestões para tocar, como Faculdade, ENEM e vestibular, Concurso e Idiomas) e a meta do dia. As categorias de exemplo prontas não aparecem mais para quem começa agora.
+- No fim: **Criar conta para sincronizar** ou **Continuar sem conta** (tudo fica só no aparelho). Quem cria a conta depois leva junto o que já preencheu. A tela de login também ganhou "Continuar sem conta", e em Ajustes dá para criar a conta quando quiser.
+- Quem já usa o app não vê as boas-vindas. Quem já tem conta e abriu num aparelho novo toca em "Já tem conta? Entrar".
+- Os textos do app não falam mais em "GUIA" nem em "Supabase".
+
 ## Novidades da versão 1.10.0
 
 **Revisão de flashcards (revisão espaçada)**
@@ -169,7 +198,7 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 
 - Em **Amigos**, cada amigo tem o botão **"Estudar junto"**. Ele recebe o convite na hora e pode aceitar ou recusar; o convite vale por 1 hora.
 - Na sala, os dois cronômetros ficam lado a lado, ao vivo, com o nome e a matéria de cada um ("Estudando", "Pausado", "No intervalo" ou "Fora do app agora").
-- **Pomodoro junto:** um dos dois toca em "🍅 Pomodoro junto" e o outro entra no mesmo ciclo. O foco e as pausas acontecem ao mesmo tempo nos dois, e se um pausar, pular ou começar o intervalo, o outro acompanha. Valem as durações de quem começou.
+- **Pomodoro junto:** um dos dois toca em "Pomodoro junto" e o outro entra no mesmo ciclo. O foco e as pausas acontecem ao mesmo tempo nos dois, e se um pausar, pular ou começar o intervalo, o outro acompanha. Valem as durações de quem começou.
 - Se alguém sair da sala ou perder a internet, o outro continua sozinho, sem perder nada.
 - Cada um continua com a própria sessão: sair da sala não apaga nada, e cada um salva a sua no diário como sempre.
 - **Uma vez só, no Supabase:** abra SQL Editor › New query, cole todo o arquivo `supabase-sala.sql` e clique em **Run** (precisa do `supabase-amigos.sql` já rodado antes). Pode rodar de novo sem problema.

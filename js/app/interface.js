@@ -190,7 +190,15 @@ if (document.fonts && document.fonts.ready)
 
 // redesenha a tela atual inteira
 function render() {
-  if (SYNC_ATIVO && !Sync.user && !Sync.offline) {
+  // primeira vez neste aparelho: boas-vindas (1.11)
+  if (bvMostrar) {
+    document.body.classList.remove('escuro');
+    renderNav('login');
+    view().className = 'view full bv-view';
+    view().innerHTML = telaBoasVindas();
+    return;
+  }
+  if (SYNC_ATIVO && !Sync.user && !Sync.offline && !semConta()) {
     document.body.classList.remove('escuro');
     renderNav('login');
     view().className = 'view full login-view';
@@ -204,7 +212,7 @@ function render() {
   document.body.classList.toggle('escuro', r === 'timer' || r === 'encerrar');
   renderNav(r);
   // abrir Ajustes conta como ter visto o aviso "Seus dados estão só neste aparelho" (1.11)
-  if (r === 'ajustes' && !SYNC_ATIVO && !S.avisos.localFechado) {
+  if (r === 'ajustes' && (!SYNC_ATIVO || semConta()) && !S.avisos.localFechado) {
     S.avisos.localFechado = true;
     gravarLocal();
   }

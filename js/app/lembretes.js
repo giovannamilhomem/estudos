@@ -149,15 +149,13 @@ const Push = {
   },
   async guardar(sub) {
     const j = sub.toJSON();
-    const { error } = await Sync.cli
-      .from('push_inscricoes')
-      .upsert({
-        endpoint: j.endpoint,
-        user_id: Sync.user.id,
-        p256dh: j.keys.p256dh,
-        auth: j.keys.auth,
-        fuso: this.fuso()
-      });
+    const { error } = await Sync.cli.from('push_inscricoes').upsert({
+      endpoint: j.endpoint,
+      user_id: Sync.user.id,
+      p256dh: j.keys.p256dh,
+      auth: j.keys.auth,
+      fuso: this.fuso()
+    });
     if (error) throw error;
   },
   mudar(e) {
@@ -209,7 +207,7 @@ const Push = {
       console.error(e);
       toast(
         /push_inscricoes|relation|schema/i.test(String((e && e.message) || e))
-          ? 'Falta configurar os lembretes no Supabase (veja o GUIA)'
+          ? 'Os lembretes ainda não estão disponíveis'
           : 'Não consegui ativar agora. Tente de novo.'
       );
     }

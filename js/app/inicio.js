@@ -244,7 +244,7 @@ function telaInicio() {
 
   h += cardRevisaoInicio();
   // avisos discretos (1.11): somem ao fechar ou depois de vistos
-  if (!SYNC_ATIVO && !S.avisos.localFechado)
+  if ((!SYNC_ATIVO || semConta()) && !S.avisos.localFechado)
     h += avisoDiscreto(
       I.cloud,
       'Seus dados estão só neste aparelho',

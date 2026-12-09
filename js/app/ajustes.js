@@ -23,9 +23,13 @@ function telaAjustes() {
   h +=
     '<div class="card col"><label class="campo">Seu nome<input data-input="nome" value="' +
     esc(S.perfil.nome) +
-    '" placeholder="Como você quer ser chamada?" autocomplete="given-name"></label></div>';
+    '" placeholder="Seu nome ou apelido" autocomplete="given-name"></label></div>';
   h += '<div class="card col"><div class="bold">Conta e sincronização</div>';
-  if (SYNC_ATIVO) {
+  if (SYNC_ATIVO && semConta()) {
+    h +=
+      '<div class="small">Sem conta: tudo fica salvo só neste aparelho. Crie uma conta para usar o mesmo progresso em todos os aparelhos e estudar junto com amigos.</div>' +
+      '<button class="btn peq" style="align-self:flex-start" data-a="criar-conta">Criar conta</button>';
+  } else if (SYNC_ATIVO) {
     h +=
       '<div class="small">' +
       (Sync.user
@@ -41,7 +45,7 @@ function telaAjustes() {
       '<button class="btn peq contorno" data-a="sair">Sair</button></div>';
   } else {
     h +=
-      '<div class="small">Modo local: tudo fica salvo só neste aparelho e navegador. Para usar o mesmo progresso no iPhone, no tablet e no computador (e para a dupla), siga o GUIA que veio com o app para ligar a sincronização com o Supabase.</div>';
+      '<div class="small">Tudo fica salvo só neste aparelho e navegador. As contas ainda não estão disponíveis nesta versão do app.</div>';
   }
   h += '</div>';
   h +=

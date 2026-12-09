@@ -67,7 +67,10 @@ function telaLogin() {
     (!criar
       ? '<button type="button" class="login-esqueci" data-a="esqueci">Esqueci a senha</button>'
       : '<div class="login-fim"></div>') +
-    '</form></div>'
+    '</form>' +
+    // 1.11: dá para usar sem conta (fica tudo só neste aparelho)
+    '<button type="button" class="login-sem-conta" data-a="usar-sem-conta">Continuar sem conta</button>' +
+    '</div>'
   );
 }
 
@@ -122,6 +125,8 @@ const Sync = {
     resetAmigos();
     if (this.user) {
       chave = BASE_CHAVE + ':' + this.user.id;
+      levarDadosParaConta(this.user.id);
+      marcaLocal(CHAVE_SEM_CONTA, null);
       try {
         localStorage.setItem(BASE_CHAVE + ':ultimo-usuario', this.user.id);
       } catch (e) {

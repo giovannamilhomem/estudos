@@ -174,3 +174,67 @@ test('Sala em dupla: pomodoro junto (fases juntas, pausar, pular e seguir sozinh
   expect(gi.__erros, 'erros na aba da Gi').toEqual([]);
   expect(leo.__erros, 'erros na aba do Leo').toEqual([]);
 });
+
+test('Boas-vindas no site com contas: continuar sem conta e criar conta depois', async ({
+  context
+}) => {
+  // ninguém logado e nenhum dado: primeira vez neste aparelho
+  const page = await context.newPage();
+  await page.route('**/config.js', (r) =>
+    r.fulfill({
+      contentType: 'text/javascript',
+      body: 'window.ESTUDOS_CONFIG = { supabaseUrl: "https://falso.supabase.co", supabaseKey: "falsa" };'
+    })
+  );
+  await page.route('**/supabase-js@2/+esm', (r) =>
+    r.fulfill({
+      contentType: 'application/javascript',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: FALSO
+    })
+  );
+  await page.route('https://fonts.googleapis.com/**', (r) =>
+    r.fulfill({ contentType: 'text/css', body: '' })
+  );
+  await page.route('https://fonts.gstatic.com/**', (r) => r.abort());
+  const erros = [];
+  page.on('pageerror', (e) => erros.push(String((e && e.stack) || e)));
+  await page.goto('index.html#inicio');
+  // as boas-vindas vêm antes do login, com "Já tem conta? Entrar"
+  await expect(page.locator('.bv-titulo')).toHaveText('Oi! Vamos montar seu cantinho de estudos');
+  await expect(page.locator('[data-a="bv-entrar"]')).toBeVisible();
+  await page.fill('.bv input[name="nome"]', 'Ana');
+  await page.click('.bv button[type=submit]');
+  await page.click('[data-a="bv-cat"][data-v="Idiomas"]');
+  await page.click('[data-a="bv-passo"][data-v="3"]');
+  await page.click('[data-a="bv-passo"][data-v="4"]');
+  // no fim: criar conta ou continuar sem conta
+  await expect(page.locator('[data-a="bv-fim"]')).toHaveText([
+    'Criar conta para sincronizar',
+    'Continuar sem conta'
+  ]);
+  expect(await semRolagemLateral(page)).toBe(true);
+  await page.click('[data-a="bv-fim"][data-v="local"]');
+  await expect(page.locator('.topo-inicio h1')).toHaveText('Oi, Ana');
+  await expect(page.locator('.aviso-fino')).toContainText('só neste aparelho');
+  // amigos pedem conta
+  await page.goto('index.html#amigos');
+  await expect(page.locator('#view')).toContainText('Para ter amigos, crie uma conta');
+  // recarregar continua sem conta (não volta para o login)
+  await page.reload();
+  await expect(page.locator('.login')).toHaveCount(0);
+  // criar a conta depois, em Ajustes: abre o cadastro, que também deixa voltar sem conta
+  await page.goto('index.html#ajustes');
+  await page.click('[data-a="criar-conta"]');
+  await expect(page.locator('.login-btn1')).toHaveText('Criar conta');
+  // a conta nova vai levar os dados daqui
+  expect(
+    await page.evaluate(() => {
+      levarDadosParaConta('nova');
+      return JSON.parse(localStorage.getItem('estudos:v1:nova')).perfil.nome;
+    })
+  ).toBe('Ana');
+  await page.click('[data-a="usar-sem-conta"]');
+  await expect(page.locator('.topo-inicio h1')).toHaveText('Oi, Ana');
+  expect(erros).toEqual([]);
+});

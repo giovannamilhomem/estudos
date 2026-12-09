@@ -395,8 +395,13 @@ function telaAmigos() {
     '</div>';
   if (!SYNC_ATIVO)
     return (
+      h + '<div class="card vazio">Os amigos ainda não estão disponíveis nesta versão do app.</div>'
+    );
+  if (semConta())
+    return (
       h +
-      '<div class="card vazio">Para ter amigos, o app precisa estar ligado ao Supabase (veja o GUIA).</div>'
+      '<div class="card col vazio">Para ter amigos, crie uma conta.' +
+      '<button class="btn peq" style="align-self:center" data-a="criar-conta">Criar conta</button></div>'
     );
   if (!Sync.user)
     return (

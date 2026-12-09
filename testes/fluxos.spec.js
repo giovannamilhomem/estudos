@@ -281,7 +281,11 @@ async function criarCadernoComCartoes(page, nome, cartoes) {
   await page.click('[data-c="inserir"]');
   await page.click('[data-c="ins"][data-v="flashcards"]');
   for (let i = 0; i < cartoes.length; i++) {
-    if (i) await page.click('[data-c="fc-add"]');
+    if (i) {
+      await page.click('[data-c="fc-add"]');
+      // o app põe o cursor na frente do cartão novo logo depois; espera, senão o texto vai para lá
+      await expect(page.locator('[data-campo="fc-f"] >> nth=' + i)).toBeFocused();
+    }
     await page.fill('[data-campo="fc-f"] >> nth=' + i, cartoes[i][0]);
     await page.fill('[data-campo="fc-v"] >> nth=' + i, cartoes[i][1]);
   }
@@ -505,6 +509,44 @@ test('Plano: tela com todas as tarefas, marcar feita, exportar, desagendar e age
   await page.goto('index.html#plano?b=plano-demo-');
   await expect(linha('Derivadas').locator('.pl-sit')).not.toHaveText('A agendar');
   await expect(linha('Limites').locator('.pl-sit')).toHaveText('Feita');
+});
+
+test('Boas-vindas: nome, categorias com sugestões, meta e começar', async ({ page }) => {
+  // sem nenhum dado guardado: é a primeira vez neste aparelho
+  await abrirApp(page, 'inicio', null);
+  await expect(page.locator('.bv-titulo')).toHaveText('Oi! Vamos montar seu cantinho de estudos');
+  await expect(page.locator('#nav')).toBeHidden();
+  expect(await semRolagemLateral(page)).toBe(true);
+  // passo 1: nome
+  await page.fill('.bv input[name="nome"]', 'Gi');
+  await page.click('.bv button[type=submit]');
+  // passo 2: categoria sugerida, matérias sugeridas e uma matéria própria
+  await expect(page.locator('.bv-titulo')).toHaveText('O que você estuda?');
+  await page.click('[data-a="bv-cat"][data-v="ENEM e vestibular"]');
+  await page.click('[data-a="bv-mat"][data-v="Redação"]');
+  await page.click('[data-a="bv-mat"][data-v="Matemática"]');
+  await page.fill('[data-form="bv-outra-mat"] input', 'Filosofia');
+  await page.press('[data-form="bv-outra-mat"] input', 'Enter');
+  await expect(page.locator('[data-a="bv-mat"].on')).toHaveCount(3);
+  expect(await semRolagemLateral(page)).toBe(true);
+  await page.click('[data-a="bv-passo"][data-v="3"]');
+  // passo 3: meta do dia
+  await page.click('[data-a="bv-meta"][data-v="60"]');
+  await page.click('[data-a="bv-passo"][data-v="4"]');
+  await expect(page.locator('.bv-titulo')).toHaveText('Tudo pronto, Gi!');
+  // sem sincronização (modo local) aparece só "Começar"
+  await expect(page.locator('[data-a="bv-fim"]')).toHaveCount(1);
+  await page.click('[data-a="bv-fim"]');
+  // no Início: nome, só a categoria escolhida e a meta de 1 h
+  await expect(page.locator('.topo-inicio h1')).toHaveText('Oi, Gi');
+  await expect(page.locator('[data-a="editar-cat"]')).toHaveCount(1);
+  await expect(page.locator('[data-a="editar-cat"]')).toContainText('ENEM e vestibular');
+  await expect(page.locator('#view')).toContainText('Filosofia');
+  await expect(page.locator('#meta-hoje')).toContainText('1h');
+  // quem já usa (tem dados) não vê de novo
+  await page.reload();
+  await expect(page.locator('.bv')).toHaveCount(0);
+  await expect(page.locator('.topo-inicio h1')).toHaveText('Oi, Gi');
 });
 
 test('Menu: esconder e mostrar no PC', async ({ page }, info) => {

@@ -1127,3 +1127,26 @@ html[data-tema-atual="escuro"] { --nm-bg: #1D1A33; --nm-sa: #0E0C1C; --nm-sb: #2
 .pl-sit-feita { background: var(--verde-claro); color: var(--verde); }
 .pl-sit-atraso { background: var(--amarelo-claro); color: var(--amarelo-texto); }
 .pl-sit-hoje, .pl-sit-agendada { background: var(--roxo-claro); color: var(--roxo-escuro); }
+
+/* 1.11: boas-vindas */
+.view.bv-view { max-width: none; padding: 0; }
+.bv { min-height: 100vh; min-height: 100dvh; display: flex; justify-content: center; align-items: flex-start; padding: calc(28px + var(--safe-top)) 18px calc(28px + var(--safe-bottom)); }
+.bv-caixa { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 14px; }
+.bv-pontos { display: flex; gap: 6px; justify-content: center; }
+.bv-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: background .2s, width .2s; }
+.bv-ponto.on { background: var(--roxo); width: 20px; border-radius: 999px; }
+.bv-logo { align-self: center; width: 64px; height: 64px; border-radius: 20px; background: var(--roxo); color: #fff; display: flex; align-items: center; justify-content: center; }
+.bv-titulo { font-family: Fredoka, Nunito, sans-serif; font-size: 26px; line-height: 1.2; text-align: center; margin: 0; }
+.bv-pular, .bv-voltar { align-self: center; display: inline-flex; align-items: center; gap: 4px; }
+.bv-entrar { text-align: center; }
+.bv-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.bv-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.bv-chip.peq { min-height: 34px; padding: 4px 11px; font-size: 13px; }
+.bv-chip.on { background: var(--roxo-claro); border-color: var(--roxo); color: var(--roxo-escuro); }
+.bv-chip:active { transform: scale(.97); }
+.bv-metas .bv-chip { flex: 1 1 28%; justify-content: center; }
+.bv-outra { display: flex; gap: 8px; }
+.bv-outra input { flex: 1; min-width: 0; }
+.bv-cat { gap: 10px; }
+.bv-expl { margin: -6px 0 4px; text-align: center; }
+.login-sem-conta { margin-top: 14px; border: 0; background: transparent; color: #EAE7F7; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 8px; }

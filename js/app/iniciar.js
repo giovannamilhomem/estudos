@@ -80,6 +80,7 @@ document.addEventListener('visibilitychange', () => {
 
 // começa o app: carrega os dados, entra na conta, desenha a tela e liga os relógios
 async function iniciar() {
+  decidirBoasVindas();
   S = carregar();
   if (SYNC_ATIVO) {
     view().innerHTML =
@@ -88,6 +89,7 @@ async function iniciar() {
     await Sync.iniciar();
     if (Sync.user) {
       chave = BASE_CHAVE + ':' + Sync.user.id;
+      levarDadosParaConta(Sync.user.id);
       try {
         localStorage.setItem(BASE_CHAVE + ':ultimo-usuario', Sync.user.id);
       } catch (e) {
@@ -99,7 +101,7 @@ async function iniciar() {
       Sync.puxar();
     }
   }
-  if (window.EstudosCadernos && (!SYNC_ATIVO || Sync.user))
+  if (window.EstudosCadernos && (!SYNC_ATIVO || Sync.user || semConta()))
     window.EstudosCadernos.iniciar(Sync.user ? Sync.user.id : 'local');
   render();
   if (S.atual && S.atual.rodando) pedirTelaLigada();
