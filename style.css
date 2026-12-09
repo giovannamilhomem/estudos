@@ -646,7 +646,8 @@ body:has(.view.larga) .toast { bottom: calc(170px + var(--safe-bottom)); }
 .pz-item.feito { opacity: .6; }
 .pz-item.feito .pz-titulo { text-decoration: line-through; }
 .pz-corpo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; background: transparent; border: 0; text-align: left; padding: 8px 8px 8px 0; font: inherit; color: inherit; cursor: pointer; }
-.pz-emoji { font-size: 22px; flex-shrink: 0; }
+.pz-emoji { font-size: 22px; flex-shrink: 0; display: inline-flex; }
+.pz-ic { display: inline-flex; }
 .pz-titulo { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pz-conta { flex-shrink: 0; font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
 .pz-hoje, .pz-atraso { background: #FDE2DE; color: #A3261A; }
@@ -1062,3 +1063,24 @@ html[data-tema-atual="escuro"] { --nm-bg: #1D1A33; --nm-sa: #0E0C1C; --nm-sb: #2
 .amigo .btn.peq.claro { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
 .sala-pomo { gap: 12px; font-size: 22px; }
 .sala-pomo b { font-size: 15px; }
+
+/* 1.11: atalhos do Início (Hábitos, Provas e prazos, Revisar) */
+.atalhos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, auto); justify-content: start; gap: 8px; }
+.atalho { display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 40px; padding: 6px 12px; white-space: nowrap; border-radius: 999px; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; box-shadow: 0 1px 0 var(--borda, rgba(30,27,58,.06)); }
+.atalho svg { color: var(--roxo-link); flex-shrink: 0; }
+.atalho span { overflow: hidden; text-overflow: ellipsis; }
+.at-curto { display: none; }
+@media (max-width: 360px) { .atalhos { gap: 6px; } .atalho { padding: 6px 10px; } .at-longo { display: none; } .at-curto { display: inline; } }
+.atalho:active { transform: scale(.97); }
+.atalho-num { font-size: 12px; font-weight: 800; background: var(--roxo-claro); color: var(--roxo-escuro); border-radius: 999px; padding: 1px 7px; }
+/* ícones de linha dentro de botões e textos (no lugar dos emojis) */
+.btn-ic { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.bloco.btn-ic, .btn.bloco:has(> svg) { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.hb-seq { display: inline-flex; vertical-align: -2px; color: #E0662B; margin-right: 2px; }
+.rank-1 { display: inline-flex; color: #D9952F; }
+.sala-pomo-ic { display: inline-flex; color: #E0503D; }
+.resumo-ic svg { display: block; }
+.vc-ic svg { display: block; color: var(--roxo-link); }
+/* ícones do menu ☰ */
+.gaveta-ic { display: inline-flex; opacity: .85; }
+.gaveta-link { font-size: 24px; }

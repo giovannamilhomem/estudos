@@ -122,7 +122,9 @@ function telaLista() {
   if (!lista.length) {
     h +=
       '<div class="card vazio-convite">' +
-      '<span class="vc-ic" aria-hidden="true">📒</span>' +
+      '<span class="vc-ic" aria-hidden="true">' +
+      svg(I.caderno, 28) +
+      '</span>' +
       '<span class="bold">Crie seu primeiro caderno</span>' +
       '<span class="small muted">Dá para digitar, escrever à mão, anexar PDFs, fotos, áudios e montar flashcards e questionários.</span>' +
       '<button class="btn peq" data-c="novo-caderno">+ Novo caderno</button>' +
@@ -286,7 +288,9 @@ function telaCaderno(id) {
   if (!lista.length)
     h +=
       '<div class="card vazio-convite">' +
-      '<span class="vc-ic" aria-hidden="true">✏️</span>' +
+      '<span class="vc-ic" aria-hidden="true">' +
+      svg(I.lapis, 28) +
+      '</span>' +
       '<span class="bold">Escreva a primeira página</span>' +
       '<span class="small muted">Este caderno ainda está vazio. Comece com uma página para digitar; depois dá para juntar folhas de escrever à mão e PDFs.</span>' +
       '<button class="btn peq" data-c="nova-pagina" data-id="' +

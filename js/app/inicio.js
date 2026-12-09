@@ -70,6 +70,42 @@ function botaoComecar() {
     (u ? '<span class="tiny hero-sub">Continua em ' + esc(u.assunto.nome) + '</span>' : '')
   );
 }
+// atalhos do Início (1.11): Hábitos, Provas e prazos e Revisar (só com cartões para hoje)
+function atalhosInicio() {
+  // um atalho: ícone, nome e um número pequeno (opcional)
+  const atalho = (attrs, icone, nome, num) =>
+    '<a class="atalho" ' +
+    attrs +
+    '>' +
+    svg(icone, 18) +
+    '<span>' +
+    nome +
+    '</span>' +
+    (num !== '' && num != null ? '<b class="atalho-num">' + num + '</b>' : '') +
+    '</a>';
+  const hb = hbFeitosHoje();
+  const nCartoes = cartoesParaHoje().length;
+  return (
+    '<nav class="atalhos" aria-label="Atalhos">' +
+    atalho(
+      'href="#planner" data-a="atalho-habitos"',
+      I.habito,
+      'Hábitos',
+      hb.t ? hb.f + '/' + hb.t : ''
+    ) +
+    atalho(
+      'href="#prazos" aria-label="Provas e prazos"',
+      I.prazo,
+      // em telas pequenas (até 360px) aparece só "Prazos", para caber na linha
+      '<span class="at-longo">Provas e prazos</span><span class="at-curto">Prazos</span>',
+      prazosQueVem() || ''
+    ) +
+    (nCartoes
+      ? atalho('href="#revisao" data-a="revisao-abrir"', I.cartoes, 'Revisar', nCartoes)
+      : '') +
+    '</nav>'
+  );
+}
 // a tela Início
 function telaInicio() {
   const hoje = diaKey();
@@ -100,12 +136,11 @@ function telaInicio() {
     '</span><span class="pill roxo">Nv ' +
     nv.nivel +
     '</span>' +
-    (amigosOk()
-      ? '<a class="icon-btn" href="#amigos" aria-label="Amigos">' + svg(I.amigos) + '</a>'
-      : '') +
     '<a class="icon-btn" href="#ajustes" aria-label="Ajustes">' +
     svg(I.gear) +
     '</a></div></div>';
+
+  h += atalhosInicio();
 
   if (!S.perfil.nome) {
     h +=
@@ -407,6 +442,11 @@ function lerRascunho() {
 
 // ações dos botões desta parte
 Object.assign(acoes, {
+  // abre o Planner já na aba Hábitos (atalho do Início e do menu ☰)
+  'atalho-habitos': () => {
+    ui.plannerAba = 'habitos';
+    ir('planner');
+  },
   'meta-modo': (el) => modalMeta(el.dataset.v),
   'nova-cat': () => {
     rascunho = {

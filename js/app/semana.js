@@ -104,7 +104,9 @@ function cardResumoInicio() {
     '<div class="card resumo-card"><a href="#semana" data-a="abrir-resumo" data-v="' +
     off +
     '" class="row" style="gap:12px;color:inherit;text-decoration:none;flex:1">' +
-    '<span class="resumo-ic" aria-hidden="true">📊</span>' +
+    '<span class="resumo-ic" aria-hidden="true">' +
+    svg(I.resumo, 22) +
+    '</span>' +
     '<span style="flex:1"><span class="bold">' +
     (off === 0 ? 'Sua semana até agora' : 'Resumo da semana passada') +
     '</span><br><span class="small muted">' +
@@ -334,7 +336,7 @@ async function imagemResumo() {
     ],
     ['Mais estudado', d.topAss ? d.topAss.assunto.nome : '—', d.topAss ? fmtDur(d.topAssSeg) : ''],
     ['Pomodoros', String(d.pomos), d.sessoes + ' sessões'],
-    ['Sequência', sequenciaAtual() + (sequenciaAtual() === 1 ? ' dia' : ' dias'), '🔥'],
+    ['Sequência', sequenciaAtual() + (sequenciaAtual() === 1 ? ' dia' : ' dias'), 'seguidos'],
     ['Tarefas', d.tarefasFeitas + '/' + d.tarefas.length, 'concluídas'],
     ['XP', '+' + d.xp, 'nível ' + nivelDe(resumoXP().xp).nivel]
   ];

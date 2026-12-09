@@ -106,12 +106,14 @@ function renderNav(r) {
   }
   // o menu é montado uma vez só; nas outras vezes só troca a aba ativa, para o fundo poder deslizar
   if (!nav.querySelector('.nav-ind')) {
+    // 1.11: Amigos entrou na barra; Conquistas fica no menu ☰, na barra de nível do Início
+    // e em Estatísticas
     const itens = [
       ['inicio', 'Início', I.home],
       ['planner', 'Planner', I.cal],
       ['cadernos', 'Cadernos', I.caderno],
-      ['stats', 'Estatísticas', I.stats],
-      ['conquistas', 'Conquistas', I.trofeu]
+      ['amigos', 'Amigos', I.amigos],
+      ['stats', 'Estatísticas', I.stats]
     ];
     nav.innerHTML =
       '<div class="marca">' +
@@ -138,9 +140,14 @@ function renderNav(r) {
   }
   // telas que abrem de dentro de uma aba acendem a aba de onde vieram (1.8.3)
   const abaDe =
-    { agendar: 'planner', prazos: 'planner', semana: 'inicio', revisao: 'inicio', sala: 'inicio' }[
-      r
-    ] || r;
+    {
+      agendar: 'planner',
+      prazos: 'planner',
+      semana: 'inicio',
+      revisao: 'inicio',
+      sala: 'amigos',
+      conquistas: 'stats'
+    }[r] || r;
   nav.querySelectorAll('a[data-aba]').forEach((a) => {
     const on = a.dataset.aba === abaDe;
     a.classList.toggle('ativo', on);

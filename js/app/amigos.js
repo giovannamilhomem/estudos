@@ -533,7 +533,9 @@ function telaAmigos() {
   if (!aceitos.length) {
     h +=
       '<div class="card vazio-convite">' +
-      '<span class="vc-ic" aria-hidden="true">👋</span>' +
+      '<span class="vc-ic" aria-hidden="true">' +
+      svg(I.amigos, 28) +
+      '</span>' +
       '<span class="bold">Chame alguém para estudar junto</span>' +
       '<span class="small muted">Mande um pedido pelo @ da pessoa. Quando ela aceitar, aparece aqui o resumo do dia dela e o ranking da semana.</span>' +
       '<button class="btn peq" data-a="focar-amigo">+ Adicionar amigo</button>' +
@@ -555,7 +557,9 @@ function telaAmigos() {
             '<div class="rank' +
             (l.eu ? ' eu' : '') +
             '"><span class="pos">' +
-            (i === 0 && l.seg > 0 ? '🏆' : i + 1) +
+            (i === 0 && l.seg > 0
+              ? '<span class="rank-1">' + svg(I.trofeu, 18) + '</span>'
+              : i + 1) +
             '</span><span class="rank-nome">' +
             esc(l.nome) +
             '</span><span class="rank-barra"><span style="width:' +

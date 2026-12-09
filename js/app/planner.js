@@ -13,7 +13,9 @@ function telaPlanner() {
   const pzAbertos = (S.prazos || []).filter((p) => !p.feito && p.data >= hoje).length;
   let h =
     '<div class="row between"><h1>Planner</h1>' +
-    '<a class="btn peq claro" href="#prazos">📝 Provas e prazos' +
+    '<a class="btn peq claro btn-ic" href="#prazos">' +
+    svg(I.prazo, 16) +
+    'Provas e prazos' +
     (pzAbertos ? ' · ' + pzAbertos : '') +
     '</a></div>';
   const abaHb = ui.plannerAba === 'habitos';
@@ -271,7 +273,9 @@ function telaPlanner() {
               t.id +
               '" aria-label="Devolver para A agendar: ' +
               esc(t.texto) +
-              '">↩ Desagendar</button>'
+              '">' +
+              svg(I.desfazer, 14) +
+              'Desagendar</button>'
             : '') +
           '</span>'
         : '') +

@@ -23,7 +23,9 @@ test('criar categoria e matéria (assunto)', async ({ page }) => {
   await page.fill('[data-form="assunto"] [name="nome"]', 'Português');
   await page.click('[data-form="assunto"] [type="submit"]');
   S = await lerS(page);
-  expect(S.categorias.find((c) => c.id === cat.id).assuntos.map((a) => a.nome)).toEqual(['Português']);
+  expect(S.categorias.find((c) => c.id === cat.id).assuntos.map((a) => a.nome)).toEqual([
+    'Português'
+  ]);
   await expect(page.locator('#view')).toContainText('Português');
 });
 
@@ -114,7 +116,9 @@ test('A agendar: agendar o plano todo', async ({ page }) => {
   await expect(page.locator('#modal-root form')).toBeVisible();
   await page.click('#modal-root form [type="submit"]');
   const S = await lerS(page);
-  const datas = ['plano-demo-2', 'plano-demo-3'].map((id) => S.tarefas.find((x) => x.id === id).data);
+  const datas = ['plano-demo-2', 'plano-demo-3'].map(
+    (id) => S.tarefas.find((x) => x.id === id).data
+  );
   datas.forEach((d) => expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/));
   // continuam marcadas como parte do plano
   expect(S.tarefas.find((x) => x.id === 'plano-demo-2').aAgendar).toBe(true);
@@ -153,7 +157,10 @@ test('Hábitos: criar, marcar hoje e ver o ano', async ({ page }) => {
 test('Cadernos: texto, código, Rodar e exportar Markdown', async ({ page }) => {
   await abrirApp(page, 'cadernos');
   await page.click('[data-c="novo-caderno"] >> nth=0');
-  await page.fill('#modal-root [data-rasc="nome"], #modal-root input[name="nome"], #modal-root input', 'Biologia');
+  await page.fill(
+    '#modal-root [data-rasc="nome"], #modal-root input[name="nome"], #modal-root input',
+    'Biologia'
+  );
   await page.click('[data-c="salvar-capa"]');
   await expect(page).toHaveURL(/#caderno-/);
   await page.click('[data-c="nova-pagina"][data-tipo="texto"] >> nth=0');
@@ -185,7 +192,10 @@ test('Cadernos: texto, código, Rodar e exportar Markdown', async ({ page }) => 
   // exportar em Markdown baixa um arquivo .md
   await page.click('[data-c="exportar-pagina"]');
   await page.click('[data-c="exp-formato"][data-v="md"]');
-  const [baixado] = await Promise.all([page.waitForEvent('download'), page.click('[data-c="exp-ir"]')]);
+  const [baixado] = await Promise.all([
+    page.waitForEvent('download'),
+    page.click('[data-c="exp-ir"]')
+  ]);
   expect(baixado.suggestedFilename()).toMatch(/\.md$/);
   const fs = require('fs');
   const md = fs.readFileSync(await baixado.path(), 'utf8');
@@ -280,17 +290,21 @@ async function criarCadernoComCartoes(page, nome, cartoes) {
 test('Revisão do dia: cartão no Início, filtro, respostas e resumo', async ({ page }) => {
   await abrirApp(page, 'inicio');
   // sem cartões, o Início não mostra o cartão da revisão
-  await expect(page.locator('[data-a="revisao-abrir"]')).toHaveCount(0);
+  await expect(page.locator('#view .card[data-a="revisao-abrir"]')).toHaveCount(0);
   await criarCadernoComCartoes(page, 'Inglês', [
     ['dog', 'cachorro'],
     ['cat', 'gato']
   ]);
   await criarCadernoComCartoes(page, 'Química', [['H2O', 'água']]);
   await irPara(page, 'inicio');
-  await expect(page.locator('[data-a="revisao-abrir"]')).toHaveText(/3\s*cartões para revisar hoje/);
+  await expect(page.locator('#view .card[data-a="revisao-abrir"]')).toHaveText(
+    /3\s*cartões para revisar hoje/
+  );
+  // o atalho "Revisar" no topo do Início mostra o mesmo número (1.11)
+  await expect(page.locator('.atalhos [data-a="revisao-abrir"]')).toContainText('3');
 
   // abre a revisão e filtra pelo caderno Inglês
-  await page.click('[data-a="revisao-abrir"]');
+  await page.click('#view .card[data-a="revisao-abrir"]');
   await expect(page).toHaveURL(/#revisao$/);
   await expect(page.locator('[data-input="revisao-caderno"] option')).toHaveCount(3);
   expect(await semRolagemLateral(page)).toBe(true);
@@ -318,15 +332,17 @@ test('Revisão do dia: cartão no Início, filtro, respostas e resumo', async ({
   // voltar ao Início: agora é 1 cartão
   await page.click('[data-a="revisao-voltar"]');
   await expect(page).toHaveURL(/#inicio$/);
-  await expect(page.locator('[data-a="revisao-abrir"]')).toHaveText(/1\s*cartão para revisar hoje/);
+  await expect(page.locator('#view .card[data-a="revisao-abrir"]')).toHaveText(
+    /1\s*cartão para revisar hoje/
+  );
 
   // revisar o último (de todos os cadernos) e o cartão some do Início
-  await page.click('[data-a="revisao-abrir"]');
+  await page.click('#view .card[data-a="revisao-abrir"]');
   await page.click('[data-a="revisao-virar"]');
   await page.click('[data-a="revisao-resp"][data-v="dificil"]');
   await expect(page.locator('#view')).toContainText('Gabaritou!');
   await page.click('[data-a="revisao-voltar"]');
-  await expect(page.locator('[data-a="revisao-abrir"]')).toHaveCount(0);
+  await expect(page.locator('#view .card[data-a="revisao-abrir"]')).toHaveCount(0);
 });
 
 test('Cadernos: escrita à mão (um traço na folha)', async ({ page }) => {
@@ -339,7 +355,8 @@ test('Cadernos: escrita à mão (um traço na folha)', async ({ page }) => {
   await expect(canvas).toBeVisible();
   await canvas.scrollIntoViewIfNeeded();
   const caixa = await canvas.boundingBox();
-  const x = caixa.x + 40, y = caixa.y + 60;
+  const x = caixa.x + 40,
+    y = caixa.y + 60;
   await page.mouse.move(x, y);
   await page.mouse.down();
   for (let i = 1; i <= 10; i++) await page.mouse.move(x + i * 12, y + i * 6);
@@ -372,7 +389,9 @@ test('Modo escuro: o interruptor troca o tema e lembra a escolha', async ({ page
   const antes = await page.evaluate(() => document.documentElement.dataset.temaAtual);
   await page.locator('[data-input="tema-sw"]').evaluate((el) => el.click());
   // o tema troca depois da animação do interruptor (um pouquinho depois)
-  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.temaAtual)).not.toBe(antes);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.dataset.temaAtual))
+    .not.toBe(antes);
   const depois = await page.evaluate(() => document.documentElement.dataset.temaAtual);
   await page.reload();
   await page.waitForSelector('#view > *');
@@ -388,14 +407,52 @@ test('Prazos: criar uma prova', async ({ page }) => {
   expect(S.prazos.some((p) => p.titulo === 'Prova de Física')).toBe(true);
 });
 
+test('Menu e atalhos: Amigos na barra, atalhos do Início e menu ☰ com ícones', async ({
+  page
+}) => {
+  await abrirApp(page, 'inicio');
+  // a barra tem Amigos (e não mais Conquistas)
+  await expect(page.locator('#nav a[data-aba]')).toHaveText([
+    'Início',
+    'Planner',
+    'Cadernos',
+    'Amigos',
+    'Estatísticas'
+  ]);
+  // atalho Hábitos: abre o Planner já na aba Hábitos (0 de 2 completos hoje)
+  await expect(page.locator('.atalhos .atalho >> nth=0')).toContainText('Hábitos');
+  await expect(page.locator('.atalhos .atalho >> nth=0')).toContainText('0/2');
+  await page.click('.atalhos [data-a="atalho-habitos"]');
+  await expect(page).toHaveURL(/#planner$/);
+  await expect(page.locator('[data-a="planner-aba"][data-v="habitos"]')).toHaveClass(/on/);
+  // Conquistas pelas Estatísticas, com a aba Estatísticas acesa
+  await page.goto('index.html#stats');
+  await page.click('a[href="#conquistas"]');
+  await expect(page).toHaveURL(/#conquistas$/);
+  await expect(page.locator('#nav a.ativo')).toHaveText('Estatísticas');
+  // menu ☰: 11 telas, cada uma com ícone
+  await page.goto('index.html#inicio');
+  // no PC o botão ☰ fica escondido (o menu lateral já aparece); abre a gaveta direto
+  await page.evaluate(() => abrirMenu());
+  await expect(page.locator('.gaveta-link')).toHaveCount(11);
+  await expect(page.locator('.gaveta-link .gaveta-ic svg')).toHaveCount(11);
+  expect(await semRolagemLateral(page)).toBe(true);
+  await page.click('.gaveta-link[href="#prazos"]');
+  await expect(page).toHaveURL(/#prazos$/);
+});
+
 test('Menu: esconder e mostrar no PC', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'só no PC');
   await abrirApp(page, 'inicio');
   await page.click('[data-a="menu-recolher"]');
-  expect(await page.evaluate(() => document.documentElement.classList.contains('menu-recolhido'))).toBe(true);
+  expect(
+    await page.evaluate(() => document.documentElement.classList.contains('menu-recolhido'))
+  ).toBe(true);
   await expect(page.locator('#nav')).toBeHidden();
   await page.click('#gaveta-flut');
   await page.click('[data-a="menu-mostrar"]');
-  expect(await page.evaluate(() => document.documentElement.classList.contains('menu-recolhido'))).toBe(false);
+  expect(
+    await page.evaluate(() => document.documentElement.classList.contains('menu-recolhido'))
+  ).toBe(false);
   await expect(page.locator('#nav')).toBeVisible();
 });

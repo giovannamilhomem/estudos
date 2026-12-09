@@ -593,14 +593,17 @@ function textoPomoSala() {
 function painelPomoSala() {
   if (pomoJunto())
     return (
-      '<div class="card row sala-pomo"><span aria-hidden="true">🍅</span>' +
+      '<div class="card row sala-pomo"><span class="sala-pomo-ic" aria-hidden="true">' +
+      svg(I.tomate, 22) +
+      '</span>' +
       '<span style="flex:1"><b>Pomodoro junto</b><br><span class="small" data-sala-pomo>' +
       textoPomoSala() +
       '</span></span></div>'
     );
   const doOutro = SALA.outro && SALA.outro.pomo;
   return (
-    '<button class="btn bloco amarelo" data-a="sala-pomo">🍅 ' +
+    '<button class="btn bloco amarelo btn-ic" data-a="sala-pomo">' +
+    svg(I.tomate, 18) +
     (doOutro ? 'Entrar no pomodoro de ' + esc(nomeAmigo(SALA.atual.outro)) : 'Pomodoro junto') +
     '</button>'
   );

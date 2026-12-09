@@ -265,7 +265,9 @@ function telaHabitos() {
       '</button>' +
       '<div class="row between"><span class="small muted">' +
       (seq.n
-        ? '🔥 ' +
+        ? '<span class="hb-seq">' +
+          svg(I.flame, 14) +
+          '</span>' +
           seq.n +
           ' ' +
           seq.un +

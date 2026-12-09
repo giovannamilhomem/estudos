@@ -265,7 +265,13 @@ function statsSemana() {
   h +=
     '<button class="btn bloco claro" data-a="abrir-resumo" data-v="' +
     ui.statsSemana +
-    '">📊 Ver o resumo desta semana</button>';
+    '">' +
+    svg(I.resumo, 18) +
+    'Ver o resumo desta semana</button>' +
+    // 1.11: Conquistas saiu da barra do menu; daqui também se chega lá
+    '<a class="btn bloco contorno btn-ic" href="#conquistas">' +
+    svg(I.trofeu, 18) +
+    'Ver conquistas</a>';
   return h;
 }
 // aba Mês

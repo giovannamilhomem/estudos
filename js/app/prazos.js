@@ -5,15 +5,20 @@
 // =====================================================================
 
 const TIPOS_PRAZO = [
-  ['prova', 'Prova', '📝', '#C2412F'],
-  ['trabalho', 'Trabalho acadêmico', '📄', '#5B4BDB'],
-  ['projeto', 'Projeto', '🛠️', '#138A6E'],
-  ['casa', 'Tarefa de casa', '🏠', '#E08A00'],
-  ['apresentacao', 'Apresentação', '🎤', '#C2417A'],
-  ['entrega', 'Entrega', '📦', '#2F6FB5'],
-  ['outro', 'Outro', '📌', '#6B6880']
+  ['prova', 'Prova', 'lapis', '#C2412F'],
+  ['trabalho', 'Trabalho acadêmico', 'documento', '#5B4BDB'],
+  ['projeto', 'Projeto', 'ferramenta', '#138A6E'],
+  ['casa', 'Tarefa de casa', 'home', '#E08A00'],
+  ['apresentacao', 'Apresentação', 'microfone', '#C2417A'],
+  ['entrega', 'Entrega', 'caixa', '#2F6FB5'],
+  ['outro', 'Outro', 'alfinete', '#6B6880']
 ];
-// informações do tipo de prazo: nome, emoji e cor
+// ícone de linha do tipo, na cor do tipo (1.11: antes era um emoji)
+const iconePrazo = (t, tam) =>
+  '<span class="pz-ic" style="color:' + t[3] + '">' + svg(I[t[2]], tam || 22) + '</span>';
+// quantas provas e prazos ainda vêm (não feitos, de hoje em diante)
+const prazosQueVem = () => (S.prazos || []).filter((p) => !p.feito && p.data >= diaKey()).length;
+// informações do tipo de prazo: nome, ícone (chave de I) e cor
 const tipoPrazo = (k) => TIPOS_PRAZO.find((t) => t[0] === k) || TIPOS_PRAZO[TIPOS_PRAZO.length - 1];
 // quantos dias faltam até a data
 const diasAte = (k) => Math.round((keyParaData(k) - keyParaData(diaKey())) / 86400000);
@@ -65,7 +70,7 @@ function linhaPrazo(p, compacta) {
     '<button class="pz-corpo" data-a="prazo-editar" data-id="' +
     p.id +
     '"><span class="pz-emoji" aria-hidden="true">' +
-    t[2] +
+    iconePrazo(t) +
     '</span><span style="flex:1;min-width:0"><span class="pz-titulo">' +
     esc(p.titulo) +
     '</span>' +
@@ -185,7 +190,7 @@ function modalPrazo(id, dataPadrao) {
           '" data-a="prazo-tipo" data-v="' +
           t[0] +
           '"><span aria-hidden="true">' +
-          t[2] +
+          svg(I[t[2]], 16) +
           '</span>' +
           t[1] +
           '</button>'
@@ -279,8 +284,6 @@ function checarPrazos() {
     S.avisos.prazos[k] = hoje;
     const t = tipoPrazo(p.tipo);
     const msg =
-      t[2] +
-      ' ' +
       p.titulo +
       ': ' +
       (d === 0

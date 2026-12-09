@@ -59,33 +59,42 @@ document.body.appendChild(gaveta);
 // abre o menu lateral (gaveta)
 function abrirMenu() {
   const r = rota();
-  const pz = (S.prazos || []).filter((p) => !p.feito && p.data >= diaKey()).length;
+  // a tela aberta agora (o Planner na aba Hábitos conta como "Hábitos")
+  const aqui = r === 'planner' && ui.plannerAba === 'habitos' ? 'habitos' : r;
+  const nCartoes = cartoesParaHoje().length;
+  // [chave, nome, ícone, número (opcional), endereço, ação (opcional)]
+  // 1.11: um ícone de linha antes de cada nome, Hábitos e Revisar com entrada própria
   const itens = [
-    ['inicio', 'Início'],
-    ['planner', 'Planner'],
-    ['cadernos', 'Cadernos'],
-    ['stats', 'Estatísticas'],
-    ['conquistas', 'Conquistas'],
-    ['prazos', 'Provas e prazos', pz || ''],
-    ['semana', 'Resumo da semana']
-  ]
-    .concat(amigosOk() ? [['amigos', 'Amigos']] : [])
-    .concat([['ajustes', 'Ajustes']]);
+    ['inicio', 'Início', I.home],
+    ['planner', 'Planner', I.cal],
+    ['habitos', 'Hábitos', I.habito, '', 'planner', 'atalho-habitos'],
+    ['prazos', 'Provas e prazos', I.prazo, prazosQueVem() || ''],
+    ['cadernos', 'Cadernos', I.caderno],
+    ['revisao', 'Revisar flashcards', I.cartoes, nCartoes || '', 'revisao', 'revisao-abrir'],
+    ['amigos', 'Amigos', I.amigos],
+    ['stats', 'Estatísticas', I.stats],
+    ['conquistas', 'Conquistas', I.trofeu],
+    ['semana', 'Resumo da semana', I.resumo],
+    ['ajustes', 'Ajustes', I.gear]
+  ];
   gaveta.querySelector('.gaveta-lista').innerHTML = itens
     .map(
       (x, i) =>
         '<li class="gaveta-item" style="--i:' +
         i +
         '"><span class="gaveta-sobe"><a class="gaveta-link' +
-        (r === x[0] ? ' atual' : '') +
+        (aqui === x[0] ? ' atual' : '') +
         '" href="#' +
-        x[0] +
+        (x[4] || x[0]) +
         '"' +
-        (r === x[0] ? ' aria-current="page"' : '') +
-        '><span class="gaveta-txt">' +
+        (x[5] ? ' data-a="' + x[5] + '"' : '') +
+        (aqui === x[0] ? ' aria-current="page"' : '') +
+        '><span class="gaveta-ic" aria-hidden="true">' +
+        svg(x[2], 22) +
+        '</span><span class="gaveta-txt">' +
         x[1] +
         '</span>' +
-        (x[2] ? '<span class="gaveta-num">' + x[2] + '</span>' : '') +
+        (x[3] ? '<span class="gaveta-num">' + x[3] + '</span>' : '') +
         '</a></span></li>'
     )
     .join('');

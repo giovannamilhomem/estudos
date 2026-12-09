@@ -133,7 +133,7 @@ document.addEventListener('change', (e) => {
       p.atualizadoEm = Date.now();
       salvar();
       setTimeout(render, 260);
-      if (p.feito) toast('Feito! ' + tipoPrazo(p.tipo)[2] + ' ' + p.titulo);
+      if (p.feito) toast('Feito! ' + p.titulo);
     }
   } else if (tipo === 'tarefa') {
     const t = S.tarefas.find((x) => x.id === el.dataset.id);
