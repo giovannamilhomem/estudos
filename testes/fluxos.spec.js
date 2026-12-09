@@ -441,6 +441,28 @@ test('Menu e atalhos: Amigos na barra, atalhos do Início e menu ☰ com ícones
   await expect(page).toHaveURL(/#prazos$/);
 });
 
+test('Início: nível no cartão roxo, aviso discreto que some e duas colunas no PC', async ({
+  page
+}, info) => {
+  await abrirApp(page, 'inicio');
+  // o nível fica dentro do cartão roxo, junto do "Estudado hoje"
+  await expect(page.locator('.hero-junto .hero-nivel')).toContainText('Nível 3');
+  await expect(page.locator('.hero-junto .hero-btn')).toBeVisible();
+  // o campo do nome não aparece mais no Início
+  await expect(page.locator('[data-form="nome"]')).toHaveCount(0);
+  // duas colunas só no PC
+  const display = await page.locator('.colunas').evaluate((el) => getComputedStyle(el).display);
+  expect(display).toBe(info.project.name === 'pc' ? 'grid' : 'flex');
+  expect(await semRolagemLateral(page)).toBe(true);
+  // o aviso do resumo da semana some depois de aberto
+  const aviso = page.locator('.aviso-fino [data-a="abrir-resumo"]');
+  await expect(aviso).toContainText('Semana passada');
+  await aviso.click();
+  await expect(page).toHaveURL(/#semana$/);
+  await page.goto('index.html#inicio');
+  await expect(page.locator('.aviso-fino')).toHaveCount(0);
+});
+
 test('Menu: esconder e mostrar no PC', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'só no PC');
   await abrirApp(page, 'inicio');

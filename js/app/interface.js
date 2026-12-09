@@ -201,9 +201,19 @@ function render() {
   if (r === 'timer' && !S.atual && !S.pendente) r = 'timer';
   document.body.classList.toggle('escuro', r === 'timer' || r === 'encerrar');
   renderNav(r);
+  // abrir Ajustes conta como ter visto o aviso "Seus dados estão só neste aparelho" (1.11)
+  if (r === 'ajustes' && !SYNC_ATIVO && !S.avisos.localFechado) {
+    S.avisos.localFechado = true;
+    gravarLocal();
+  }
   const pag = r === 'cadernos' && rotaParam().indexOf('pagina-') === 0;
+  // 1.11: Início e Planner (dia a dia) ganham duas colunas em telas largas (classe "dupla")
+  const dupla = r === 'inicio' || (r === 'planner' && ui.plannerAba !== 'habitos');
   view().className =
-    'view' + (r === 'timer' || r === 'encerrar' ? ' full' : '') + (pag ? ' larga' : '');
+    'view' +
+    (r === 'timer' || r === 'encerrar' ? ' full' : '') +
+    (pag ? ' larga' : '') +
+    (dupla ? ' dupla' : '');
   const telas = {
     inicio: telaInicio,
     timer: telaTimer,

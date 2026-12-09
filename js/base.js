@@ -15,6 +15,13 @@ const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 // ---------- textos ----------
 
 // "escapa" um texto para pôr dentro do HTML sem virar código (ex.: < vira &lt;)
+// duas colunas (1.11): no celular uma embaixo da outra; em telas largas, lado a lado (CSS .colunas)
+const duasColunas = (esq, dir) =>
+  '<div class="colunas"><div class="coluna">' +
+  esq +
+  '</div><div class="coluna">' +
+  dir +
+  '</div></div>';
 const esc = (s) =>
   String(s == null ? '' : s).replace(
     /[&<>"']/g,

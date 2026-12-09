@@ -100,28 +100,16 @@ function cardResumoInicio() {
   if (S.avisos.resumoFechado === diaKey(seg)) return '';
   const d = dadosSemana(seg);
   if (!d.total && off === 0) return '';
-  return (
-    '<div class="card resumo-card"><a href="#semana" data-a="abrir-resumo" data-v="' +
-    off +
-    '" class="row" style="gap:12px;color:inherit;text-decoration:none;flex:1">' +
-    '<span class="resumo-ic" aria-hidden="true">' +
-    svg(I.resumo, 22) +
-    '</span>' +
-    '<span style="flex:1"><span class="bold">' +
-    (off === 0 ? 'Sua semana até agora' : 'Resumo da semana passada') +
-    '</span><br><span class="small muted">' +
-    fmtDur(d.total) +
-    ' estudados · ' +
-    d.diasEstudo +
-    (d.diasEstudo === 1 ? ' dia' : ' dias') +
-    '</span></span>' +
-    svg(I.chevR, 18) +
-    '</a>' +
-    '<button class="icon-btn" style="width:32px;height:32px;background:transparent" data-a="fechar-resumo" data-k="' +
-    diaKey(seg) +
-    '" aria-label="Fechar resumo">' +
-    svg(I.x, 16) +
-    '</button></div>'
+  // 1.11: aviso discreto; some ao fechar ou depois de aberto (volta na semana seguinte)
+  return avisoDiscreto(
+    I.resumo,
+    (off === 0 ? 'Sua semana até agora: ' : 'Semana passada: ') +
+      fmtDur(d.total) +
+      ' em ' +
+      d.diasEstudo +
+      (d.diasEstudo === 1 ? ' dia' : ' dias'),
+    'href="#semana" data-a="abrir-resumo" data-v="' + off + '" data-k="' + diaKey(seg) + '"',
+    'data-a="fechar-resumo" data-k="' + diaKey(seg) + '" aria-label="Fechar resumo"'
   );
 }
 // a tela Resumo da semana
@@ -403,6 +391,11 @@ async function imagemResumo() {
 Object.assign(acoes, {
   'abrir-resumo': (el) => {
     ui.resumoOff = Number(el.dataset.v) || 0;
+    // aberto pelo aviso do Início: depois de visto, o aviso some
+    if (el.dataset.k) {
+      S.avisos.resumoFechado = el.dataset.k;
+      salvar();
+    }
     ir('semana');
   },
   'fechar-resumo': (el) => {

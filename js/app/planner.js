@@ -30,6 +30,8 @@ function telaPlanner() {
     abaHb +
     '">Hábitos</button></div>';
   if (abaHb) return h + telaHabitos();
+  const topo = h;
+  h = '';
   const nAg = S.tarefas.filter(semAgenda).length;
   if (nAg) {
     const nPl = new Set(S.tarefas.filter(semAgenda).map((t) => (planoDaTarefa(t) || {}).base)).size;
@@ -181,8 +183,9 @@ function telaPlanner() {
   });
   if (!S.categorias.length) h += '<div class="small muted">Crie categorias no Início.</div>';
   h += '</div>';
+  const esq = h;
 
-  h +=
+  h =
     '<div class="card col" style="gap:2px"><div class="bold" style="padding-bottom:6px">Para estudar ' +
     (dia === hoje
       ? 'hoje'
@@ -335,7 +338,7 @@ function telaPlanner() {
     dia +
     '">+ Prova ou prazo</button></div></form></div>';
   h += cartaoPlanos();
-  return h;
+  return topo + duasColunas(esq, h);
 }
 // leva o Planner até o dia (semana certa e dia selecionado)
 function irParaDia(k) {

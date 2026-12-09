@@ -106,6 +106,24 @@ function atalhosInicio() {
     '</nav>'
   );
 }
+// aviso discreto: uma linha fina com ícone, texto, setinha e X (1.11)
+function avisoDiscreto(icone, texto, attrsLink, attrsFechar) {
+  return (
+    '<div class="aviso-fino"><a class="aviso-fino-link" ' +
+    attrsLink +
+    '>' +
+    svg(icone, 16) +
+    '<span>' +
+    texto +
+    '</span>' +
+    svg(I.chevR, 14) +
+    '</a><button type="button" class="aviso-fino-x" ' +
+    attrsFechar +
+    '>' +
+    svg(I.x, 14) +
+    '</button></div>'
+  );
+}
 // a tela Início
 function telaInicio() {
   const hoje = diaKey();
@@ -141,25 +159,10 @@ function telaInicio() {
     '</a></div></div>';
 
   h += atalhosInicio();
+  const topo = h;
+  h = '';
 
-  if (!S.perfil.nome) {
-    h +=
-      '<form class="card col" data-form="nome">' +
-      '<label class="campo">Como você quer ser chamada?<input name="nome" autocomplete="given-name" placeholder="Seu nome ou apelido" required>' +
-      '</label>' +
-      '<button class="btn peq" type="submit" style="align-self:flex-start">Salvar</button>' +
-      '</form>';
-  }
-
-  if (!SYNC_ATIVO && !S.avisos.localFechado) {
-    h +=
-      '<div class="aviso">' +
-      '<span style="flex:1">Seus dados estão salvos só neste aparelho. <a class="link" href="#ajustes">Como sincronizar</a>' +
-      '</span>' +
-      '<button class="icon-btn" style="width:32px;height:32px;background:transparent" data-a="fechar-aviso-local" aria-label="Fechar aviso">' +
-      svg(I.x, 16) +
-      '</button></div>';
-  }
+  // 1.11: o nome é pedido em Ajustes (o campo saiu daqui)
 
   if (S.atual) {
     const info = acharAssunto(S.atual.assuntoId);
@@ -185,25 +188,10 @@ function telaInicio() {
       '</a>';
   }
 
-  h +=
-    '<a href="#conquistas" class="card col" style="gap:6px">' +
-    '<div class="row between small"><span class="bold">Nível ' +
-    nv.nivel +
-    ' · ' +
-    nv.titulo +
-    '</span><span class="muted">' +
-    nv.atual +
-    ' / ' +
-    nv.prox +
-    ' XP</span></div><div class="barra"><div style="width:' +
-    ((100 * nv.atual) / nv.prox).toFixed(1) +
-    '%"></div></div></a>';
-  h += cardConvitesSala();
-  h += cardAmigosInicio();
-
   const faltam = Math.max(0, meta - totalHoje);
+  // 1.11: "Estudado hoje" e o nível num cartão só
   h +=
-    '<div class="hero"><span id="anel-hoje">' +
+    '<div class="hero hero-junto"><div class="hero"><span id="anel-hoje">' +
     anel(meta ? totalHoje / meta : 0, 80, ['#7D70E6', '#FFC46B']) +
     '</span><div class="col" style="gap:2px">' +
     '<div class="small muted">Estudado hoje</div>' +
@@ -215,7 +203,21 @@ function telaInicio() {
       : 'Sem meta hoje') +
     '</div>' +
     botaoComecar() +
-    '</div></div>';
+    '</div></div>' +
+    '<a href="#conquistas" class="hero-nivel"><span class="row between tiny">' +
+    '<span class="bold">Nível ' +
+    nv.nivel +
+    ' · ' +
+    esc(nv.titulo) +
+    '</span><span>' +
+    nv.atual +
+    ' / ' +
+    nv.prox +
+    ' XP</span></span><span class="barra"><span style="width:' +
+    ((100 * nv.atual) / nv.prox).toFixed(1) +
+    '%"></span></span></a></div>';
+  h += cardConvitesSala();
+  h += cardAmigosInicio();
   h += cardPrazosInicio();
 
   const tarefasHoje = S.tarefas.filter(
@@ -241,8 +243,17 @@ function telaInicio() {
   }
 
   h += cardRevisaoInicio();
+  // avisos discretos (1.11): somem ao fechar ou depois de vistos
+  if (!SYNC_ATIVO && !S.avisos.localFechado)
+    h += avisoDiscreto(
+      I.cloud,
+      'Seus dados estão só neste aparelho',
+      'href="#ajustes"',
+      'data-a="fechar-aviso-local" aria-label="Fechar aviso"'
+    );
   h += cardResumoInicio();
-  h +=
+  const esq = h;
+  h =
     '<div class="row between" style="align-items:baseline">' +
     '<h2>Suas categorias</h2>' +
     '<button class="link" data-a="nova-cat">+ Nova</button></div>';
@@ -300,7 +311,7 @@ function telaInicio() {
       c.id +
       '">+ Assunto</button></div>';
   });
-  return h;
+  return topo + duasColunas(esq, h);
 }
 
 // ---------- janelas: categoria, assunto e meta do dia ----------
