@@ -35,6 +35,7 @@ JavaScript puro, sem framework e sem etapa de build. É um PWA instalável.
 | `sw.js` | Service worker com estratégia network-first; a lista `ARQUIVOS` tem todos os arquivos de `js/` |
 | `config.js` | URL do Supabase e publishable key |
 | `supabase.sql`, `supabase-amigos.sql` | Tabelas, RLS e funções (amigos, resumos, reações) |
+| `supabase-sala.sql` | Sala de estudo em dupla (1.10): tabela `salas` (convites: pendente, aceita, recusada, encerrada; expiram em 1 h), funções `na_sala` e `pode_usar_canal`, e RLS em `realtime.messages` para os canais privados `sala:<id>` (presence e broadcast), só entre amigos (`e_amigo`) |
 | `supabase-push.sql`, `supabase/functions/lembretes/index.ts` | Lembretes push: inscrições dos aparelhos, pg_cron a cada 15 min e a Edge Function que manda os avisos (web-push com VAPID; a chave privada e o `CRON_SEGREDO` ficam só nos Secrets do Supabase e em `../chaves-push-NAO-SUBIR.txt`, nunca no repositório) |
 | `lib/` | pdf.js, highlight.js e html2canvas (este último gera o PDF no iPhone), com as licenças |
 | `testes/` | Testes com Playwright: `fluxos.spec.js` (usa o app de verdade), `telas.spec.js` (compara o HTML das telas com as "fotos" em `telas.spec.js-snapshots/`), `apoio.js` (dados de exemplo, relógio fixo em 08/12/2026) e `servidor.js` |
