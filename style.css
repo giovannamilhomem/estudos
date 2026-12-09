@@ -46,6 +46,7 @@
   --toast-bg: #ECEAF7; --toast-tx: #1E1B3A; --sombra: rgba(0,0,0,.4);
 }
 :root[data-tema-atual="escuro"] .pill.verde { background: #15352A; color: #7FE0C0; }
+:root[data-tema-atual="escuro"] .pill.vermelho { color: #FFB3A8; }
 :root[data-tema-atual="escuro"] .pill.rosa { background: #3A1B2B; color: #FF9AC4; }
 :root[data-tema-atual="escuro"] .modal-fundo { background: rgba(0,0,0,.6); }
 /* a etiqueta da capa é sempre branca: usa as tintas escuras também no modo escuro (1.7.1) */
@@ -178,6 +179,7 @@ h2 { font-size: 18px; }
 .pill.amarelo { background: var(--amarelo-claro); color: var(--amarelo-texto); }
 .pill.roxo { background: var(--roxo-claro); color: var(--roxo-escuro); }
 .pill.verde { background: #DDF3EC; color: #0E6B55; }
+.pill.vermelho { background: var(--vermelho-claro); color: #8A2A1E; }
 
 .barra { height: 8px; background: var(--roxo-claro); border-radius: 999px; overflow: hidden; }
 .barra > div { height: 100%; background: var(--roxo); border-radius: 999px; }

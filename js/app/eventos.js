@@ -36,6 +36,12 @@ document.addEventListener('change', (e) => {
     el = { value: sel[0].value + ':' + sel[1].value, dataset: w.dataset, checked: false };
     tipo = w.dataset.hora24;
   }
+  // filtro por caderno na revisão do dia: começa de novo só com aquele caderno
+  if (tipo === 'revisao-caderno') {
+    comecarRevisaoDia(el.value);
+    render();
+    return;
+  }
   if (tipo === 'tema-sw') {
     const escuro = el.checked;
     try {

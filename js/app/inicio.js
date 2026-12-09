@@ -204,6 +204,7 @@ function telaInicio() {
       '</a>';
   }
 
+  h += cardRevisaoInicio();
   h += cardResumoInicio();
   h +=
     '<div class="row between" style="align-items:baseline">' +

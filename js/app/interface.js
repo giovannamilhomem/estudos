@@ -71,7 +71,8 @@ const ROTAS = [
   'amigos',
   'prazos',
   'semana',
-  'agendar'
+  'agendar',
+  'revisao'
 ];
 // nome da tela atual, pelo endereço (#planner -> "planner")
 function rota() {
@@ -135,7 +136,8 @@ function renderNav(r) {
       '<span>Esconder menu</span></button>';
   }
   // telas que abrem de dentro de uma aba acendem a aba de onde vieram (1.8.3)
-  const abaDe = { agendar: 'planner', prazos: 'planner', semana: 'inicio' }[r] || r;
+  const abaDe =
+    { agendar: 'planner', prazos: 'planner', semana: 'inicio', revisao: 'inicio' }[r] || r;
   nav.querySelectorAll('a[data-aba]').forEach((a) => {
     const on = a.dataset.aba === abaDe;
     a.classList.toggle('ativo', on);
@@ -204,7 +206,8 @@ function render() {
     amigos: telaAmigos,
     prazos: telaPrazos,
     semana: telaSemana,
-    agendar: telaAgendar
+    agendar: telaAgendar,
+    revisao: telaRevisao
   };
   view().innerHTML = telas[r]();
   if (r === 'cadernos' && window.EstudosCadernos) window.EstudosCadernos.depoisDeRender();

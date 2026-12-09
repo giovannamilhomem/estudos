@@ -91,6 +91,8 @@ async function iniciarCadernos(uidUsuario) {
     pronto = true;
     carregando = null;
     if (rota() === 'cadernos') render();
+    // o Início e a revisão mostram os cartões para hoje, que só existem depois de carregar
+    else if (rota() === 'inicio' || rota() === 'revisao') renderSuave();
     sincronizar();
     reenviarArquivos();
   })();

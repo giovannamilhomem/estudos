@@ -261,6 +261,74 @@ test('Cadernos: agenda de revisão dos flashcards', async ({ page }) => {
   ]);
 });
 
+// cria um caderno com uma página de flashcards (cartoes = [[frente, verso], ...])
+async function criarCadernoComCartoes(page, nome, cartoes) {
+  await irPara(page, 'cadernos');
+  await page.click('[data-c="novo-caderno"] >> nth=0');
+  await page.fill('#modal-root input', nome);
+  await page.click('[data-c="salvar-capa"]');
+  await page.click('[data-c="nova-pagina"][data-tipo="texto"] >> nth=0');
+  await page.click('[data-c="inserir"]');
+  await page.click('[data-c="ins"][data-v="flashcards"]');
+  for (let i = 0; i < cartoes.length; i++) {
+    if (i) await page.click('[data-c="fc-add"]');
+    await page.fill('[data-campo="fc-f"] >> nth=' + i, cartoes[i][0]);
+    await page.fill('[data-campo="fc-v"] >> nth=' + i, cartoes[i][1]);
+  }
+}
+
+test('Revisão do dia: cartão no Início, filtro, respostas e resumo', async ({ page }) => {
+  await abrirApp(page, 'inicio');
+  // sem cartões, o Início não mostra o cartão da revisão
+  await expect(page.locator('[data-a="revisao-abrir"]')).toHaveCount(0);
+  await criarCadernoComCartoes(page, 'Inglês', [
+    ['dog', 'cachorro'],
+    ['cat', 'gato']
+  ]);
+  await criarCadernoComCartoes(page, 'Química', [['H2O', 'água']]);
+  await irPara(page, 'inicio');
+  await expect(page.locator('[data-a="revisao-abrir"]')).toHaveText(/3\s*cartões para revisar hoje/);
+
+  // abre a revisão e filtra pelo caderno Inglês
+  await page.click('[data-a="revisao-abrir"]');
+  await expect(page).toHaveURL(/#revisao$/);
+  await expect(page.locator('[data-input="revisao-caderno"] option')).toHaveCount(3);
+  expect(await semRolagemLateral(page)).toBe(true);
+  await page.selectOption('[data-input="revisao-caderno"]', { label: 'Inglês (2)' });
+  await expect(page.locator('#view')).toContainText('1 de 2 · Inglês');
+
+  // as respostas só aparecem depois de virar
+  await expect(page.locator('[data-a="revisao-resp"]')).toHaveCount(0);
+  await page.click('[data-a="revisao-virar"]');
+  await expect(page.locator('.flashcard')).toContainText('cachorro');
+  expect(await semRolagemLateral(page)).toBe(true);
+  await page.click('[data-a="revisao-resp"][data-v="errei"]');
+  await page.click('[data-a="revisao-virar"]');
+  await page.click('[data-a="revisao-resp"][data-v="acertei"]');
+
+  // o resumo
+  await expect(page.locator('#view')).toContainText('1 de 2');
+  await expect(page.locator('#view')).toContainText('Errei 1');
+  await expect(page.locator('#view')).toContainText('Acertei 1');
+  const agenda = await page.evaluate(() =>
+    window.EstudosCadernos.cartoesParaHoje().map((x) => x.cartao.f)
+  );
+  expect(agenda).toEqual(['H2O']); // só sobrou o de Química
+
+  // voltar ao Início: agora é 1 cartão
+  await page.click('[data-a="revisao-voltar"]');
+  await expect(page).toHaveURL(/#inicio$/);
+  await expect(page.locator('[data-a="revisao-abrir"]')).toHaveText(/1\s*cartão para revisar hoje/);
+
+  // revisar o último (de todos os cadernos) e o cartão some do Início
+  await page.click('[data-a="revisao-abrir"]');
+  await page.click('[data-a="revisao-virar"]');
+  await page.click('[data-a="revisao-resp"][data-v="dificil"]');
+  await expect(page.locator('#view')).toContainText('Gabaritou!');
+  await page.click('[data-a="revisao-voltar"]');
+  await expect(page.locator('[data-a="revisao-abrir"]')).toHaveCount(0);
+});
+
 test('Cadernos: escrita à mão (um traço na folha)', async ({ page }) => {
   await abrirApp(page, 'cadernos');
   await page.click('[data-c="novo-caderno"] >> nth=0');

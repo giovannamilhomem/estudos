@@ -60,9 +60,18 @@ function cartoesParaHoje() {
     });
   });
   // quem não tem data vem antes; depois, a data mais antiga
-  return lista.sort((a, b) =>
-    (a.cartao.revisarEm || '').localeCompare(b.cartao.revisarEm || '')
-  );
+  return lista.sort((a, b) => (a.cartao.revisarEm || '').localeCompare(b.cartao.revisarEm || ''));
+}
+
+// responde um cartão da revisão do dia (um item de cartoesParaHoje): muda a agenda e grava a página
+function responderCartao(item, resposta) {
+  const p = paginas.get(item.paginaId);
+  const b = p && (p.blocos || []).find((x) => x.id === item.blocoId);
+  let c = b && b.cards && b.cards[item.i];
+  // se a página mudou nesse meio-tempo (ex.: veio outra versão da nuvem), usa o cartão guardado
+  if (!c || c.f !== item.cartao.f) c = item.cartao;
+  agendarCartao(c, resposta);
+  if (p) gravarPagina(p);
 }
 
 // revisar flashcards
