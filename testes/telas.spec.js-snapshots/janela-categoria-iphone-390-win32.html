@@ -1,0 +1,60 @@
+<div class="modal-fundo" data-fundo="1">
+<div class="modal" role="dialog" aria-modal="true">
+<div class="row between">
+<h2>Editar categoria</h2>
+<button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+</button>
+</div>
+<label class="campo">Nome<input data-rasc="nome" value="Faculdade" placeholder="Ex.: Faculdade">
+</label>
+<div class="campo">Cor<div class="cores">
+<button type="button" class="on" style="background:#5B4BDB" data-a="rasc-cor" data-v="#5B4BDB" aria-label="Roxo" aria-pressed="true">
+</button>
+<button type="button" class="" style="background:#8B7FEA" data-a="rasc-cor" data-v="#8B7FEA" aria-label="Lilás" aria-pressed="false">
+</button>
+<button type="button" class="" style="background:#138A6E" data-a="rasc-cor" data-v="#138A6E" aria-label="Verde" aria-pressed="false">
+</button>
+<button type="button" class="" style="background:#C2417A" data-a="rasc-cor" data-v="#C2417A" aria-label="Rosa" aria-pressed="false">
+</button>
+<button type="button" class="" style="background:#C9612A" data-a="rasc-cor" data-v="#C9612A" aria-label="Laranja" aria-pressed="false">
+</button>
+<button type="button" class="" style="background:#2F6FB5" data-a="rasc-cor" data-v="#2F6FB5" aria-label="Azul" aria-pressed="false">
+</button>
+<button type="button" class="" style="background:#A86F14" data-a="rasc-cor" data-v="#A86F14" aria-label="Mostarda" aria-pressed="false">
+</button>
+<button type="button" class="" style="background:#5F5E5A" data-a="rasc-cor" data-v="#5F5E5A" aria-label="Cinza" aria-pressed="false">
+</button>
+</div>
+</div>
+<div class="campo">Meta semanal (0 = sem meta)<div class="row">
+<input type="number" min="0" max="100" inputmode="numeric" data-rasc="metaH" value="5" aria-label="Horas" style="width:90px"> h <input type="number" min="0" max="59" step="5" inputmode="numeric" data-rasc="metaM" value="0" aria-label="Minutos" style="width:90px"> min</div>
+</div>
+<div class="campo">Assuntos<div class="row">
+<input data-rasc-assunto="0" value="TCC" aria-label="Nome do assunto">
+<button type="button" class="icon-btn" style="background:var(--bg)" data-a="rasc-del-assunto" data-i="0" aria-label="Remover assunto">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+</button>
+</div>
+<div class="row">
+<input data-rasc-assunto="1" value="Estágio" aria-label="Nome do assunto">
+<button type="button" class="icon-btn" style="background:var(--bg)" data-a="rasc-del-assunto" data-i="1" aria-label="Remover assunto">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+</button>
+</div>
+<button type="button" class="link" style="align-self:flex-start" data-a="rasc-add-assunto">+ Adicionar assunto</button>
+</div>
+<button class="btn bloco" data-a="salvar-cat">Salvar</button>
+<button class="btn perigo bloco" data-a="apagar-cat">Apagar categoria</button>
+<div class="tiny muted" style="text-align:center">Apagar não remove o tempo já estudado das estatísticas.</div>
+</div>
+</div>

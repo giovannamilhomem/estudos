@@ -5,7 +5,7 @@ Escreva sempre em **português do Brasil**. Ela está aprendendo a programar: ex
 
 - Site: https://estudos.estudosmil.workers.dev
 - Repositório: github.com/giovannamilhomem/estudos (publicado por um Cloudflare Worker a partir da branch principal)
-- Versão atual: **1.9.0** (constante `VERSAO` em app.js; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
+- Versão atual: **1.9.1** (constante `VERSAO` em `js/app/estado.js`; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
 - Usuários: a Giovanna e o namorado Leonardo (@leonardo), que usam juntos. Ela pensa em divulgar no Reddit.
 
 ## Regras importantes
@@ -17,7 +17,7 @@ Escreva sempre em **português do Brasil**. Ela está aprendendo a programar: ex
   - número do meio (1.x.0): funções novas; o último volta a zero;
   - primeiro número (x.0.0): mudanças enormes, como app nativo, visual totalmente novo ou mudança no formato dos dados.
   Daqui para frente, escolha a versão por essa regra. Uma versão já publicada não muda: o que vier depois vai na próxima.
-- Ao mudar de versão, atualize as três coisas juntas: `VERSAO` em app.js, `version.json` e o nome do cache em `sw.js`. Isso faz aparecer o aviso "Nova versão — Atualizar" para quem já usa (só aparece quando a versão remota é maior que a local).
+- Ao mudar de versão, atualize as três coisas juntas: `VERSAO` em `js/app/estado.js`, `version.json` e o nome do cache em `sw.js`. Isso faz aparecer o aviso "Nova versão — Atualizar" para quem já usa (só aparece quando a versão remota é maior que a local).
 - Componentes visuais vindos do Uiverse.io levam o crédito do autor num comentário no código.
 - Tudo precisa funcionar no iPhone (larguras de 320 a 390px, sem rolagem lateral), no modo claro e no escuro.
 
@@ -27,27 +27,36 @@ JavaScript puro, sem framework e sem etapa de build. É um PWA instalável.
 
 | Arquivo | O que tem |
 |---|---|
-| `index.html` | Casca da página; script inline que aplica o tema antes de desenhar |
-| `app.js` | Estado, timer e pomodoro, telas (Início, Planner, Estatísticas, Conquistas, Ajustes, Amigos, Prazos, Resumo da semana), hábitos, sincronização, amigos, tema |
-| `cadernos.js` | Cadernos e páginas: blocos de texto, escrita à mão (canvas, S-Pen, laço, zoom até 8x), PDFs, mapa mental, flashcards, exportar para PDF e Markdown |
+| `index.html` | Casca da página; script inline que aplica o tema antes de desenhar; no fim, a lista dos `<script>` em ordem |
+| `js/base.js` | Ferramentas usadas por todos (`$`, `$$`, `esc`, `uid`, `pad`, `clamp`, datas, `fmtDur`, `svg`, `CK_SVG`) e o objeto `acoes` |
+| `js/cadernos/` | Cadernos e páginas, em 14 arquivos: `constantes` (ícones, capas, linguagens, `acoesCaderno`), `banco` (IndexedDB), `sincronizacao`, `telas`, `codigo` (editor, Ver a página, Rodar), `texto-seguro` (`limparHTML` e cores), `mapa-mental`, `exportar` (PDF e Markdown), `escrita-a-mao` (canvas, S-Pen, laço, zoom até 8x), `pdfs`, `janelas`, `flashcards`, `editor-texto` (barra de formatação, atalhos), `eventos` (liga os toques e monta `window.EstudosCadernos`) |
+| `js/app/` | O resto do app, em 22 arquivos: `visual` (PALETA, tema, ícones `I`), `estado` (`VERSAO`, estado `S`, salvar, `mesclar`), `consultas`, `conquistas`, `cronometro` (timer, pomodoro, relógio de placas), `interface` (rotas, `render()`, toast, modais, `topoJanela`, `confirmar`), `inicio`, `habitos`, `planner`, `planos` (A agendar, importar), `calendario`, `prazos`, `semana`, `estatisticas`, `amigos`, `ajustes`, `lembretes` (push), `sincronizacao` (login e Supabase), `eventos` (cliques, `data-input`, `data-form`), `componentes`, `menu` (gaveta, menu que esconde, alfinete), `iniciar` (tick, aviso de versão, `iniciar()`) |
 | `style.css` | Todo o visual; variáveis de tema em `:root` e em `html[data-tema-atual="escuro"]` |
-| `sw.js` | Service worker com estratégia network-first |
+| `sw.js` | Service worker com estratégia network-first; a lista `ARQUIVOS` tem todos os arquivos de `js/` |
 | `config.js` | URL do Supabase e publishable key |
 | `supabase.sql`, `supabase-amigos.sql` | Tabelas, RLS e funções (amigos, resumos, reações) |
 | `supabase-push.sql`, `supabase/functions/lembretes/index.ts` | Lembretes push: inscrições dos aparelhos, pg_cron a cada 15 min e a Edge Function que manda os avisos (web-push com VAPID; a chave privada e o `CRON_SEGREDO` ficam só nos Secrets do Supabase e em `../chaves-push-NAO-SUBIR.txt`, nunca no repositório) |
 | `lib/` | pdf.js, highlight.js e html2canvas (este último gera o PDF no iPhone), com as licenças |
+| `testes/` | Testes com Playwright: `fluxos.spec.js` (usa o app de verdade), `telas.spec.js` (compara o HTML das telas com as "fotos" em `telas.spec.js-snapshots/`), `apoio.js` (dados de exemplo, relógio fixo em 08/12/2026) e `servidor.js` |
 | `GUIA.md` | Guia de uso e novidades de cada versão, para a Giovanna e para o Leonardo |
+
+Como o código está organizado (desde a 1.9.1):
+- São vários `<script>` comuns carregados em ordem pelo `index.html` (não são módulos ES): tudo o que um arquivo cria no primeiro nível fica visível para os arquivos de baixo. A ordem importa: `base.js`, depois `js/cadernos/*`, depois `js/app/*`; o último (`app/iniciar.js`) chama `iniciar()`. Um arquivo novo entra no `index.html` **e** no `ARQUIVOS` do `sw.js`.
+- Cada arquivo começa com `'use strict';` e um cabeçalho que diz o que tem nele. Não pode haver dois nomes iguais no primeiro nível em arquivos diferentes.
+- As ações dos botões ficam em `acoes` (criado em `base.js`) e `acoesCaderno` (em `cadernos/constantes.js`); cada arquivo junta as suas no fim com `Object.assign(acoes, { ... })`.
+- Os cadernos chamam as funções do app direto (`salvar()`, `toast()`, `S`...). Os nomes deles que coincidiam ganharam outro nome (`renderCadernos`, `iniciarCadernos`, `uiCaderno`), mas `window.EstudosCadernos` e `window.EstudosCore` continuam existindo com as mesmas chaves (os testes usam).
+- O topo das janelas (título + X) é feito por `topoJanela(titulo, { fechar, estiloTitulo })`.
 
 Padrões do código:
 - Rotas por hash (`#planner`, `#cadernos/...`). Telas são funções que devolvem HTML em string, e `render()` redesenha tudo.
-- Eventos por delegação: `data-a="acao"` (app.js), `data-c="acao"` (cadernos.js), `data-input` para `change` e `data-form` para `submit`.
+- Eventos por delegação: `data-a="acao"` (app), `data-c="acao"` (cadernos), `data-input` para `change` e `data-form` para `submit`.
 - Estado `S` no localStorage; páginas e arquivos dos cadernos no IndexedDB.
 - Sincronização com Supabase (auth, tabelas estados e paginas, bucket arquivos). A junção dos dados usa "o mais novo ganha" por item, união por id e lápides em `S.removidos`.
 - Cores das categorias e hábitos vêm de `PALETA`; use `tons(cor)` para pegar os tons claro e escuro (já adaptados ao modo escuro).
 
 ## Como testar
 
-Sem build. Sirva a pasta com `python3 -m http.server` e teste com Playwright em larguras de iPhone (320, 375, 390), nos dois temas. Sem Supabase (`config.js` vazio), o app roda em "modo local". Confira sempre que `document.documentElement.scrollWidth` é igual à largura da tela.
+Sem build. Testes automáticos: na pasta `testes/`, `npm install` (uma vez) e depois `npx playwright test`. Eles sobem um servidor próprio (porta 8770), rodam em iPhone 320 (claro), 375 (escuro), 390 (claro) e PC, sem Supabase ("modo local"), e conferem que não há erro de JavaScript nem rolagem lateral. Se uma tela mudar de propósito (ex.: o número da versão em Ajustes), atualize as fotos com `npx playwright test telas.spec.js --update-snapshots` e confira a diferença antes. Para olhar à mão, sirva a pasta (`npx http-server` ou o `testes/servidor.js`; o `python` deste PC é o do msys e não aceita caminhos do Windows) e confira sempre que `document.documentElement.scrollWidth` é igual à largura da tela.
 
 ## Histórico resumido
 
@@ -67,6 +76,7 @@ Sem build. Sirva a pasta com `python3 -m http.server` e teste com Playwright em 
 - 1.8.4: H1/H2 num item de lista vão dentro do `li` (feito à mão em `formatarTexto2`; o `formatBlock` do Chrome quebrava a lista e deixava uma bolinha a mais); `arrumarListas` (chamado no fim do `limparHTML`) conserta listas já quebradas.
 - 1.8.5: exportação usa `nomeLang` (rótulo de LINGUAGENS) no PDF e `mdLang` (xml→html, plaintext→text) no Markdown, sem mudar o id interno.
 - 1.9.0: menu que dá para esconder no PC e no tablet (classe `menu-recolhido` no `<html>`, guardada em `localStorage['estudos-menu-recolhido']`, sem sincronizar; também aplicada no script inline do index.html; botão `.nav-recolher` no menu, botão flutuante `#gaveta-flut` que abre a gaveta, "Mostrar o menu" em `.gaveta-fixar`); "Ver a página" nos blocos de código xml/css/javascript (`montarDocPagina` junta os blocos num documento, iframe `sandbox="allow-scripts allow-forms"`, console e erros com a linha do bloco via `postMessage` `__estudosVp`; `vpAbertos` guarda quais caixas estão abertas); campo `link` na tarefa (`limparLink`, só http/https; `modalTarefa` edita texto, assunto, tempo e link ao tocar no nome; `importarPlano` aceita `link`); adiar (`adiarTarefas`, com Desfazer; "Levar as não feitas para amanhã"); cartão "Seus planos" no fim do Planner (`progressoPlano`, `cartaoPlanos`) e "Reagendar atrasadas" (`modalAgendarPlano(base, 'atrasadas')`, `tarefasDoAgendamento`); botão "Começar a estudar" no cartão roxo (`botaoComecar`, `ultimoAssunto`); hora dos lembretes em 24 h com `campoHora` (duas listas; o `change` traduz `data-input="hora24"` para o tipo de `data-hora24`); telas vazias com convite (`.vazio-convite`).
+- 1.9.1: refatoração, sem mudar nada no uso: `app.js` e `cadernos.js` divididos em 37 arquivos na pasta `js/` (scripts comuns em ordem), funções repetidas juntadas em `js/base.js`, `topoJanela()` no topo das janelas, linhas longas quebradas e comentários em português, código sem uso removido; testes Playwright em `testes/`; no menu escondido, o botão "Mostrar o menu na lateral" virou um alfinete (`.gaveta-pino`, ícone `I.fixar`) no canto da gaveta.
 
 ## Ideias e pendências (ela pediu para manter em mente)
 

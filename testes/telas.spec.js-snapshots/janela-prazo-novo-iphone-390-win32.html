@@ -1,0 +1,79 @@
+<div class="modal-fundo" data-fundo="1">
+<div class="modal" role="dialog" aria-modal="true">
+<div class="row between">
+<h2>Nova prova ou prazo</h2>
+<button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+</button>
+</div>
+<form class="col" data-form="prazo">
+<label class="campo">O que é<input name="titulo" value="" placeholder="Prova de Cálculo, entrega do TCC…" maxlength="80" required="">
+</label>
+<div class="campo">Tipo<div class="pz-tipos">
+<button type="button" class="pz-tipo on" style="--pz:#C2412F" data-a="prazo-tipo" data-v="prova">
+<span aria-hidden="true">📝</span>Prova</button>
+<button type="button" class="pz-tipo" style="--pz:#5B4BDB" data-a="prazo-tipo" data-v="trabalho">
+<span aria-hidden="true">📄</span>Trabalho acadêmico</button>
+<button type="button" class="pz-tipo" style="--pz:#138A6E" data-a="prazo-tipo" data-v="projeto">
+<span aria-hidden="true">🛠️</span>Projeto</button>
+<button type="button" class="pz-tipo" style="--pz:#E08A00" data-a="prazo-tipo" data-v="casa">
+<span aria-hidden="true">🏠</span>Tarefa de casa</button>
+<button type="button" class="pz-tipo" style="--pz:#C2417A" data-a="prazo-tipo" data-v="apresentacao">
+<span aria-hidden="true">🎤</span>Apresentação</button>
+<button type="button" class="pz-tipo" style="--pz:#2F6FB5" data-a="prazo-tipo" data-v="entrega">
+<span aria-hidden="true">📦</span>Entrega</button>
+<button type="button" class="pz-tipo" style="--pz:#6B6880" data-a="prazo-tipo" data-v="outro">
+<span aria-hidden="true">📌</span>Outro</button>
+</div>
+</div>
+<div class="row" style="gap:8px;align-items:flex-end">
+<div class="campo" style="flex:1;min-width:0">Data<input type="hidden" name="data" value="2026-12-15" data-cdt-valor="prazo-data">
+<button type="button" class="cdt-campo" data-a="cdt-abrir" data-cal="prazo-data" data-cdt-campo="prazo-data" aria-expanded="false">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="4" y="5" width="16" height="15" rx="2">
+</rect>
+<path d="M4 10h16M9 3v4M15 3v4">
+</path>
+</svg>
+<span>Ter, 15/12</span>
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M9 5l7 7-7 7">
+</path>
+</svg>
+</button>
+</div>
+<label class="campo" style="width:120px">Hora (opcional)<input type="time" name="hora" value="">
+</label>
+</div>
+<div class="cdt-lugar" data-cdt="prazo-data">
+</div>
+<label class="campo">Categoria (opcional)<select name="cat">
+<option value="">Nenhuma</option>
+<option value="cat-fac">Faculdade</option>
+<option value="cat-ing">Inglês</option>
+</select>
+</label>
+<label class="campo">Anotações (opcional)<textarea name="nota" rows="2" placeholder="Conteúdo da prova, sala, o que entregar…">
+</textarea>
+</label>
+<label class="row small" style="gap:10px">
+<span class="ck">
+<input type="checkbox" class="check" name="revisao" checked="">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<rect x="1.5" y="1.5" width="21" height="21" rx="5" ry="5" stroke-width="3">
+</rect>
+<polyline points="7 10 12 16 22 2" stroke-width="4">
+</polyline>
+</g>
+</svg>
+</span>
+<span style="flex:1">Criar tarefas de preparação no Planner (7, 3 e 1 dia antes)</span>
+</label>
+<button class="btn bloco" type="submit">Salvar</button>
+</form>
+</div>
+</div>

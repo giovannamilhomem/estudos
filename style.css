@@ -777,9 +777,11 @@ body:has(.view.larga) .toast { bottom: calc(170px + var(--safe-bottom)); }
   .nav-recolher { flex-direction: row; justify-content: flex-start; gap: 12px; margin-top: auto; font-size: 15px; padding: 12px 14px; }
   .nav-recolher span { display: inline; }
 }
-.gaveta-fixar { position: relative; }
-.gaveta-fixar button { margin-top: 22px; display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.08); color: #EAE7F7; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.gaveta-fixar button:hover { background: rgba(255,255,255,.14); }
+/* alfinete para fixar o menu de novo (no canto de cima, ao lado do X) */
+.gaveta-fixar { position: absolute; top: calc(16px + var(--safe-top)); right: 18px; }
+.gaveta-pino { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 0; background: transparent; color: #EAE7F7; cursor: pointer; padding: 0; }
+.gaveta-pino:hover, .gaveta-pino:focus-visible { background: rgba(255,255,255,.08); }
+.gaveta-pino:active { transform: scale(.92); }
 
 .gaveta { position: fixed; inset: 0; z-index: 90; visibility: hidden; pointer-events: none; transition: visibility 0ms linear 500ms; }
 .gaveta.aberta { visibility: visible; pointer-events: auto; transition: visibility 0ms; }

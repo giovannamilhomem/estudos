@@ -1,0 +1,317 @@
+<div class="pg-topo">
+<a class="icon-btn" href="#caderno-ID" aria-label="Voltar ao caderno">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M15 5l-7 7 7 7">
+</path>
+</svg>
+</a>
+<input class="pg-titulo" data-pg-titulo="" value="" placeholder="Título da página" aria-label="Título da página">
+<button class="icon-btn" data-c="exportar-pagina" data-id="ID" aria-label="Exportar página (PDF ou Markdown)">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 4v11M7 10l5 5 5-5M5 19h14">
+</path>
+</svg>
+</button>
+</div>
+<div class="row between">
+<span class="tiny muted">Química</span>
+<div class="seg" style="width:220px" role="group" aria-label="Modo">
+<button class="on" data-c="modo" data-v="digitar" aria-pressed="true">Digitar</button>
+<button class="" data-c="modo" data-v="escrever" aria-pressed="false">Escrever</button>
+</div>
+</div>
+<div class="pg-blocos" id="pg-blocos">
+<div class="blk blk-texto" data-bloco="ID">
+<button class="bloco-menu" data-c="menu-bloco" data-id="ID" aria-label="Opções do bloco">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="5" r="1.2" fill="currentColor">
+</circle>
+<circle cx="12" cy="12" r="1.2" fill="currentColor">
+</circle>
+<circle cx="12" cy="19" r="1.2" fill="currentColor">
+</circle>
+</svg>
+</button>
+<div class="txt" contenteditable="true" data-txt="ID" data-placeholder="Escreva aqui…">Tabela periódica</div>
+</div>
+<div class="blk blk-codigo" data-bloco="ID">
+<button class="bloco-menu" data-c="menu-bloco" data-id="ID" aria-label="Opções do bloco">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="5" r="1.2" fill="currentColor">
+</circle>
+<circle cx="12" cy="12" r="1.2" fill="currentColor">
+</circle>
+<circle cx="12" cy="19" r="1.2" fill="currentColor">
+</circle>
+</svg>
+</button>
+<div class="code-topo">
+<select data-campo="code-lang" data-id="ID" aria-label="Linguagem">
+<option value="python" selected="">Python</option>
+<option value="javascript">JavaScript</option>
+<option value="cpp">C++</option>
+<option value="c">C</option>
+<option value="java">Java</option>
+<option value="csharp">C#</option>
+<option value="xml">HTML</option>
+<option value="css">CSS</option>
+<option value="sql">SQL</option>
+<option value="bash">Terminal</option>
+<option value="json">JSON</option>
+<option value="plaintext">Texto</option>
+</select>
+<span class="spacer">
+</span>
+<button class="btn peq claro" data-c="code-copiar" data-id="ID">
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="9" y="9" width="11" height="11" rx="2">
+</rect>
+<path d="M5 15V5a2 2 0 0 1 2-2h10">
+</path>
+</svg>Copiar</button>
+<button class="btn peq amarelo" data-c="code-rodar" data-id="ID">
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M7 4v16l13-8z" fill="currentColor" stroke="none">
+</path>
+</svg>Rodar</button>
+</div>
+<div class="code-ed">
+<div class="code-gutter" aria-hidden="true" data-gutter="ID">1</div>
+<div class="code-area" data-code-area="ID">
+<pre class="code-hl" aria-hidden="true" style="width: 258px; height: 46px;">
+<code class="hljs" data-hl="ID">
+</code>
+</pre>
+<textarea class="code-in" data-code="ID" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Código" placeholder="print(&quot;olá&quot;)" style="height: 46px; width: 258px;">
+</textarea>
+</div>
+</div>
+<pre class="code-saida" data-saida="ID" hidden="">
+</pre>
+</div>
+<div class="blk blk-checklist" data-bloco="ID">
+<button class="bloco-menu" data-c="menu-bloco" data-id="ID" aria-label="Opções do bloco">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="5" r="1.2" fill="currentColor">
+</circle>
+<circle cx="12" cy="12" r="1.2" fill="currentColor">
+</circle>
+<circle cx="12" cy="19" r="1.2" fill="currentColor">
+</circle>
+</svg>
+</button>
+<div class="ck-item">
+<span class="ck">
+<input type="checkbox" class="check" data-ck="ID" data-i="0" aria-label="Concluído">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<rect x="1.5" y="1.5" width="21" height="21" rx="5" ry="5" stroke-width="3">
+</rect>
+<polyline points="7 10 12 16 22 2" stroke-width="4">
+</polyline>
+</g>
+</svg>
+</span>
+<input class="ck-txt" data-campo="ck" data-id="ID" data-i="0" value="" placeholder="Item">
+<button class="icon-btn mini" data-c="ck-del" data-id="ID" data-i="0" aria-label="Remover item">
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+</button>
+</div>
+<button class="link small" data-c="ck-add" data-id="ID">+ Item</button>
+</div>
+<div class="blk blk-tabela" data-bloco="ID">
+<button class="bloco-menu" data-c="menu-bloco" data-id="ID" aria-label="Opções do bloco">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="5" r="1.2" fill="currentColor">
+</circle>
+<circle cx="12" cy="12" r="1.2" fill="currentColor">
+</circle>
+<circle cx="12" cy="19" r="1.2" fill="currentColor">
+</circle>
+</svg>
+</button>
+<div class="scroll">
+<table class="tab">
+<tbody>
+<tr>
+<td contenteditable="true" data-tb="ID" data-r="0" data-col="0">
+</td>
+<td contenteditable="true" data-tb="ID" data-r="0" data-col="1">
+</td>
+<td contenteditable="true" data-tb="ID" data-r="0" data-col="2">
+</td>
+</tr>
+<tr>
+<td contenteditable="true" data-tb="ID" data-r="1" data-col="0">
+</td>
+<td contenteditable="true" data-tb="ID" data-r="1" data-col="1">
+</td>
+<td contenteditable="true" data-tb="ID" data-r="1" data-col="2">
+</td>
+</tr>
+<tr>
+<td contenteditable="true" data-tb="ID" data-r="2" data-col="0">
+</td>
+<td contenteditable="true" data-tb="ID" data-r="2" data-col="1">
+</td>
+<td contenteditable="true" data-tb="ID" data-r="2" data-col="2">
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="row" style="gap:12px">
+<button class="link small" data-c="tb-linha" data-id="ID">+ Linha</button>
+<button class="link small" data-c="tb-coluna" data-id="ID">+ Coluna</button>
+<button class="link small" data-c="tb-menos-linha" data-id="ID">− Linha</button>
+<button class="link small" data-c="tb-menos-coluna" data-id="ID">− Coluna</button>
+</div>
+</div>
+<div class="blk blk-flashcards" data-bloco="ID">
+<button class="bloco-menu" data-c="menu-bloco" data-id="ID" aria-label="Opções do bloco">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="5" r="1.2" fill="currentColor">
+</circle>
+<circle cx="12" cy="12" r="1.2" fill="currentColor">
+</circle>
+<circle cx="12" cy="19" r="1.2" fill="currentColor">
+</circle>
+</svg>
+</button>
+<div class="row between">
+<span class="bold">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="7" width="13" height="12" rx="2">
+</rect>
+<path d="M8 4h11a2 2 0 0 1 2 2v9">
+</path>
+</svg> Flashcards</span>
+<button class="btn peq amarelo" data-c="revisar" data-id="ID" disabled="">Revisar (0)</button>
+</div>
+<label class="row tiny muted" style="gap:6px;margin-top:2px">
+<span class="ck peq">
+<input type="checkbox" class="check" data-fc-codigo="ID">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<rect x="1.5" y="1.5" width="21" height="21" rx="5" ry="5" stroke-width="3">
+</rect>
+<polyline points="7 10 12 16 22 2" stroke-width="4">
+</polyline>
+</g>
+</svg>
+</span>Cards com código</label>
+<div class="fc-item">
+<input data-campo="fc-f" data-id="ID" data-i="0" value="" placeholder="Frente (pergunta)">
+<input data-campo="fc-v" data-id="ID" data-i="0" value="" placeholder="Verso (resposta)">
+<button class="icon-btn mini" data-c="fc-del" data-id="ID" data-i="0" aria-label="Remover card">
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+</button>
+</div>
+<button class="link small" data-c="fc-add" data-id="ID">+ Card</button>
+</div>
+<button class="add-bloco" data-c="inserir">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 5v14M5 12h14">
+</path>
+</svg> Inserir</button>
+</div>
+<div class="pg-barra" id="pg-barra">
+<div class="pg-linha">
+<button class="fbtn" data-fmt="bold" aria-label="Negrito" aria-pressed="false">
+<b>B</b>
+</button>
+<button class="fbtn" data-fmt="italic" aria-label="Itálico" aria-pressed="false">
+<i>I</i>
+</button>
+<button class="fbtn" data-fmt="underline" aria-label="Sublinhado" aria-pressed="false">
+<u>U</u>
+</button>
+<button class="fbtn" data-fmt="strikeThrough" aria-label="Riscado" aria-pressed="false">
+<s>S</s>
+</button>
+<button class="fbtn" data-fmt="normal" aria-label="Texto normal" style="font-weight:700;font-size:15px" aria-pressed="false">Aa</button>
+<button class="fbtn" data-fmt="h2" aria-label="Título grande" style="font-weight:800" aria-pressed="false">H1</button>
+<button class="fbtn" data-fmt="h3" aria-label="Subtítulo" aria-pressed="false">H2</button>
+<button class="fbtn" data-fmt="insertUnorderedList" aria-label="Lista com marcadores" aria-pressed="false">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01">
+</path>
+</svg>
+</button>
+<button class="fbtn" data-fmt="insertOrderedList" aria-label="Lista numerada" aria-pressed="false">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M10 6h10M10 12h10M10 18h10M4 4.5h1.5V9M4 9h3M4 14.5c0-.8.7-1.3 1.5-1.3s1.5.5 1.5 1.2c0 1.3-3 2.1-3 3.6h3">
+</path>
+</svg>
+</button>
+<button class="fbtn" data-fmt="recuo-menos" aria-label="Diminuir recuo da lista">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M11 6h9M11 12h9M11 18h9M7 9l-3 3 3 3">
+</path>
+</svg>
+</button>
+<button class="fbtn" data-fmt="recuo-mais" aria-label="Aumentar recuo da lista">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M11 6h9M11 12h9M11 18h9M4 9l3 3-3 3">
+</path>
+</svg>
+</button>
+<button class="fbtn" data-fmt="toggle" aria-label="Lista suspensa (abre e fecha)" aria-pressed="false">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 5l4 3-4 3z" fill="currentColor">
+</path>
+<path d="M11 8h9M8 14h12M8 19h12">
+</path>
+</svg>
+</button>
+<button class="fbtn" data-fmt="quote" aria-label="Citação ou destaque" aria-pressed="false">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 18V9a4 4 0 0 1 4-4M13 18V9a4 4 0 0 1 4-4">
+</path>
+</svg>
+</button>
+<button class="fbtn" data-fmt="divisor" aria-label="Linha divisória" aria-pressed="false">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 12h18">
+</path>
+<path d="M8 6h8M8 18h8" opacity=".45">
+</path>
+</svg>
+</button>
+<button class="fbtn" data-fmt="painel" data-v="cor" aria-label="Cor do texto">
+<span style="font-weight:800;border-bottom:3px solid #C2417A;line-height:1">A</span>
+</button>
+<button class="fbtn" data-fmt="painel" data-v="fundo" aria-label="Marca-texto">
+<span style="background:#FFE066;padding:0 4px;border-radius:3px;color:#1E1B3A">A</span>
+</button>
+<button class="fbtn" data-fmt="code" aria-label="Código no meio do texto" aria-pressed="false">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14">
+</path>
+</svg>
+</button>
+<button class="fbtn" data-fmt="virar-codigo" aria-label="Virar bloco de código (com cores)" aria-pressed="false">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="4" width="18" height="16" rx="3">
+</rect>
+<path d="M10 10l-2 2 2 2M14 10l2 2-2 2">
+</path>
+</svg>
+</button>
+<button class="fbtn" data-fmt="removeFormat" aria-label="Limpar formatação">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 5h12M12 5l-3 14M15 13l5 5M20 13l-5 5">
+</path>
+</svg>
+</button>
+<span class="spacer">
+</span>
+<button class="btn peq amarelo" data-c="inserir">+ Inserir</button>
+</div>
+</div>

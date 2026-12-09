@@ -1,0 +1,61 @@
+<div class="row between">
+<div class="row">
+<a class="icon-btn" href="#planner" aria-label="Voltar">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M15 5l-7 7 7 7">
+</path>
+</svg>
+</a>
+<h1>Provas e prazos</h1>
+</div>
+<button class="btn peq" data-a="prazo-novo">+ Novo</button>
+</div>
+<div class="seg" role="group" aria-label="Mostrar">
+<button class="on" data-a="prazos-aba" data-v="proximos">Próximos</button>
+<button class="" data-a="prazos-aba" data-v="feitos">Feitos e passados</button>
+</div>
+<div class="small bold muted" style="margin-top:4px">Dezembro</div>
+<div class="card col" style="gap:6px">
+<div class="pz-item" style="--pz:#C2412F">
+<span class="ck">
+<input type="checkbox" class="check" data-input="prazo-feito" data-id="p1" aria-label="Marcar como feito: Prova de Cálculo">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<rect x="1.5" y="1.5" width="21" height="21" rx="5" ry="5" stroke-width="3">
+</rect>
+<polyline points="7 10 12 16 22 2" stroke-width="4">
+</polyline>
+</g>
+</svg>
+</span>
+<button class="pz-corpo" data-a="prazo-editar" data-id="p1">
+<span class="pz-emoji" aria-hidden="true">📝</span>
+<span style="flex:1;min-width:0">
+<span class="pz-titulo">Prova de Cálculo</span>
+<span class="tiny muted">Prova · ter, 15/12 às 14:00 · Faculdade</span>
+</span>
+<span class="pz-conta pz-perto">Em 7 dias</span>
+</button>
+</div>
+<div class="pz-item" style="--pz:#2F6FB5">
+<span class="ck">
+<input type="checkbox" class="check" data-input="prazo-feito" data-id="p2" aria-label="Marcar como feito: Entrega do TCC">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<rect x="1.5" y="1.5" width="21" height="21" rx="5" ry="5" stroke-width="3">
+</rect>
+<polyline points="7 10 12 16 22 2" stroke-width="4">
+</polyline>
+</g>
+</svg>
+</span>
+<button class="pz-corpo" data-a="prazo-editar" data-id="p2">
+<span class="pz-emoji" aria-hidden="true">📦</span>
+<span style="flex:1;min-width:0">
+<span class="pz-titulo">Entrega do TCC</span>
+<span class="tiny muted">Entrega · dom, 20/12</span>
+</span>
+<span class="pz-conta pz-longe">Em 12 dias</span>
+</button>
+</div>
+</div>

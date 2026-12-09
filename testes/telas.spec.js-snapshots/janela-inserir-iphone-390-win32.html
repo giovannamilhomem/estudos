@@ -1,0 +1,180 @@
+<div class="modal-fundo" data-fundo="1">
+<div class="modal" role="dialog" aria-modal="true">
+<div class="row between">
+<h2>Inserir</h2>
+<button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+</button>
+</div>
+<div class="tiny bold muted">Escrever</div>
+<div class="ins-grade">
+<button class="ins roxo" data-c="ins" data-v="texto">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 6V4h14v2M12 4v16M9 20h6">
+</path>
+</svg>
+<span>Texto</span>
+</button>
+<button class="ins roxo" data-c="ins" data-v="folha">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 20l4-1 11-11-3-3L5 16z">
+</path>
+</svg>
+<span>Folha para escrever</span>
+</button>
+</div>
+<div class="tiny muted" style="margin-top:-4px">Modelo da folha: <button class="chip-mod" data-c="ins-folha" data-v="lisa">Lisa</button> <button class="chip-mod" data-c="ins-folha" data-v="pautada">Pautada</button> <button class="chip-mod" data-c="ins-folha" data-v="quadriculada">Quadriculada</button> <button class="chip-mod" data-c="ins-folha" data-v="pontilhada">Pontilhada</button> <button class="chip-mod" data-c="ins-folha" data-v="cornell">Cornell</button>
+</div>
+<div class="tiny bold muted">Anexar</div>
+<div class="ins-grade">
+<label class="ins verde">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 3h8l4 4v14H6zM14 3v4h4">
+</path>
+<path d="M9 13h6M9 17h4">
+</path>
+</svg>
+<span>PDF</span>
+<input type="file" class="sr-only" accept="application/pdf,.pdf" data-carq="pdf">
+</label>
+<label class="ins verde">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="5" width="18" height="14" rx="2">
+</rect>
+<path d="M3 16l5-5 4 4 3-3 6 6">
+</path>
+</svg>
+<span>Imagem</span>
+<input type="file" class="sr-only" accept="image/*" data-carq="imagem">
+</label>
+<label class="ins verde">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 8h3l2-3h6l2 3h3v11H4z">
+</path>
+<circle cx="12" cy="13" r="3.5">
+</circle>
+</svg>
+<span>Escanear folha</span>
+<input type="file" class="sr-only" accept="image/*" capture="environment" data-carq="camera">
+</label>
+<label class="ins verde">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 3h8l4 4v14H6zM14 3v4h4">
+</path>
+</svg>
+<span>Qualquer arquivo</span>
+<input type="file" class="sr-only" multiple="" data-carq="arquivo">
+</label>
+<button class="ins verde" data-c="ins" data-v="audio">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="9" y="3" width="6" height="11" rx="3">
+</rect>
+<path d="M5 11a7 7 0 0 0 14 0M12 18v3">
+</path>
+</svg>
+<span>Gravar áudio</span>
+</button>
+<button class="ins verde" data-c="ins" data-v="link">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1">
+</path>
+</svg>
+<span>Link ou vídeo</span>
+</button>
+</div>
+<div class="tiny bold muted">Programação</div>
+<div class="ins-grade">
+<button class="ins roxo" data-c="ins" data-v="codigo">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14">
+</path>
+</svg>
+<span>Código</span>
+</button>
+<button class="ins roxo" data-c="ins" data-v="desafio">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3">
+</path>
+</svg>
+<span>Desafio de código</span>
+</button>
+<button class="ins roxo" data-c="ins" data-v="flashcod">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="7" width="13" height="12" rx="2">
+</rect>
+<path d="M8 4h11a2 2 0 0 1 2 2v9">
+</path>
+</svg>
+<span>Flashcards de código</span>
+</button>
+</div>
+<div class="tiny bold muted">Estudar e criar</div>
+<div class="ins-grade">
+<button class="ins amarelo" data-c="ins" data-v="mapa">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="9" y="9.5" width="6" height="5" rx="2">
+</rect>
+<circle cx="4" cy="5" r="2">
+</circle>
+<circle cx="20" cy="5" r="2">
+</circle>
+<circle cx="4" cy="19" r="2">
+</circle>
+<circle cx="20" cy="19" r="2">
+</circle>
+<path d="M9 10.5L5.5 6.3M15 10.5l3.5-4.2M9 13.5l-3.5 4.2M15 13.5l3.5 4.2">
+</path>
+</svg>
+<span>Mapa mental</span>
+</button>
+<button class="ins amarelo" data-c="ins" data-v="flashcards">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="7" width="13" height="12" rx="2">
+</rect>
+<path d="M8 4h11a2 2 0 0 1 2 2v9">
+</path>
+</svg>
+<span>Flashcards</span>
+</button>
+<button class="ins amarelo" data-c="ins" data-v="quiz">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="12" r="9">
+</circle>
+<path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V14M12 18h.01">
+</path>
+</svg>
+<span>Questionário</span>
+</button>
+<button class="ins rosa" data-c="ins" data-v="checklist">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="4" y="4" width="16" height="16" rx="3">
+</rect>
+<path d="M8 12l3 3 5-6">
+</path>
+</svg>
+<span>Checklist</span>
+</button>
+<button class="ins rosa" data-c="ins" data-v="tabela">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="4" width="18" height="16" rx="2">
+</rect>
+<path d="M3 10h18M3 15h18M10 4v16">
+</path>
+</svg>
+<span>Tabela</span>
+</button>
+<button class="ins rosa" data-c="ins" data-v="adesivo">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="12" r="9">
+</circle>
+<path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 10h.01M15 10h.01">
+</path>
+</svg>
+<span>Adesivos</span>
+</button>
+</div>
+</div>
+</div>

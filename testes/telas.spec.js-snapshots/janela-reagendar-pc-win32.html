@@ -1,0 +1,88 @@
+<div class="modal-fundo" data-fundo="1">
+<div class="modal" role="dialog" aria-modal="true">
+<div class="row between">
+<h2>Reagendar atrasadas</h2>
+<button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+</button>
+</div>
+<div class="small muted">Plano de Cálculo · 1 tarefa atrasada, na ordem em que estavam. Elas continuam no plano; só muda o dia.</div>
+<form class="col" data-form="agendar-plano" data-base="plano-demo-" data-modo="atrasadas">
+<div class="row" style="gap:8px;align-items:flex-end">
+<div class="campo" style="flex:1;min-width:0">Começar em<input type="hidden" name="inicio" value="2026-12-08" data-cdt-valor="ag-inicio" data-input="ag-previa">
+<button type="button" class="cdt-campo" data-a="cdt-abrir" data-cal="ag-inicio" data-cdt-campo="ag-inicio" aria-expanded="false">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="4" y="5" width="16" height="15" rx="2">
+</rect>
+<path d="M4 10h16M9 3v4M15 3v4">
+</path>
+</svg>
+<span>Hoje, 8/12</span>
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M9 5l7 7-7 7">
+</path>
+</svg>
+</button>
+</div>
+<label class="campo" style="width:118px">Por dia<select name="pordia" data-input="ag-previa">
+<option value="1">1 tarefa</option>
+<option value="2">2 tarefas</option>
+<option value="3">3 tarefas</option>
+<option value="4">4 tarefas</option>
+<option value="5">5 tarefas</option>
+<option value="6">6 tarefas</option>
+</select>
+</label>
+</div>
+<div class="cdt-lugar" data-cdt="ag-inicio">
+</div>
+<div class="campo">Dias da semana<div class="ag-dias">
+<label class="ag-dia">
+<input type="checkbox" name="dias" value="1" data-input="ag-previa" checked="">
+<span>Seg</span>
+</label>
+<label class="ag-dia">
+<input type="checkbox" name="dias" value="2" data-input="ag-previa">
+<span>Ter</span>
+</label>
+<label class="ag-dia">
+<input type="checkbox" name="dias" value="3" data-input="ag-previa" checked="">
+<span>Qua</span>
+</label>
+<label class="ag-dia">
+<input type="checkbox" name="dias" value="4" data-input="ag-previa">
+<span>Qui</span>
+</label>
+<label class="ag-dia">
+<input type="checkbox" name="dias" value="5" data-input="ag-previa" checked="">
+<span>Sex</span>
+</label>
+<label class="ag-dia">
+<input type="checkbox" name="dias" value="6" data-input="ag-previa">
+<span>Sáb</span>
+</label>
+<label class="ag-dia">
+<input type="checkbox" name="dias" value="0" data-input="ag-previa">
+<span>Dom</span>
+</label>
+</div>
+</div>
+<div class="ag-previa" id="ag-previa" aria-live="polite">
+<div class="small">
+<b>1 tarefa em 1 dia</b>, de qua, 9/12 a qua, 9/12</div>
+<div class="ag-previa-lista">
+<div class="ag-previa-dia">
+<span class="ag-previa-data">qua, 9/12</span>
+<span style="flex:1;min-width:0">
+<span class="ag-previa-t">Derivadas</span>
+</span>
+</div>
+</div>
+</div>
+<button class="btn bloco" type="submit">Reagendar 1 tarefa</button>
+</form>
+</div>
+</div>

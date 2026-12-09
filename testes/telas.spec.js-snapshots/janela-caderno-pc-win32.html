@@ -1,0 +1,87 @@
+<div class="modal-fundo" data-fundo="1">
+<div class="modal" role="dialog" aria-modal="true">
+<div class="row between">
+<h2>Novo caderno</h2>
+<button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+</button>
+</div>
+<div style="display:flex;justify-content:center">
+<div id="capa-previa" style="width:150px">
+<div class="capa grande" style="background-color:#5B4BDB;">
+<span class="lombada">
+</span>
+<span class="capa-emoji">📚</span>
+<span class="capa-nome">
+<span class="tiny bold" style="color:var(--ink-2)">Caderno</span>
+<span class="capa-titulo">Nome do caderno</span>
+</span>
+</div>
+</div>
+</div>
+<label class="campo">Nome<input data-rc="nome" value="" placeholder="Ex.: TCC">
+</label>
+<label class="campo">Categoria<select data-rc="categoriaId">
+<option value="">Nenhuma</option>
+<option value="cat-fac">Faculdade</option>
+<option value="cat-ing">Inglês</option>
+</select>
+</label>
+<div class="campo">Ícone (emoji)<div class="row">
+<span class="emoji-atual" id="emoji-atual">📚</span>
+<input data-rc="emoji" placeholder="Toque e escolha no teclado de emojis" aria-label="Emoji" style="flex:1">
+</div>
+<div class="emojis">
+<button type="button" class="on" data-c="rc-emoji" data-v="📚">📚</button>
+<button type="button" class="" data-c="rc-emoji" data-v="🩺">🩺</button>
+<button type="button" class="" data-c="rc-emoji" data-v="🧠">🧠</button>
+<button type="button" class="" data-c="rc-emoji" data-v="✏️">✏️</button>
+<button type="button" class="" data-c="rc-emoji" data-v="💡">💡</button>
+<button type="button" class="" data-c="rc-emoji" data-v="🎮">🎮</button>
+<button type="button" class="" data-c="rc-emoji" data-v="🎨">🎨</button>
+<button type="button" class="" data-c="rc-emoji" data-v="🧪">🧪</button>
+<button type="button" class="" data-c="rc-emoji" data-v="🌍">🌍</button>
+<button type="button" class="" data-c="rc-emoji" data-v="💻">💻</button>
+<button type="button" class="" data-c="rc-emoji" data-v="🌿">🌿</button>
+<button type="button" class="" data-c="rc-emoji" data-v="☕">☕</button>
+<button type="button" class="" data-c="rc-emoji" data-v="⭐">⭐</button>
+<button type="button" class="" data-c="rc-emoji" data-v="❤️">❤️</button>
+<button type="button" class="" data-c="rc-emoji" data-v="🎵">🎵</button>
+<button type="button" class="" data-c="rc-emoji" data-v="📐">📐</button>
+<button type="button" data-c="rc-emoji" data-v="" style="font-size:12px">Sem</button>
+</div>
+</div>
+<div class="campo">Cor<div class="cores">
+<button type="button" class="on" style="background:#5B4BDB" data-c="rc-cor" data-v="#5B4BDB" aria-label="Roxo">
+</button>
+<button type="button" class="" style="background:#8B7FEA" data-c="rc-cor" data-v="#8B7FEA" aria-label="Lilás">
+</button>
+<button type="button" class="" style="background:#138A6E" data-c="rc-cor" data-v="#138A6E" aria-label="Verde">
+</button>
+<button type="button" class="" style="background:#C2417A" data-c="rc-cor" data-v="#C2417A" aria-label="Rosa">
+</button>
+<button type="button" class="" style="background:#C9612A" data-c="rc-cor" data-v="#C9612A" aria-label="Laranja">
+</button>
+<button type="button" class="" style="background:#2F6FB5" data-c="rc-cor" data-v="#2F6FB5" aria-label="Azul">
+</button>
+<button type="button" class="" style="background:#A86F14" data-c="rc-cor" data-v="#A86F14" aria-label="Mostarda">
+</button>
+<button type="button" class="" style="background:#5F5E5A" data-c="rc-cor" data-v="#5F5E5A" aria-label="Cinza">
+</button>
+</div>
+</div>
+<div class="campo">Estampa<div class="seg seg-3">
+<button type="button" class="on" data-c="rc-estampa" data-v="lisa">Lisa</button>
+<button type="button" class="" data-c="rc-estampa" data-v="bolinha">Bolinha</button>
+<button type="button" class="" data-c="rc-estampa" data-v="listra">Listra</button>
+<button type="button" class="" data-c="rc-estampa" data-v="xadrez">Xadrez</button>
+<button type="button" class="" data-c="rc-estampa" data-v="grade">Grade</button>
+<button type="button" class="" data-c="rc-estampa" data-v="foto">Foto</button>
+</div>
+</div>
+<button class="btn bloco" data-c="salvar-capa">Salvar</button>
+</div>
+</div>

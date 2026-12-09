@@ -27,7 +27,46 @@
 <div id="modal-root"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
-<script src="cadernos.js"></script>
-<script src="app.js"></script>
+<!-- O código do app, em partes. A ordem importa: cada arquivo pode usar o que os de cima criaram. -->
+<!-- 1. base: ferramentas pequenas usadas por todos -->
+<script src="js/base.js"></script>
+<!-- 2. cadernos: páginas, escrita à mão, PDFs, código... -->
+<script src="js/cadernos/constantes.js"></script>
+<script src="js/cadernos/banco.js"></script>
+<script src="js/cadernos/sincronizacao.js"></script>
+<script src="js/cadernos/telas.js"></script>
+<script src="js/cadernos/codigo.js"></script>
+<script src="js/cadernos/texto-seguro.js"></script>
+<script src="js/cadernos/mapa-mental.js"></script>
+<script src="js/cadernos/exportar.js"></script>
+<script src="js/cadernos/escrita-a-mao.js"></script>
+<script src="js/cadernos/pdfs.js"></script>
+<script src="js/cadernos/janelas.js"></script>
+<script src="js/cadernos/flashcards.js"></script>
+<script src="js/cadernos/editor-texto.js"></script>
+<script src="js/cadernos/eventos.js"></script>
+<!-- 3. o resto do app: telas, cronômetro, planner, hábitos, amigos... (o último liga tudo) -->
+<script src="js/app/visual.js"></script>
+<script src="js/app/estado.js"></script>
+<script src="js/app/consultas.js"></script>
+<script src="js/app/conquistas.js"></script>
+<script src="js/app/cronometro.js"></script>
+<script src="js/app/interface.js"></script>
+<script src="js/app/inicio.js"></script>
+<script src="js/app/habitos.js"></script>
+<script src="js/app/planner.js"></script>
+<script src="js/app/planos.js"></script>
+<script src="js/app/calendario.js"></script>
+<script src="js/app/prazos.js"></script>
+<script src="js/app/semana.js"></script>
+<script src="js/app/estatisticas.js"></script>
+<script src="js/app/amigos.js"></script>
+<script src="js/app/ajustes.js"></script>
+<script src="js/app/lembretes.js"></script>
+<script src="js/app/sincronizacao.js"></script>
+<script src="js/app/eventos.js"></script>
+<script src="js/app/componentes.js"></script>
+<script src="js/app/menu.js"></script>
+<script src="js/app/iniciar.js"></script>
 </body>
 </html>

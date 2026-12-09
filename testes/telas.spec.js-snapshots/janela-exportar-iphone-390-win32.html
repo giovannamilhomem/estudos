@@ -1,0 +1,57 @@
+<div class="modal-fundo" data-fundo="1">
+<div class="modal" role="dialog" aria-modal="true">
+<div class="row between">
+<h2>Exportar página</h2>
+<button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+</button>
+</div>
+<div class="small muted">Sem título</div>
+<div class="exp-opcoes">
+<button class="exp-op on" data-c="exp-formato" data-v="pdf">
+<span class="exp-ic">PDF</span>
+<span>
+<b>PDF</b>
+<br>
+<span class="small muted">Do jeito que está no caderno, com escrita à mão, imagens e PDFs. Abre a tela de impressão: escolha "Salvar como PDF".</span>
+</span>
+</button>
+<button class="exp-op" data-c="exp-formato" data-v="md">
+<span class="exp-ic" style="background:#E2EEFA;color:#1F4F86">MD</span>
+<span>
+<b>Markdown (.md)</b>
+<br>
+<span class="small muted">Só o texto, para Notion, Obsidian ou GitHub. Desenhos e imagens entram como um aviso.</span>
+</span>
+</button>
+</div>
+<div class="exp-acao">
+<button class="baixar-btn" type="button" data-c="exp-ir" aria-label="Exportar">
+<svg class="baixar-anel" viewBox="0 0 100 100" aria-hidden="true">
+<defs>
+<mask id="anel-1">
+<circle cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="39.2 13.6" stroke-linecap="round">
+</circle>
+</mask>
+</defs>
+<circle class="baixar-trilha" cx="50" cy="50" r="42" stroke-dasharray="39.2 13.6" stroke-linecap="round">
+</circle>
+<circle class="baixar-enche" cx="50" cy="50" r="42" mask="url(#anel-1)">
+</circle>
+</svg>
+<svg class="baixar-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4">
+</path>
+<polyline points="7 10 12 15 17 10">
+</polyline>
+<line x1="12" y1="15" x2="12" y2="3">
+</line>
+</svg>
+</button>
+<span class="small muted" id="exp-status" aria-live="polite">Toque para exportar</span>
+</div>
+</div>
+</div>

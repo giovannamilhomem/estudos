@@ -1,0 +1,24 @@
+<div class="modal-fundo" data-fundo="1">
+<div class="modal" role="dialog" aria-modal="true">
+<div class="row between">
+<h2>Meta do dia</h2>
+<button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+</button>
+</div>
+<div class="seg" role="group" aria-label="Tipo de meta">
+<button type="button" class="on" data-a="meta-modo" data-v="igual">Igual todo dia</button>
+<button type="button" class="" data-a="meta-modo" data-v="dias">Uma por dia</button>
+</div>
+<form class="col" data-form="meta" data-modo="igual">
+<div class="campo meta-linha">Todos os dias<div class="row">
+<input name="h" type="number" min="0" max="16" inputmode="numeric" value="2" aria-label="Horas" style="width:64px"> h <input name="m" type="number" min="0" max="59" step="5" inputmode="numeric" value="0" aria-label="Minutos" style="width:64px"> min</div>
+</div>
+<div class="small muted">0h 0min deixa o dia sem meta (bom para folgas e dias de estágio).</div>
+<button class="btn bloco" type="submit">Salvar meta</button>
+</form>
+</div>
+</div>

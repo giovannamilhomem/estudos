@@ -1,0 +1,343 @@
+<div class="row between">
+<h1>Planner</h1>
+<a class="btn peq claro" href="#prazos">📝 Provas e prazos · 2</a>
+</div>
+<div class="seg" role="group" aria-label="Mostrar">
+<button class="on" data-a="planner-aba" data-v="dia" aria-pressed="true">Dia a dia</button>
+<button class="" data-a="planner-aba" data-v="habitos" aria-pressed="false">Hábitos</button>
+</div>
+<a href="#agendar" class="card pad-s row ag-cartao">
+<span class="pill roxo" style="padding:4px 8px">2</span>
+<span style="flex:1;min-width:0">
+<span class="bold" style="display:block">A agendar</span>
+<span class="tiny muted">tarefas de 1 plano esperando um dia</span>
+</span>
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M9 5l7 7-7 7">
+</path>
+</svg>
+</a>
+<div class="row between">
+<button class="icon-btn" data-a="planner-sem" data-d="-1" aria-label="Semana anterior">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M15 5l-7 7 7 7">
+</path>
+</svg>
+</button>
+<span class="small bold">Esta semana</span>
+<button class="icon-btn" data-a="planner-sem" data-d="1" aria-label="Próxima semana">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M9 5l7 7-7 7">
+</path>
+</svg>
+</button>
+</div>
+<div class="semana">
+<button class="" data-a="planner-dia" data-k="2026-12-07" aria-pressed="false">seg<b>7</b>
+</button>
+<button class="on hoje" data-a="planner-dia" data-k="2026-12-08" aria-pressed="true">ter<b>8</b>
+</button>
+<button class="" data-a="planner-dia" data-k="2026-12-09" aria-pressed="false">qua<b>9</b>
+</button>
+<button class="" data-a="planner-dia" data-k="2026-12-10" aria-pressed="false">qui<b>10</b>
+</button>
+<button class="" data-a="planner-dia" data-k="2026-12-11" aria-pressed="false">sex<b>11</b>
+</button>
+<button class="" data-a="planner-dia" data-k="2026-12-12" aria-pressed="false">sáb<b>12</b>
+</button>
+<button class="" data-a="planner-dia" data-k="2026-12-13" aria-pressed="false">dom<b>13</b>
+</button>
+</div>
+<div class="card col">
+<div class="row between">
+<span class="bold">Meta do dia</span>
+<button class="link" data-a="editar-meta">Editar</button>
+</div>
+<div class="row" style="align-items:baseline;gap:6px">
+<span class="display" style="font-size:26px">1h</span>
+<span class="small muted">de 2h</span>
+</div>
+<div class="barra">
+<div style="width:50.0%">
+</div>
+</div>
+<div class="small " style="color:var(--amarelo-texto);font-weight:700">Planejado nas tarefas: 1h 10min · passa do que falta para a meta</div>
+<div class="lemb-meta">
+<div class="row" style="gap:8px">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4">
+</path>
+</svg>
+<span class="bold small" style="flex:1">Lembrete da meta</span>
+<span class="sw">
+<input type="checkbox" class="check" role="switch" data-input="lembrete-ativo" aria-label="Ligar lembrete da meta">
+<span class="sw-trilho" aria-hidden="true">
+</span>
+</span>
+</div>
+<div class="lemb-meta-hora small">
+<span>Às</span>
+<span class="hora24" data-hora24="lembrete-hora" role="group" aria-label="Hora do lembrete">
+<select data-input="hora24" aria-label="Hora">
+<option>00</option>
+<option>01</option>
+<option>02</option>
+<option>03</option>
+<option>04</option>
+<option>05</option>
+<option>06</option>
+<option>07</option>
+<option>08</option>
+<option>09</option>
+<option>10</option>
+<option>11</option>
+<option>12</option>
+<option>13</option>
+<option>14</option>
+<option>15</option>
+<option>16</option>
+<option>17</option>
+<option>18</option>
+<option>19</option>
+<option selected="">20</option>
+<option>21</option>
+<option>22</option>
+<option>23</option>
+</select>
+<b aria-hidden="true">:</b>
+<select data-input="hora24" aria-label="Minutos">
+<option selected="">00</option>
+<option>15</option>
+<option>30</option>
+<option>45</option>
+</select>
+</span>
+<span class="muted">se a meta do dia não estiver batida</span>
+</div>
+</div>
+</div>
+<div class="card col">
+<div class="bold">Metas da semana por categoria</div>
+<div class="col" style="gap:4px">
+<div class="row between small">
+<span class="bold" style="color:#ada5ed">Faculdade</span>
+<span class="muted">1h 30min / 5h</span>
+</div>
+<div class="barra" style="height:6px;background:#2d275f">
+<div style="background:#5B4BDB;width:30.0%">
+</div>
+</div>
+</div>
+<div class="col" style="gap:4px">
+<div class="row between small">
+<span class="bold" style="color:#89c5b7">Inglês</span>
+<span class="muted">0min / 2h</span>
+</div>
+<div class="barra" style="height:6px;background:#1a3742">
+<div style="background:#138A6E;width:0.0%">
+</div>
+</div>
+</div>
+</div>
+<div class="card col" style="gap:2px">
+<div class="bold" style="padding-bottom:6px">Para estudar hoje</div>
+<div class="lista-item tarefa">
+<span class="ck">
+<input type="checkbox" class="check" data-input="tarefa" data-id="plano-demo-1" aria-label="Concluir: Derivadas">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<rect x="1.5" y="1.5" width="21" height="21" rx="5" ry="5" stroke-width="3">
+</rect>
+<polyline points="7 10 12 16 22 2" stroke-width="4">
+</polyline>
+</g>
+</svg>
+</span>
+<span style="flex:1;min-width:0">
+<button type="button" class="tarefa-txt" data-a="tarefa-editar" data-id="plano-demo-1" aria-label="Editar: Derivadas" style="">Derivadas</button>
+<span class="tarefa-meta">
+<span class="tag-atraso">de 3/12</span>
+<span class="tiny" style="background:#2d275f;color:#ada5ed;padding:2px 8px;border-radius:999px">TCC</span>
+<span class="tiny muted">
+<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="13" r="8">
+</circle>
+<path d="M12 9v4l3 2M10 2h4">
+</path>
+</svg> 40min</span>
+</span>
+<span class="tarefa-acoes">
+<button class="ag-voltar" data-a="adiar-tarefa" data-id="plano-demo-1" aria-label="Adiar para amanhã: Derivadas">→ Adiar para amanhã</button>
+<button class="ag-voltar" data-a="desagendar" data-id="plano-demo-1" aria-label="Devolver para A agendar: Derivadas">↩ Desagendar</button>
+</span>
+</span>
+<button class="play" style="background:#2d275f;color:#ada5ed" data-a="play-tarefa" data-id="plano-demo-1" aria-label="Estudar agora: Derivadas">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path transform="translate(6.2 3) scale(0.0352)" d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z" fill="currentColor" stroke="none">
+</path>
+</svg>
+</button>
+<button class="icon-btn" style="width:36px;height:36px;background:transparent" data-a="apagar-tarefa" data-id="plano-demo-1" aria-label="Apagar tarefa">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+</button>
+</div>
+<div class="lista-item tarefa">
+<span class="ck">
+<input type="checkbox" class="check" data-input="tarefa" data-id="t3" aria-label="Concluir: Lista de exercícios">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<rect x="1.5" y="1.5" width="21" height="21" rx="5" ry="5" stroke-width="3">
+</rect>
+<polyline points="7 10 12 16 22 2" stroke-width="4">
+</polyline>
+</g>
+</svg>
+</span>
+<span style="flex:1;min-width:0">
+<button type="button" class="tarefa-txt" data-a="tarefa-editar" data-id="t3" aria-label="Editar: Lista de exercícios" style="">Lista de exercícios</button>
+<span class="tarefa-meta">
+<span class="tag-atraso">de ontem</span>
+</span>
+<span class="tarefa-acoes">
+<button class="ag-voltar" data-a="adiar-tarefa" data-id="t3" aria-label="Adiar para amanhã: Lista de exercícios">→ Adiar para amanhã</button>
+</span>
+</span>
+<button class="icon-btn" style="width:36px;height:36px;background:transparent" data-a="apagar-tarefa" data-id="t3" aria-label="Apagar tarefa">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+</button>
+</div>
+<div class="lista-item tarefa">
+<span class="ck">
+<input type="checkbox" class="check" data-input="tarefa" data-id="t1" aria-label="Concluir: Ler capítulo 2">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<rect x="1.5" y="1.5" width="21" height="21" rx="5" ry="5" stroke-width="3">
+</rect>
+<polyline points="7 10 12 16 22 2" stroke-width="4">
+</polyline>
+</g>
+</svg>
+</span>
+<span style="flex:1;min-width:0">
+<button type="button" class="tarefa-txt" data-a="tarefa-editar" data-id="t1" aria-label="Editar: Ler capítulo 2" style="">Ler capítulo 2</button>
+<span class="tarefa-meta">
+<span class="tiny" style="background:#2d275f;color:#ada5ed;padding:2px 8px;border-radius:999px">TCC</span>
+<span class="tiny muted">
+<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="13" r="8">
+</circle>
+<path d="M12 9v4l3 2M10 2h4">
+</path>
+</svg> 30min</span>
+<a class="tarefa-link" href="https://exemplo.com/cap2" target="_blank" rel="noopener noreferrer">
+<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1">
+</path>
+</svg> Abrir material</a>
+</span>
+<span class="tarefa-acoes">
+<button class="ag-voltar" data-a="adiar-tarefa" data-id="t1" aria-label="Adiar para amanhã: Ler capítulo 2">→ Adiar para amanhã</button>
+</span>
+</span>
+<button class="play" style="background:#2d275f;color:#ada5ed" data-a="play-tarefa" data-id="t1" aria-label="Estudar agora: Ler capítulo 2">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path transform="translate(6.2 3) scale(0.0352)" d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z" fill="currentColor" stroke="none">
+</path>
+</svg>
+</button>
+<button class="icon-btn" style="width:36px;height:36px;background:transparent" data-a="apagar-tarefa" data-id="t1" aria-label="Apagar tarefa">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+</button>
+</div>
+<div class="lista-item tarefa">
+<span class="ck">
+<input type="checkbox" class="check" data-input="tarefa" data-id="t2" checked="" aria-label="Concluir: Revisar slides">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<rect x="1.5" y="1.5" width="21" height="21" rx="5" ry="5" stroke-width="3">
+</rect>
+<polyline points="7 10 12 16 22 2" stroke-width="4">
+</polyline>
+</g>
+</svg>
+</span>
+<span style="flex:1;min-width:0">
+<button type="button" class="tarefa-txt" data-a="tarefa-editar" data-id="t2" aria-label="Editar: Revisar slides" style="text-decoration:line-through;color:var(--ink-3)">Revisar slides</button>
+<span class="tarefa-meta">
+<span class="tiny" style="background:#2d275f;color:#ada5ed;padding:2px 8px;border-radius:999px">Estágio</span>
+<span class="tiny muted">
+<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="13" r="8">
+</circle>
+<path d="M12 9v4l3 2M10 2h4">
+</path>
+</svg> 20min</span>
+</span>
+</span>
+<button class="icon-btn" style="width:36px;height:36px;background:transparent" data-a="apagar-tarefa" data-id="t2" aria-label="Apagar tarefa">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+</button>
+</div>
+<button class="link small pl-levar" data-a="adiar-todas">Levar as não feitas para amanhã (3)</button>
+<form class="col" data-form="tarefa" style="border-top:1px solid var(--line-2);padding-top:10px;margin-top:4px">
+<input name="texto" placeholder="Nova tarefa, ex.: ler capítulo 2" aria-label="Nova tarefa" class="campo-linha" required="">
+<div class="row">
+<select name="assunto" aria-label="Assunto (opcional)" class="campo-linha" style="flex:1;min-width:0;padding:0 10px">
+<option value="">Sem assunto</option>
+<optgroup label="Faculdade">
+<option value="as-tcc">TCC</option>
+<option value="as-est">Estágio</option>
+</optgroup>
+<optgroup label="Inglês">
+<option value="as-voc">Vocabulário</option>
+</optgroup>
+</select>
+<select name="est" aria-label="Tempo estimado" class="campo-linha" style="width:96px;padding:0 6px">
+<option value="">Tempo</option>
+<option value="15">15min</option>
+<option value="25">25min</option>
+<option value="30">30min</option>
+<option value="40">40min</option>
+<option value="45">45min</option>
+<option value="60">1h</option>
+<option value="90">1h 30min</option>
+<option value="120">2h</option>
+<option value="180">3h</option>
+</select>
+</div>
+<div class="row" style="gap:8px">
+<button class="btn peq" type="submit">Adicionar tarefa</button>
+<button class="btn peq claro" type="button" data-a="prazo-novo" data-k="2026-12-08">+ Prova ou prazo</button>
+</div>
+</form>
+</div>
+<div class="card col pl-cartao">
+<div class="bold">Seu plano</div>
+<div class="pl-linha">
+<div class="row between" style="gap:8px;align-items:baseline">
+<span class="bold small" style="min-width:0;overflow-wrap:anywhere">Plano de Cálculo</span>
+<span class="tiny muted" style="flex-shrink:0">25%</span>
+</div>
+<div class="barra" style="height:7px;background:#2d275f" role="progressbar" aria-label="Progresso de Plano de Cálculo" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1">
+<div style="background:#5B4BDB;width:25.0%">
+</div>
+</div>
+<div class="row between" style="gap:8px;flex-wrap:wrap">
+<span class="tiny muted">1 de 4 feitas · semana 1 de 2 · <b class="pl-atraso">1 atrasada</b>
+</span>
+<button class="ag-voltar" data-a="reagendar-plano" data-id="plano-demo-">Reagendar atrasadas</button>
+</div>
+</div>
+</div>

@@ -153,6 +153,10 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, texto normal (Aa), título grande (H1) e subtítulo (H2), lista com marcadores e numerada, recuo das listas, lista suspensa, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.9.1
+
+- A 1.9.1 organizou o código por dentro (em arquivos menores, com comentários) e não muda nada no uso; a única diferença à vista é que, com o menu escondido, para fixá-lo de novo você toca no alfinete no canto de cima do menu ☰ (no lugar do botão "Mostrar o menu na lateral").
+
 ## Novidades da versão 1.9.0
 
 - **Esconder o menu (PC e tablet):** no fim do menu da lateral (ou na ponta da barra de baixo, no tablet) tem o botão **Esconder menu**. Escondido, a tela fica toda para o conteúdo e o botão ☰ aparece no topo de todas as telas, para abrir o menu por cima. Para voltar, abra o ☰ e toque em **Mostrar o menu na lateral** (ou **Mostrar a barra de baixo**). A escolha fica guardada só naquele aparelho. No celular nada muda.

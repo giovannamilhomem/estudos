@@ -1,0 +1,265 @@
+// Testes dos fluxos principais: cada teste faz o que uma pessoa faria no app
+// (tocar nos botões, digitar) e confere se o resultado foi guardado certo.
+const { test, expect } = require('@playwright/test');
+const { HOJE, abrirApp, irPara, lerS, semRolagemLateral } = require('./apoio');
+
+// depois de cada teste: nenhum erro de JavaScript e nada de rolagem para o lado
+test.afterEach(async ({ page }) => {
+  if (!page.__erros) return; // teste pulado
+  expect(page.__erros, 'erros de JavaScript na página').toEqual([]);
+  expect(await semRolagemLateral(page), 'rolagem para o lado').toBe(true);
+});
+
+test('criar categoria e matéria (assunto)', async ({ page }) => {
+  await abrirApp(page, 'inicio');
+  await page.click('[data-a="nova-cat"]');
+  await page.fill('[data-rasc="nome"]', 'Concurso');
+  await page.click('[data-a="salvar-cat"]');
+  let S = await lerS(page);
+  const cat = S.categorias.find((c) => c.nome === 'Concurso');
+  expect(cat).toBeTruthy();
+
+  await page.click('[data-a="novo-assunto"][data-id="' + cat.id + '"]');
+  await page.fill('[data-form="assunto"] [name="nome"]', 'Português');
+  await page.click('[data-form="assunto"] [type="submit"]');
+  S = await lerS(page);
+  expect(S.categorias.find((c) => c.id === cat.id).assuntos.map((a) => a.nome)).toEqual(['Português']);
+  await expect(page.locator('#view')).toContainText('Português');
+});
+
+test('cronômetro: estudar 10 minutos e salvar a sessão', async ({ page }) => {
+  await abrirApp(page, 'inicio');
+  const antes = (await lerS(page)).sessoes.length;
+  await page.click('[data-a="play"][data-id="as-voc"]');
+  await expect(page).toHaveURL(/#timer/);
+  await page.clock.runFor(10 * 60 * 1000);
+  // pausa e retoma
+  await page.click('[data-a="pausar"]');
+  expect((await lerS(page)).atual.rodando).toBe(false);
+  await page.click('[data-a="pausar"]');
+  expect((await lerS(page)).atual.rodando).toBe(true);
+  await page.click('[data-a="encerrar"]');
+  await expect(page).toHaveURL(/#encerrar/);
+  await page.click('[data-a="salvar-sessao"]');
+  const S = await lerS(page);
+  expect(S.sessoes.length).toBe(antes + 1);
+  const nova = S.sessoes[S.sessoes.length - 1];
+  expect(nova.assuntoId).toBe('as-voc');
+  expect(nova.duracaoSeg).toBeGreaterThanOrEqual(600);
+  expect(S.atual).toBeNull();
+});
+
+test('pomodoro: 25 minutos de foco e o aviso de pausa', async ({ page }) => {
+  await abrirApp(page, 'inicio');
+  await page.click('[data-a="play"][data-id="as-tcc"]');
+  await page.click('[data-a="modo"][data-modo="pomodoro"]');
+  let S = await lerS(page);
+  expect(S.atual.modo).toBe('pomodoro');
+  expect(S.atual.fase).toBe('foco');
+  await page.clock.runFor(25 * 60 * 1000 + 2000);
+  // o pomodoro espera a pessoa tocar para começar a pausa
+  await page.click('[data-a="pomo-intervalo"]');
+  S = await lerS(page);
+  expect(S.atual.fase).toMatch(/pausa/);
+  expect(S.atual.pomodoros).toBe(1);
+  await page.click('[data-a="encerrar"]');
+  await page.click('[data-a="salvar-sessao"]');
+  S = await lerS(page);
+  expect(S.sessoes[S.sessoes.length - 1].pomodoros).toBe(1);
+});
+
+test('Planner: nova tarefa, editar link, adiar e desfazer', async ({ page }) => {
+  await abrirApp(page, 'planner');
+  await page.fill('[data-form="tarefa"] [name="texto"]', 'Fazer resumo');
+  await page.press('[data-form="tarefa"] [name="texto"]', 'Enter');
+  let S = await lerS(page);
+  const t = S.tarefas.find((x) => x.texto === 'Fazer resumo');
+  expect(t.data).toBe(HOJE);
+
+  // editar: tocar no nome abre a janela; colocar um link
+  await page.click('[data-a="tarefa-editar"][data-id="' + t.id + '"]');
+  await page.fill('[data-form="tarefa-editar"] [name="link"]', 'youtube.com/aula');
+  await page.click('[data-form="tarefa-editar"] [type="submit"]');
+  S = await lerS(page);
+  expect(S.tarefas.find((x) => x.id === t.id).link).toBe('https://youtube.com/aula');
+
+  // adiar para amanhã
+  await page.click('[data-a="adiar-tarefa"][data-id="' + t.id + '"]');
+  S = await lerS(page);
+  expect(S.tarefas.find((x) => x.id === t.id).data).toBe('2026-12-09');
+  // desfazer (botão do aviso)
+  await page.click('[data-a="toast-desfazer"]');
+  S = await lerS(page);
+  expect(S.tarefas.find((x) => x.id === t.id).data).toBe(HOJE);
+
+  // marcar como feita
+  await page.check('[data-input="tarefa"][data-id="' + t.id + '"]', { force: true });
+  S = await lerS(page);
+  expect(S.tarefas.find((x) => x.id === t.id).feita).toBe(true);
+});
+
+test('Planner: levar as não feitas para amanhã', async ({ page }) => {
+  await abrirApp(page, 'planner');
+  await page.click('[data-a="adiar-todas"]');
+  const S = await lerS(page);
+  // as não feitas de hoje e de antes vão para amanhã; a feita fica
+  expect(S.tarefas.find((x) => x.id === 't1').data).toBe('2026-12-09');
+  expect(S.tarefas.find((x) => x.id === 't3').data).toBe('2026-12-09');
+  expect(S.tarefas.find((x) => x.id === 't2').data).toBe(HOJE);
+});
+
+test('A agendar: agendar o plano todo', async ({ page }) => {
+  await abrirApp(page, 'agendar');
+  await page.click('[data-a="ag-plano"]');
+  await expect(page.locator('#modal-root form')).toBeVisible();
+  await page.click('#modal-root form [type="submit"]');
+  const S = await lerS(page);
+  const datas = ['plano-demo-2', 'plano-demo-3'].map((id) => S.tarefas.find((x) => x.id === id).data);
+  datas.forEach((d) => expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/));
+  // continuam marcadas como parte do plano
+  expect(S.tarefas.find((x) => x.id === 'plano-demo-2').aAgendar).toBe(true);
+});
+
+test('Planner: reagendar atrasadas do plano', async ({ page }) => {
+  await abrirApp(page, 'planner');
+  await page.click('[data-a="reagendar-plano"]');
+  await page.click('#modal-root form [type="submit"]');
+  const S = await lerS(page);
+  // "Derivadas" estava atrasada (dia 3) e foi para hoje ou depois
+  expect(S.tarefas.find((x) => x.id === 'plano-demo-1').data >= HOJE).toBe(true);
+});
+
+test('Hábitos: criar, marcar hoje e ver o ano', async ({ page }) => {
+  await abrirApp(page, 'planner');
+  await page.click('[data-a="planner-aba"][data-v="habitos"]');
+  await page.click('[data-a="hb-novo"]');
+  await page.fill('#modal-root [name="nome"]', 'Meditar');
+  await page.click('#modal-root [type="submit"]');
+  let S = await lerS(page);
+  const h = S.habitos.find((x) => x.nome === 'Meditar');
+  expect(h).toBeTruthy();
+  // a caixinha do checklist fica escondida atrás do desenho; o clique vai direto nela
+  await page.locator('[data-input="hb-ck"][data-id="' + h.id + '"]').evaluate((el) => el.click());
+  S = await lerS(page);
+  expect(S.habitos.find((x) => x.id === h.id).marcas[HOJE]).toBe(1);
+  // hábito com meta de 8 copos: mais um
+  await page.click('[data-a="hb-mais"][data-id="hb1"]');
+  S = await lerS(page);
+  expect(S.habitos.find((x) => x.id === 'hb1').marcas[HOJE]).toBe(4);
+  await page.click('[data-a="hb-vista"][data-v="ano"]');
+  await expect(page.locator('#view')).toContainText('Beber água');
+});
+
+test('Cadernos: texto, código, Rodar e exportar Markdown', async ({ page }) => {
+  await abrirApp(page, 'cadernos');
+  await page.click('[data-c="novo-caderno"] >> nth=0');
+  await page.fill('#modal-root [data-rasc="nome"], #modal-root input[name="nome"], #modal-root input', 'Biologia');
+  await page.click('[data-c="salvar-capa"]');
+  await expect(page).toHaveURL(/#caderno-/);
+  await page.click('[data-c="nova-pagina"][data-tipo="texto"] >> nth=0');
+  await expect(page).toHaveURL(/#pagina-/);
+
+  // escreve no bloco de texto
+  const texto = page.locator('[contenteditable="true"]').first();
+  await texto.click();
+  await page.keyboard.type('Células e tecidos');
+
+  // insere um bloco de código JavaScript e roda
+  await page.click('[data-c="inserir"]');
+  await page.click('[data-c="ins"][data-v="codigo"]');
+  const sel = page.locator('select[data-campo="code-lang"]').last();
+  await sel.selectOption('javascript');
+  const area = page.locator('textarea.code-in').last();
+  await area.fill('console.log(2 + 3)');
+  await page.locator('[data-c="code-rodar"]').last().click();
+  await expect(page.locator('pre.code-saida').last()).toHaveText('5', { timeout: 15000 });
+
+  // a página guardou os dois blocos
+  const blocos = await page.evaluate(() => {
+    const id = location.hash.replace('#pagina-', '');
+    return window.EstudosCadernos.paraTeste.paginas.get(id).blocos.map((b) => b.t);
+  });
+  expect(blocos).toContain('texto');
+  expect(blocos).toContain('codigo');
+
+  // exportar em Markdown baixa um arquivo .md
+  await page.click('[data-c="exportar-pagina"]');
+  await page.click('[data-c="exp-formato"][data-v="md"]');
+  const [baixado] = await Promise.all([page.waitForEvent('download'), page.click('[data-c="exp-ir"]')]);
+  expect(baixado.suggestedFilename()).toMatch(/\.md$/);
+  const fs = require('fs');
+  const md = fs.readFileSync(await baixado.path(), 'utf8');
+  expect(md).toContain('Células e tecidos');
+  expect(md).toContain('console.log(2 + 3)');
+});
+
+test('Cadernos: escrita à mão (um traço na folha)', async ({ page }) => {
+  await abrirApp(page, 'cadernos');
+  await page.click('[data-c="novo-caderno"] >> nth=0');
+  await page.fill('#modal-root input', 'Desenhos');
+  await page.click('[data-c="salvar-capa"]');
+  await page.click('[data-c="nova-pagina"][data-tipo="folha"] >> nth=0');
+  const canvas = page.locator('.folha canvas, canvas').first();
+  await expect(canvas).toBeVisible();
+  await canvas.scrollIntoViewIfNeeded();
+  const caixa = await canvas.boundingBox();
+  const x = caixa.x + 40, y = caixa.y + 60;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(x + i * 12, y + i * 6);
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  const tracos = await page.evaluate(() => {
+    const id = location.hash.replace('#pagina-', '');
+    const p = window.EstudosCadernos.paraTeste.paginas.get(id);
+    return p.blocos[0].tracos.length;
+  });
+  expect(tracos).toBe(1);
+});
+
+test('Estatísticas: dia, semana e mês', async ({ page }) => {
+  await abrirApp(page, 'stats');
+  for (const aba of ['dia', 'semana', 'mes']) {
+    await page.click('[data-a="stats-aba"][data-v="' + aba + '"]');
+    await expect(page.locator('#view')).toContainText(/\d+h|\d+min/);
+  }
+});
+
+test('Conquistas: mostra nível e medalhas', async ({ page }) => {
+  await abrirApp(page, 'conquistas');
+  await expect(page.locator('#view')).toContainText(/Nível/i);
+  await expect(page.locator('#view')).toContainText('Primeira sessão');
+});
+
+test('Modo escuro: o interruptor troca o tema e lembra a escolha', async ({ page }) => {
+  await abrirApp(page, 'ajustes');
+  const antes = await page.evaluate(() => document.documentElement.dataset.temaAtual);
+  await page.locator('[data-input="tema-sw"]').evaluate((el) => el.click());
+  // o tema troca depois da animação do interruptor (um pouquinho depois)
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.temaAtual)).not.toBe(antes);
+  const depois = await page.evaluate(() => document.documentElement.dataset.temaAtual);
+  await page.reload();
+  await page.waitForSelector('#view > *');
+  expect(await page.evaluate(() => document.documentElement.dataset.temaAtual)).toBe(depois);
+});
+
+test('Prazos: criar uma prova', async ({ page }) => {
+  await abrirApp(page, 'prazos');
+  await page.click('[data-a="prazo-novo"]');
+  await page.fill('#modal-root [name="titulo"]', 'Prova de Física');
+  await page.click('#modal-root [type="submit"]');
+  const S = await lerS(page);
+  expect(S.prazos.some((p) => p.titulo === 'Prova de Física')).toBe(true);
+});
+
+test('Menu: esconder e mostrar no PC', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pc', 'só no PC');
+  await abrirApp(page, 'inicio');
+  await page.click('[data-a="menu-recolher"]');
+  expect(await page.evaluate(() => document.documentElement.classList.contains('menu-recolhido'))).toBe(true);
+  await expect(page.locator('#nav')).toBeHidden();
+  await page.click('#gaveta-flut');
+  await page.click('[data-a="menu-mostrar"]');
+  expect(await page.evaluate(() => document.documentElement.classList.contains('menu-recolhido'))).toBe(false);
+  await expect(page.locator('#nav')).toBeVisible();
+});

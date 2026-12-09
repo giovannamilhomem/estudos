@@ -1,0 +1,47 @@
+<div class="modal-fundo" data-fundo="1">
+<div class="modal" role="dialog" aria-modal="true">
+<div class="row between">
+<h2>Editar tarefa</h2>
+<button class="icon-btn" style="background:var(--bg)" data-a="fechar-modal" aria-label="Fechar">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 6l12 12M18 6L6 18">
+</path>
+</svg>
+</button>
+</div>
+<form class="col" data-form="tarefa-editar" data-id="t1">
+<label class="campo">Tarefa<input name="texto" value="Ler capítulo 2" maxlength="200" required="">
+</label>
+<div class="row" style="gap:8px;align-items:flex-end">
+<label class="campo" style="flex:1;min-width:0">Assunto<select name="assunto">
+<option value="">Sem assunto</option>
+<optgroup label="Faculdade">
+<option value="as-tcc" selected="">TCC</option>
+<option value="as-est">Estágio</option>
+</optgroup>
+<optgroup label="Inglês">
+<option value="as-voc">Vocabulário</option>
+</optgroup>
+</select>
+</label>
+<label class="campo" style="width:104px">Tempo<select name="est">
+<option value="">—</option>
+<option value="15">15min</option>
+<option value="25">25min</option>
+<option value="30" selected="">30min</option>
+<option value="40">40min</option>
+<option value="45">45min</option>
+<option value="60">1h</option>
+<option value="90">1h 30min</option>
+<option value="120">2h</option>
+<option value="180">3h</option>
+</select>
+</label>
+</div>
+<label class="campo">Link do material (opcional)<input name="link" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" value="https://exemplo.com/cap2" placeholder="https://… (vídeo, PDF, aula)">
+</label>
+<button class="btn bloco" type="submit">Salvar</button>
+</form>
+<button class="btn bloco contorno" data-a="adiar-tarefa" data-id="t1">Adiar para amanhã</button>
+</div>
+</div>
