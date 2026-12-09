@@ -29,6 +29,7 @@ const ARQUIVOS = [
   'js/app/habitos.js',
   'js/app/planner.js',
   'js/app/planos.js',
+  'js/app/plano.js',
   'js/app/calendario.js',
   'js/app/prazos.js',
   'js/app/semana.js',

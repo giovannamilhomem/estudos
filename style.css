@@ -1112,3 +1112,18 @@ html[data-tema-atual="escuro"] { --nm-bg: #1D1A33; --nm-sa: #0E0C1C; --nm-sb: #2
 .aviso-fino-link svg:first-child { color: var(--roxo-link); flex-shrink: 0; }
 .aviso-fino-x { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--ink-3); cursor: pointer; flex-shrink: 0; }
 .aviso-fino-x:hover { background: var(--line-2); }
+
+/* 1.11: tela do plano */
+.pl-nome { display: inline-flex; align-items: center; gap: 2px; min-width: 0; overflow-wrap: anywhere; color: inherit; text-decoration: none; }
+.pl-nome svg { flex-shrink: 0; color: var(--ink-3); }
+.pl-botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.pl-t { align-items: flex-start; }
+.pl-t-corpo { gap: 4px; }
+.pl-t-txt { overflow-wrap: anywhere; }
+.pl-t-txt.feita { text-decoration: line-through; color: var(--ink-3); }
+.pl-t-info { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.pl-t-info button.tarefa-link { border: 0; font-family: inherit; cursor: pointer; }
+.pl-sit { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 8px; background: var(--line-2); color: var(--ink-2); }
+.pl-sit-feita { background: var(--verde-claro); color: var(--verde); }
+.pl-sit-atraso { background: var(--amarelo-claro); color: var(--amarelo-texto); }
+.pl-sit-hoje, .pl-sit-agendada { background: var(--roxo-claro); color: var(--roxo-escuro); }

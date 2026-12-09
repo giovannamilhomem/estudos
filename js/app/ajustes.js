@@ -99,9 +99,13 @@ function telaAjustes() {
           agendadas = ts.length - falta;
         return (
           '<div class="row between small" style="border-top:1px solid var(--line-2);padding-top:8px;align-items:flex-start;gap:8px">' +
-          '<span style="min-width:0"><b>' +
+          '<span style="min-width:0"><a class="pl-nome" href="' +
+          linkPlano(pl) +
+          '"><b>' +
           esc(pl.nome) +
-          '</b><br><span class="muted">' +
+          '</b>' +
+          svg(I.chevR, 14) +
+          '</a><br><span class="muted">' +
           ts.filter((t) => t.feita).length +
           ' de ' +
           ts.length +

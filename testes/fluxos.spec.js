@@ -463,6 +463,50 @@ test('Início: nível no cartão roxo, aviso discreto que some e duas colunas no
   await expect(page.locator('.aviso-fino')).toHaveCount(0);
 });
 
+test('Plano: tela com todas as tarefas, marcar feita, exportar, desagendar e agendar', async ({
+  page
+}) => {
+  await abrirApp(page, 'planner');
+  // tocar no nome do plano abre a tela dele
+  await page.click('.pl-cartao a.pl-nome');
+  await expect(page).toHaveURL(/#plano\?b=plano-demo-/);
+  await expect(page.locator('h1')).toHaveText('Plano de Cálculo');
+  await expect(page.locator('.pl-topo')).toContainText('1 de 4 feitas');
+  // agrupadas por semana, com a situação de cada uma
+  await expect(page.locator('.pl-grupo .bold')).toHaveText(['Semana 1', 'Semana 2']);
+  const linha = (txt) => page.locator('.pl-t', { hasText: txt });
+  await expect(linha('Limites').locator('.pl-sit')).toHaveText('Feita');
+  await expect(linha('Derivadas').locator('.pl-sit')).toContainText('Atrasada');
+  await expect(linha('Integrais').locator('.pl-sit')).toHaveText('A agendar');
+  await expect(linha('Séries').locator('a.tarefa-link')).toHaveAttribute(
+    'href',
+    'https://exemplo.com/series'
+  );
+  expect(await semRolagemLateral(page)).toBe(true);
+  // marcar como feita daqui
+  await linha('Integrais').locator('.ck').click();
+  await expect(page.locator('.pl-topo')).toContainText('2 de 4 feitas');
+  // o Markdown tem o progresso e a lista de tarefas
+  const md = await page.evaluate(() => mdPlano(planoAberto()));
+  expect(md).toContain('# Plano de Cálculo');
+  expect(md).toContain('Progresso: 2 de 4 tarefas feitas (50%)');
+  expect(md).toContain('## Semana 1');
+  expect(md).toContain('- [x] Limites · 01/12/2026');
+  expect(md).toContain('- [ ] Séries · [material](https://exemplo.com/series)');
+  // desagendar o que falta: a Derivadas volta para "A agendar"
+  await page.click('[data-a="plano-desagendar"]');
+  await page.click('.modal .btn:not(.contorno):not(.claro) >> text=Desagendar');
+  await expect(linha('Derivadas').locator('.pl-sit')).toHaveText('A agendar');
+  // agendar as que faltam (Derivadas e Séries), na ordem do plano
+  await page.click('[data-a="plano-agendar"]');
+  await expect(page.locator('.modal')).toContainText('2 tarefas não feitas');
+  await page.click('.modal button[type=submit]');
+  await expect(page).toHaveURL(/#planner$/);
+  await page.goto('index.html#plano?b=plano-demo-');
+  await expect(linha('Derivadas').locator('.pl-sit')).not.toHaveText('A agendar');
+  await expect(linha('Limites').locator('.pl-sit')).toHaveText('Feita');
+});
+
 test('Menu: esconder e mostrar no PC', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'só no PC');
   await abrirApp(page, 'inicio');

@@ -227,12 +227,15 @@ function modalAgendarPlano(base, modo) {
       (atr
         ? (g.pend.length === 1 ? ' atrasada' : ' atrasadas') +
           ', na ordem em que estavam. Elas continuam no plano; só muda o dia.'
-        : ', na ordem das semanas e sessões.') +
+        : modo === 'todas'
+          ? (g.pend.length === 1 ? ' não feita' : ' não feitas') +
+            ', na ordem do plano. As feitas não mudam.'
+          : ', na ordem das semanas e sessões.') +
       '</div>' +
       '<form class="col" data-form="agendar-plano" data-base="' +
       esc(base) +
       '" data-modo="' +
-      (atr ? 'atrasadas' : '') +
+      (modo === 'atrasadas' || modo === 'todas' ? modo : '') +
       '">' +
       '<div class="row" style="gap:8px;align-items:flex-end">' +
       '<div class="campo" style="flex:1;min-width:0">Começar em' +
@@ -351,9 +354,12 @@ function cartaoPlanos() {
         return (
           '<div class="pl-linha">' +
           '<div class="row between" style="gap:8px;align-items:baseline">' +
-          '<span class="bold small" style="min-width:0;overflow-wrap:anywhere">' +
+          '<a class="bold small pl-nome" href="' +
+          linkPlano(pl) +
+          '">' +
           esc(pl.nome) +
-          '</span>' +
+          svg(I.chevR, 14) +
+          '</a>' +
           (p.feitas === tot
             ? '<span class="pill verde" style="flex-shrink:0">Concluído</span>'
             : '<span class="tiny muted" style="flex-shrink:0">' +
@@ -393,6 +399,8 @@ function cartaoPlanos() {
 }
 // tarefas que o formulário de agendar vai distribuir: as que esperam um dia, ou as atrasadas do plano
 function tarefasDoAgendamento(base, modo) {
+  // 1.11: "todas" = as não feitas do plano, na ordem do plano (planos com ou sem datas)
+  if (modo === 'todas') return tarefasQueFaltam(base);
   if (modo === 'atrasadas') {
     const pl = (S.planos || []).find((x) => x.base === base);
     return pl

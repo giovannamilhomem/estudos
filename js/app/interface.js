@@ -72,6 +72,7 @@ const ROTAS = [
   'prazos',
   'semana',
   'agendar',
+  'plano',
   'revisao',
   'sala'
 ];
@@ -142,6 +143,7 @@ function renderNav(r) {
   const abaDe =
     {
       agendar: 'planner',
+      plano: 'planner',
       prazos: 'planner',
       semana: 'inicio',
       revisao: 'inicio',
@@ -227,6 +229,7 @@ function render() {
     prazos: telaPrazos,
     semana: telaSemana,
     agendar: telaAgendar,
+    plano: telaPlano,
     revisao: telaRevisao,
     sala: telaSala
   };
