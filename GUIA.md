@@ -153,6 +153,11 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, texto normal (Aa), título grande (H1) e subtítulo (H2), lista com marcadores e numerada, recuo das listas, lista suspensa, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.11.1
+
+- **Correção:** entrar numa conta que já existe depois de passar pelas boas-vindas não troca mais as suas categorias e a sua meta pelas escolhidas nas boas-vindas.
+- **Recuperar categorias:** se, ao sincronizar, sumirem deste aparelho categorias que você já usou, o Início e os Ajustes mostram o aviso "Encontrei categorias que sumiram" com o botão **Recuperar**. As sessões e as tarefas não mudam.
+
 ## Novidades da versão 1.11.0
 
 **Menu revisado e ícones**

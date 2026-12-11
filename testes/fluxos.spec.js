@@ -548,6 +548,38 @@ test('Boas-vindas: nome, categorias com sugestões, meta e começar', async ({ p
   await expect(page.locator('.topo-inicio h1')).toHaveText('Oi, Gi');
 });
 
+test('Categorias que sumiram ao sincronizar: guarda e recupera (1.11.1)', async ({ page }) => {
+  await abrirApp(page, 'inicio');
+  // a "nuvem" mais nova veio com as categorias das boas-vindas no lugar das antigas
+  await page.evaluate(() => {
+    const nuvem = JSON.parse(JSON.stringify(S));
+    nuvem.categorias = [{ id: 'cat-nova', nome: 'Cursos', cor: '#5B4BDB', assuntos: [{ id: 'as-n', nome: 'Curso online' }] }];
+    nuvem.metas.diariaMin = 60;
+    nuvem.atualizadoEm = Date.now() + 1000;
+    const velho = S;
+    S = mesclar(S, nuvem);
+    guardarSeSumiram(velho, S);
+    render();
+  });
+  const cartao = page.locator('#view .card.recuperar');
+  await expect(cartao).toContainText('Faculdade, Inglês');
+  await cartao.locator('[data-a="recuperar-categorias"]').click();
+  await page.click('[data-a="conf-sim"]');
+  await expect(cartao).toHaveCount(0);
+  const dados = await lerS(page);
+  expect(dados.categorias.map((c) => c.nome)).toEqual(['Faculdade', 'Inglês']);
+  await semRolagemLateral(page);
+
+  // levar os dados para a conta: a cópia vai com data zero (a conta antiga ganha)
+  const data = await page.evaluate(() => {
+    localStorage.setItem(BASE_CHAVE + ':levar-para-conta', '1');
+    localStorage.removeItem(BASE_CHAVE + ':conta-x');
+    levarDadosParaConta('conta-x');
+    return JSON.parse(localStorage.getItem(BASE_CHAVE + ':conta-x')).atualizadoEm;
+  });
+  expect(data).toBe(0);
+});
+
 test('Menu: esconder e mostrar no PC', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'só no PC');
   await abrirApp(page, 'inicio');

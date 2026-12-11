@@ -241,8 +241,73 @@ function levarDadosParaConta(userId) {
   if (marcaLocal(CHAVE_LEVAR) !== '1') return;
   const k = BASE_CHAVE + ':' + userId;
   const local = marcaLocal(BASE_CHAVE);
-  if (local && !marcaLocal(k)) marcaLocal(k, local);
+  if (local && !marcaLocal(k)) {
+    // 1.11.1: a cópia vai com data zero. Se a conta já existia (a pessoa entrou numa conta
+    // antiga num aparelho novo), os dados dela na nuvem são "mais novos" e ganham na junção;
+    // as categorias e a meta das boas-vindas não passam mais por cima delas.
+    // Numa conta nova não há nada na nuvem, e os dados daqui sobem como estão.
+    try {
+      const d = JSON.parse(local);
+      d.atualizadoEm = 0;
+      marcaLocal(k, JSON.stringify(d));
+    } catch (e) {
+      /* dados ilegíveis: não leva nada */
+    }
+  }
   marcaLocal(CHAVE_LEVAR, null);
+}
+
+// ---------- Categorias que sumiram na sincronização (1.11.1) ----------
+// Na junção com a nuvem, as categorias e a meta vêm inteiras do lado mais novo. Se nesse
+// momento sumirem daqui categorias que tinham sessões, tarefas ou planos, elas ficam
+// guardadas neste aparelho para a pessoa recuperar com um toque.
+const chavePerdidas = () => chave + ':categorias-perdidas';
+function guardarSeSumiram(antes, depois) {
+  const ficaram = new Set((depois.categorias || []).map((c) => c.id));
+  const fora = new Set(depois.removidos || []);
+  const sumiram = (antes.categorias || []).filter((c) => !ficaram.has(c.id) && !fora.has(c.id));
+  if (!sumiram.length) return;
+  // só conta se eram categorias usadas de verdade (não as de exemplo, nunca usadas)
+  const ids = new Set(sumiram.map((c) => c.id));
+  const assuntos = new Set();
+  sumiram.forEach((c) => (c.assuntos || []).forEach((a) => assuntos.add(a.id)));
+  const usada =
+    (depois.sessoes || []).some((s) => ids.has(s.categoriaId)) ||
+    (depois.tarefas || []).some((t) => assuntos.has(t.assuntoId)) ||
+    (depois.planos || []).some((p) => ids.has(p.catId));
+  if (!usada || marcaLocal(chavePerdidas())) return;
+  marcaLocal(
+    chavePerdidas(),
+    JSON.stringify({
+      em: Date.now(),
+      categorias: antes.categorias,
+      diariaMin: antes.metas && antes.metas.diariaMin
+    })
+  );
+}
+// as categorias guardadas (ou null)
+function categoriasPerdidas() {
+  try {
+    const d = JSON.parse(marcaLocal(chavePerdidas()) || 'null');
+    return d && Array.isArray(d.categorias) && d.categorias.length ? d : null;
+  } catch (e) {
+    return null;
+  }
+}
+// cartão "Recuperar categorias" (no Início e em Ajustes)
+function cartaoRecuperar() {
+  const d = categoriasPerdidas();
+  if (!d) return '';
+  return (
+    '<div class="card col recuperar"><div class="bold">Encontrei categorias que sumiram</div>' +
+    '<div class="small">' +
+    d.categorias.map((c) => esc(c.nome)).join(', ') +
+    ' estavam neste aparelho e foram trocadas ao sincronizar. Quer trazer de volta?</div>' +
+    '<div class="row" style="gap:8px;flex-wrap:wrap">' +
+    '<button class="btn peq" data-a="recuperar-categorias">Recuperar</button>' +
+    '<button class="btn peq contorno" data-a="descartar-perdidas">Não, deixar como está</button>' +
+    '</div></div>'
+  );
 }
 // abre a tela de criar conta (das boas-vindas ou de Ajustes)
 function irParaCriarConta() {
@@ -322,6 +387,34 @@ Object.assign(acoes, {
       location.hash = '#inicio';
       render();
     }
+  },
+  'recuperar-categorias': async () => {
+    const d = categoriasPerdidas();
+    if (!d) return;
+    if (
+      !(await confirmar(
+        'Trocar as categorias de agora (' +
+          (S.categorias.map((c) => c.nome).join(', ') || 'nenhuma') +
+          ') pelas de antes (' +
+          d.categorias.map((c) => c.nome).join(', ') +
+          ')' +
+          (d.diariaMin ? ' e a meta do dia volta para ' + fmtDur(d.diariaMin * 60) : '') +
+          '? As sessões e tarefas não mudam.',
+        'Recuperar',
+        true
+      ))
+    )
+      return;
+    S.categorias = d.categorias;
+    if (d.diariaMin) S.metas.diariaMin = d.diariaMin;
+    marcaLocal(chavePerdidas(), null);
+    salvar(); // fica mais novo que a nuvem: volta para os outros aparelhos também
+    render();
+    toast('Categorias recuperadas');
+  },
+  'descartar-perdidas': () => {
+    marcaLocal(chavePerdidas(), null);
+    render();
   },
   // em Ajustes, no "sem conta": criar a conta agora
   'criar-conta': () => irParaCriarConta(),

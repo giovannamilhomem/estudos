@@ -24,6 +24,7 @@ function telaAjustes() {
     '<div class="card col"><label class="campo">Seu nome<input data-input="nome" value="' +
     esc(S.perfil.nome) +
     '" placeholder="Seu nome ou apelido" autocomplete="given-name"></label></div>';
+  h += cartaoRecuperar();
   h += '<div class="card col"><div class="bold">Conta e sincronização</div>';
   if (SYNC_ATIVO && semConta()) {
     h +=

@@ -159,6 +159,7 @@ function telaInicio() {
     '</a></div></div>';
 
   h += atalhosInicio();
+  h += cartaoRecuperar();
   const topo = h;
   h = '';
 

@@ -1150,3 +1150,6 @@ html[data-tema-atual="escuro"] { --nm-bg: #1D1A33; --nm-sa: #0E0C1C; --nm-sb: #2
 .bv-cat { gap: 10px; }
 .bv-expl { margin: -6px 0 4px; text-align: center; }
 .login-sem-conta { margin-top: 14px; border: 0; background: transparent; color: #EAE7F7; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 8px; }
+
+/* 1.11.1: recuperar categorias que sumiram */
+.card.recuperar { border: 1.5px solid var(--amarelo, #E0A100); background: var(--amarelo-claro); color: var(--amarelo-texto); }

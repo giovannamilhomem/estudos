@@ -259,7 +259,9 @@ const Sync = {
       if (error) throw error;
       if (data && data.dados) {
         const antes = JSON.stringify(S);
+        const velho = S;
         S = mesclar(S, data.dados);
+        guardarSeSumiram(velho, S);
         gravarLocal();
         if (JSON.stringify(S) !== antes) {
           if (!document.activeElement.matches('input,textarea,select,[contenteditable]'))
