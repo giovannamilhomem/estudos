@@ -1153,3 +1153,36 @@ html[data-tema-atual="escuro"] { --nm-bg: #1D1A33; --nm-sa: #0E0C1C; --nm-sb: #2
 
 /* 1.11.1: recuperar categorias que sumiram */
 .card.recuperar { border: 1.5px solid var(--amarelo, #E0A100); background: var(--amarelo-claro); color: var(--amarelo-texto); }
+
+/* 1.12: tarefas do dia (timer e Início) */
+.dia-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.dia-topo a { color: inherit; text-decoration: none; }
+.dia-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line-2); }
+.dia-item .ck { margin-top: 1px; }
+.dia-txt { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 15px; }
+.dia-item.feita .dia-txt { text-decoration: line-through; opacity: .55; }
+.dia-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.dia-meta svg { vertical-align: -2px; }
+.dia-est { color: var(--ink-3); }
+.dia-item .play { width: 36px; height: 36px; }
+.dia-vazio { padding: 6px 0; }
+.dia-timer { width: min(100%, 560px); margin: 0 auto; background: var(--noite-2); border-radius: 16px; padding: 12px 14px; color: #fff; display: flex; flex-direction: column; gap: 4px; }
+.dia-timer .dia-topo .small, .dia-timer .dia-vazio, .dia-timer .dia-est { color: var(--noite-texto); }
+.dia-timer .dia-item { border-top-color: rgba(255, 255, 255, .08); }
+.dia-timer .dia-lista .dia-item:first-child { border-top: none; }
+.dia-timer .dia-item.daqui { background: var(--noite-3); border-radius: 10px; padding: 9px 8px; margin: 0 -8px; border-top-color: transparent; }
+.dia-nova { display: flex; gap: 8px; margin-top: 6px; }
+.dia-nova input { flex: 1; min-width: 0; background: var(--noite); color: #fff; border: 1px solid var(--noite-3); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 16px; }
+.dia-nova input::placeholder { color: var(--noite-texto); opacity: .75; }
+.seu-dia { gap: 6px; }
+.dia-prog { display: block; height: 6px; border-radius: 999px; background: var(--line-2); overflow: hidden; }
+.dia-prog span { display: block; height: 100%; background: var(--roxo); border-radius: 999px; }
+.dia-grupo { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; margin-top: 8px; }
+.dia-grupo i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dia-grupo i.sem { background: var(--ink-3); }
+.dia-grupo .muted { font-weight: 400; font-size: 12px; }
+.dia-grupo + .dia-item { border-top: none; }
+.dia-todas { display: inline-flex; align-items: center; gap: 2px; align-self: flex-start; color: var(--roxo-link); font-weight: 600; text-decoration: none; margin-top: 4px; }
+
+.dia-timer .dia-item.daqui + .dia-item.daqui { margin-top: 4px; }
+.dia-nova .btn { flex-shrink: 0; white-space: nowrap; }

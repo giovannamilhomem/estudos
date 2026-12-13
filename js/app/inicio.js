@@ -221,27 +221,7 @@ function telaInicio() {
   h += cardAmigosInicio();
   h += cardPrazosInicio();
 
-  const tarefasHoje = S.tarefas.filter(
-    (t) => ehData(t.data) && t.data <= hoje && !t.feita && !APAGANDO.has(t.id)
-  );
-  if (tarefasHoje.length) {
-    h +=
-      '<a href="#planner" class="card pad-s row"><span class="pill roxo" style="padding:4px 8px">' +
-      tarefasHoje.length +
-      '</span><span style="flex:1" class="small">' +
-      (tarefasHoje.length === 1 ? 'tarefa' : 'tarefas') +
-      ' para hoje: ' +
-      esc(
-        tarefasHoje
-          .slice(0, 2)
-          .map((t) => t.texto)
-          .join(', ')
-      ) +
-      (tarefasHoje.length > 2 ? '…' : '') +
-      '</span>' +
-      svg(I.chevR, 18) +
-      '</a>';
-  }
+  h += cartaoSeuDia();
 
   h += cardRevisaoInicio();
   // avisos discretos (1.11): somem ao fechar ou depois de vistos

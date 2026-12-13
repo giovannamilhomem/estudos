@@ -153,6 +153,11 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, texto normal (Aa), título grande (H1) e subtítulo (H2), lista com marcadores e numerada, recuo das listas, lista suspensa, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.12.0
+
+- **Tarefas durante o timer:** embaixo do cronômetro e do pomodoro aparece o cartão "Tarefas de hoje". Toque na caixinha para marcar como feita, ou escreva em "+ Nova tarefa" para anotar algo que surgiu: ela entra no Planner de hoje, já no assunto que você está estudando. As tarefas desse assunto ficam em destaque no topo, e as feitas vão para o fim, riscadas.
+- **Seu dia no Início:** no lugar do texto "tarefas para hoje", o cartão "Seu dia" mostra quantas tarefas você já fez (com uma barrinha), as que faltam separadas por assunto, com o tempo previsto e o botão ▶ para começar a estudar. Dá para marcar como feita ali mesmo. Mostra até 5; "Ver todas" abre o Planner.
+
 ## Novidades da versão 1.11.2
 
 - **Escrita à mão: a palma não atrapalha mais.** Enquanto a caneta está encostada ou perto da tela (e por meio segundo depois), os toques de dedo são ignorados: a mão apoiada não rola a página, não dá zoom e não corta o traço. Toques grandes, como a palma, também são ignorados, com ou sem "Só caneta". Sem a caneta por perto, o dedo continua rolando a página e a pinça continua dando zoom.

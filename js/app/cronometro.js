@@ -524,6 +524,7 @@ function telaTimer() {
       '" data-cfg-pomo="longa"></label></div>';
   }
   h += '<div class="xp-faixa">' + svg(I.star, 18) + '<span id="t-xp"></span></div>';
+  h += cartaoTarefasTimer();
   h += '<div class="spacer"></div>';
   if (a.aguardando) {
     h += htmlFimPomodoro(true);

@@ -708,6 +708,49 @@ test('Categorias que sumiram ao sincronizar: guarda e recupera (1.11.1)', async 
   expect(data).toBe(0);
 });
 
+test('Seu dia no Início e tarefas de hoje durante o timer (1.12)', async ({ page }, info) => {
+  const foto = (nome) =>
+    process.env.FOTOS &&
+    page.screenshot({ path: process.env.FOTOS + '/' + nome + '-' + info.project.name + '.png', fullPage: true });
+  await abrirApp(page, 'inicio');
+  const dia = page.locator('#view .seu-dia');
+  // hoje: Ler capítulo 2 (TCC), Revisar slides (feita), e as atrasadas Lista de exercícios e Derivadas
+  await expect(dia).toContainText('1 de 4 feitas');
+  await expect(dia.locator('.dia-grupo')).toHaveText([/TCC/, /Sem assunto/]);
+  await expect(dia).toContainText('de ontem');
+  await expect(dia).not.toContainText('Revisar slides');
+  await foto('seu-dia');
+  await dia.locator('[data-input="tarefa"][data-id="t1"]').check();
+  await expect(dia).toContainText('2 de 4 feitas');
+  expect(await semRolagemLateral(page)).toBe(true);
+
+  // estudar a tarefa "Derivadas": o timer mostra as tarefas de hoje, a da sessão em destaque
+  await dia.locator('[data-a="play-tarefa"][data-id="plano-demo-1"]').click();
+  await expect(page).toHaveURL(/#timer/);
+  const caixa = page.locator('#view .dia-timer');
+  await expect(caixa).toContainText('2 de 4 feitas');
+  await expect(caixa.locator('.dia-item').first()).toHaveClass(/daqui/);
+  await expect(caixa.locator('.dia-item').first()).toContainText('Derivadas');
+  await expect(caixa.locator('.dia-item').last()).toHaveClass(/feita/);
+
+  // nova tarefa durante a sessão: hoje, no assunto da sessão
+  await caixa.locator('[name="texto"]').fill('Resumo do artigo');
+  await caixa.locator('[name="texto"]').press('Enter');
+  await expect(caixa).toContainText('2 de 5 feitas');
+  const S1 = await lerS(page);
+  const nova = S1.tarefas.find((t) => t.texto === 'Resumo do artigo');
+  expect(nova.data).toBe('2026-12-08');
+  expect(nova.assuntoId).toBe('as-tcc');
+  await expect(page.locator('#view [data-form="tarefa-dia"] [name="texto"]')).toBeFocused();
+  await foto('timer-tarefas');
+
+  // marcar como feita no timer
+  await caixa.locator('[data-input="tarefa"][data-id="plano-demo-1"]').check();
+  await expect(caixa).toContainText('3 de 5 feitas');
+  expect((await lerS(page)).tarefas.find((t) => t.id === 'plano-demo-1').feita).toBe(true);
+  expect(await semRolagemLateral(page)).toBe(true);
+});
+
 test('Menu: esconder e mostrar no PC', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'só no PC');
   await abrirApp(page, 'inicio');

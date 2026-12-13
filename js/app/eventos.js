@@ -362,6 +362,25 @@ document.addEventListener('submit', async (e) => {
     toast('Agendada para ' + (k === diaKey() ? 'hoje' : dataCurta(k)));
     return;
   }
+  if (tipo === 'tarefa-dia') {
+    // nova tarefa feita na tela do timer: hoje, com o assunto da sessão
+    const texto = String(fd.get('texto') || '').trim();
+    if (!texto) return;
+    S.tarefas.push({
+      id: uid(),
+      texto: texto.slice(0, 200),
+      data: diaKey(),
+      feita: false,
+      assuntoId: fd.get('assunto') || '',
+      estMin: 0,
+      atualizadoEm: Date.now()
+    });
+    salvar();
+    render();
+    const inp = $('[data-form="tarefa-dia"] [name=texto]');
+    if (inp) inp.focus();
+    return;
+  }
   if (tipo === 'tarefa') {
     const texto = String(fd.get('texto') || '').trim();
     if (!texto) return;
