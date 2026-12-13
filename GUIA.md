@@ -153,6 +153,10 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, texto normal (Aa), título grande (H1) e subtítulo (H2), lista com marcadores e numerada, recuo das listas, lista suspensa, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.11.2
+
+- **Escrita à mão: a palma não atrapalha mais.** Enquanto a caneta está encostada ou perto da tela (e por meio segundo depois), os toques de dedo são ignorados: a mão apoiada não rola a página, não dá zoom e não corta o traço. Toques grandes, como a palma, também são ignorados, com ou sem "Só caneta". Sem a caneta por perto, o dedo continua rolando a página e a pinça continua dando zoom.
+
 ## Novidades da versão 1.11.1
 
 - **Correção:** entrar numa conta que já existe depois de passar pelas boas-vindas não troca mais as suas categorias e a sua meta pelas escolhidas nas boas-vindas.

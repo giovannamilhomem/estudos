@@ -798,11 +798,74 @@ function escalarItem(it, orig, anc, k) {
   if (orig.s != null) it.s = Math.max(0.008, orig.s * k);
 }
 // liga a caneta, o dedo e o mouse à folha (desenhar, apagar, laço, pinça de zoom)
+// ---------- Rejeição da palma (1.11.2) ----------
+// Enquanto a caneta está encostada, pairando perto da tela, ou até CANETA_FOLGA ms depois que
+// ela sai, os toques de dedo são ignorados (a palma apoiada não rola, não faz pinça nem risca).
+// Toques grandes (largura ou altura acima de PALMA_PX) também são palma e ficam de fora.
+const CANETA_FOLGA = 500;
+const CANETA_PERTO_MAX = 3000; // se o navegador não avisar que a caneta saiu, solta depois disso
+const PALMA_PX = 40;
+const caneta = { encostada: false, perto: false, ultimo: 0 };
+function canetaEmUso() {
+  const agora = performance.now();
+  if (caneta.encostada) return true;
+  if (caneta.perto && agora - caneta.ultimo < CANETA_PERTO_MAX) return true;
+  return agora - caneta.ultimo < CANETA_FOLGA;
+}
+// toque com área grande (só quando o navegador informa o tamanho)
+function ehPalma(e) {
+  return e.pointerType === 'touch' && ((e.width || 0) > PALMA_PX || (e.height || 0) > PALMA_PX);
+}
+(function vigiarCaneta() {
+  const ver = (e) => {
+    if (e.pointerType !== 'pen') return;
+    caneta.ultimo = performance.now();
+    if (e.type === 'pointerdown') caneta.encostada = true;
+    else if (e.type === 'pointerup' || e.type === 'pointercancel') caneta.encostada = false;
+    else if (e.type === 'pointerout' || e.type === 'pointerleave') {
+      // saiu da tela (não só de um elemento para outro)
+      if (!e.relatedTarget) caneta.perto = false;
+    } else caneta.perto = true; // pointerover / pointermove (pairando ou escrevendo)
+  };
+  [
+    'pointerover',
+    'pointermove',
+    'pointerdown',
+    'pointerup',
+    'pointercancel',
+    'pointerout',
+    'pointerleave'
+  ].forEach((t) => window.addEventListener(t, ver, { capture: true, passive: true }));
+})();
+
 function ligarCaneta(f) {
   const cv = f.tinta;
   let rolando = null,
     pinca = null;
   const dedos = new Map();
+  const ignorados = new Set(); // toques que são palma (ou chegaram com a caneta em uso)
+  const tipos = new Map(); // pointerId -> 'pen' | 'touch' | 'mouse'
+  // o traço atual é de dedo? (traço de caneta nunca é cancelado por toque)
+  const tracoDeDedo = () => f.traco && tipos.get(f.traco.id) === 'touch';
+  const descartarTracoDeDedo = () => {
+    if (!tracoDeDedo()) return;
+    clearTimeout(f.traco.hold);
+    f.traco = null;
+    desenharTinta(f);
+  };
+  const fimDaPinca = () => {
+    if (!pinca) return;
+    pinca = null;
+    pinchando = false;
+    folhas.forEach((x) => dimensionar(x, true));
+  };
+  // um toque passa a ser ignorado (palma): sai da rolagem, da pinça e do traço
+  const ignorar = (id) => {
+    ignorados.add(id);
+    if (dedos.delete(id) && dedos.size < 2) fimDaPinca();
+    if (rolando && rolando.id === id) rolando = null;
+    if (f.traco && f.traco.id === id && tracoDeDedo()) descartarTracoDeDedo();
+  };
   const pos = (e) => {
     const r = f.el.getBoundingClientRect();
     return [
@@ -814,11 +877,7 @@ function ligarCaneta(f) {
   const r4 = (n) => Math.round(n * 10000) / 10000;
   const iniciarPinca = () => {
     const [a, b] = Array.from(dedos.values());
-    if (f.traco) {
-      clearTimeout(f.traco.hold);
-      f.traco = null;
-      desenharTinta(f);
-    }
+    descartarTracoDeDedo();
     rolando = null;
     pinca = {
       d0: Math.hypot(a.x - b.x, a.y - b.y) || 1,
@@ -854,6 +913,19 @@ function ligarCaneta(f) {
   );
   cv.addEventListener('pointerdown', (e) => {
     if (uiCaderno.modo !== 'escrever') return;
+    tipos.set(e.pointerId, e.pointerType);
+    if (e.pointerType === 'touch' && (ehPalma(e) || canetaEmUso())) {
+      // palma, ou dedo com a caneta em uso: não rola, não faz pinça, não risca
+      e.preventDefault();
+      ignorar(e.pointerId);
+      return;
+    }
+    if (e.pointerType === 'pen') {
+      // a caneta encostou: os dedos que já estavam na tela eram a palma
+      Array.from(dedos.keys()).forEach(ignorar);
+      if (rolando) ignorar(rolando.id);
+      descartarTracoDeDedo();
+    }
     if (e.pointerType === 'pen' && !uiCaderno.canetaVista) {
       uiCaderno.canetaVista = true;
       if (!uiCaderno.soCaneta) {
@@ -991,6 +1063,16 @@ function ligarCaneta(f) {
     if (tipo === 'marca') desenharTinta(f);
   });
   cv.addEventListener('pointermove', (e) => {
+    if (ignorados.has(e.pointerId)) {
+      e.preventDefault();
+      return;
+    }
+    // um dedo que cresceu (a palma deitou) ou que se mexe com a caneta em uso vira ignorado
+    if (e.pointerType === 'touch' && (ehPalma(e) || canetaEmUso())) {
+      e.preventDefault();
+      ignorar(e.pointerId);
+      return;
+    }
     if (dedos.has(e.pointerId)) dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pinca && dedos.size >= 2) {
       e.preventDefault();
@@ -1110,14 +1192,15 @@ function ligarCaneta(f) {
     }
   });
   const fim = (e) => {
+    if (ignorados.delete(e.pointerId)) {
+      tipos.delete(e.pointerId);
+      return;
+    }
+    tipos.delete(e.pointerId);
     if (dedos.has(e.pointerId)) {
       dedos.delete(e.pointerId);
       if (pinca) {
-        if (dedos.size < 2) {
-          pinca = null;
-          pinchando = false;
-          folhas.forEach((x) => dimensionar(x, true));
-        }
+        if (dedos.size < 2) fimDaPinca();
         return;
       }
     }

@@ -373,6 +373,134 @@ test('Cadernos: escrita à mão (um traço na folha)', async ({ page }) => {
   expect(tracos).toBe(1);
 });
 
+test('Escrita à mão: rejeição da palma (caneta, palma, pinça e toque grande)', async ({ page }) => {
+  await abrirApp(page, 'cadernos');
+  await page.click('[data-c="novo-caderno"] >> nth=0');
+  await page.fill('#modal-root input', 'Palma');
+  await page.click('[data-c="salvar-capa"]');
+  await page.click('[data-c="nova-pagina"][data-tipo="folha"] >> nth=0');
+  const canvas = page.locator('.folha canvas.tinta').first();
+  await expect(canvas).toBeVisible();
+  await canvas.scrollIntoViewIfNeeded();
+  // manda eventos de ponteiro "de mentira" para a folha e conta rolagens e traços
+  await page.evaluate(() => {
+    window.__rolou = 0;
+    const scrollBy = window.scrollBy.bind(window);
+    window.scrollBy = (x, y) => {
+      if (y || x) window.__rolou++;
+      scrollBy(x, y);
+    };
+    window.__ev = (tipo, id, pt, dx, dy, extra) => {
+      const cv = document.querySelector('.folha canvas.tinta');
+      const r = cv.getBoundingClientRect();
+      cv.dispatchEvent(
+        new PointerEvent(tipo, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: id,
+          pointerType: pt,
+          isPrimary: pt === 'pen' || id === 11,
+          clientX: r.left + dx,
+          clientY: r.top + dy,
+          buttons: tipo === 'pointerup' || tipo === 'pointerover' ? 0 : extra && extra.solto ? 0 : 1,
+          pressure: pt === 'pen' ? 0.6 : 0.5,
+          width: (extra && extra.w) || 10,
+          height: (extra && extra.w) || 10
+        })
+      );
+    };
+    window.__tracos = () => {
+      const id = location.hash.replace('#pagina-', '');
+      const p = window.EstudosCadernos.paraTeste.paginas.get(id);
+      return (p.blocos[0].tracos || []).length;
+    };
+  });
+  const passo = (js) => page.evaluate(js);
+
+  // 1) caneta escrevendo + palma encostando e se mexendo: só a caneta risca, nada rola
+  await passo(() => {
+    __ev('pointerdown', 1, 'pen', 40, 60);
+    __ev('pointerdown', 11, 'touch', 150, 220);
+    __ev('pointerdown', 12, 'touch', 200, 260);
+    for (let i = 1; i <= 8; i++) {
+      __ev('pointermove', 1, 'pen', 40 + i * 10, 60 + i * 4);
+      __ev('pointermove', 11, 'touch', 150 - i * 8, 220 - i * 12);
+      __ev('pointermove', 12, 'touch', 200 + i * 8, 260 + i * 12);
+    }
+    __ev('pointerup', 11, 'touch', 90, 130);
+    __ev('pointerup', 12, 'touch', 260, 350);
+    __ev('pointerup', 1, 'pen', 120, 92);
+  });
+  expect(await passo(() => __tracos())).toBe(1);
+  expect(await passo(() => window.__rolou)).toBe(0);
+  const zoom0 = await passo(() => uiCaderno.zoom);
+  expect(await passo(() => uiCaderno.soCaneta)).toBe(true);
+
+  // 2) pinça com dois dedos durante o traço da caneta: não dá zoom e não corta o traço
+  await page.waitForTimeout(600);
+  await passo(() => {
+    __ev('pointerdown', 2, 'pen', 40, 120);
+    __ev('pointermove', 2, 'pen', 70, 130);
+    __ev('pointerdown', 21, 'touch', 150, 200);
+    __ev('pointerdown', 22, 'touch', 170, 220);
+    for (let i = 1; i <= 6; i++) {
+      __ev('pointermove', 21, 'touch', 150 - i * 15, 200 - i * 15);
+      __ev('pointermove', 22, 'touch', 170 + i * 15, 220 + i * 15);
+      __ev('pointermove', 2, 'pen', 70 + i * 8, 130 + i * 3);
+    }
+    __ev('pointerup', 21, 'touch', 60, 110);
+    __ev('pointerup', 22, 'touch', 260, 310);
+    __ev('pointerup', 2, 'pen', 118, 148);
+  });
+  expect(await passo(() => __tracos())).toBe(2);
+  expect(await passo(() => uiCaderno.zoom)).toBe(zoom0);
+
+  // 3) caneta pairando (sem encostar): o dedo que chega não rola
+  await page.waitForTimeout(600);
+  await passo(() => {
+    __ev('pointerover', 3, 'pen', 60, 60, { solto: true });
+    __ev('pointermove', 3, 'pen', 62, 62, { solto: true });
+    __ev('pointerdown', 31, 'touch', 150, 300);
+    for (let i = 1; i <= 5; i++) __ev('pointermove', 31, 'touch', 150, 300 - i * 20);
+    __ev('pointerup', 31, 'touch', 150, 200);
+    __ev('pointerout', 3, 'pen', 62, 62, { solto: true });
+  });
+  expect(await passo(() => window.__rolou)).toBe(0);
+
+  // 4) sem a caneta (depois da folga), o dedo volta a rolar no modo "Só caneta"
+  await page.waitForTimeout(600);
+  await passo(() => {
+    __ev('pointerdown', 41, 'touch', 150, 300);
+    for (let i = 1; i <= 5; i++) __ev('pointermove', 41, 'touch', 150, 300 - i * 20);
+    __ev('pointerup', 41, 'touch', 150, 200);
+  });
+  expect(await passo(() => window.__rolou)).toBeGreaterThan(0);
+  expect(await passo(() => __tracos())).toBe(2);
+
+  // 5) modo dedo: toque grande (palma) não risca; dedo normal risca
+  await passo(() => {
+    uiCaderno.soCaneta = false;
+    __ev('pointerdown', 51, 'touch', 40, 200, { w: 60 });
+    for (let i = 1; i <= 6; i++) __ev('pointermove', 51, 'touch', 40 + i * 12, 200 + i * 5, { w: 60 });
+    __ev('pointerup', 51, 'touch', 112, 230, { w: 60 });
+    __ev('pointerdown', 52, 'touch', 40, 260);
+    for (let i = 1; i <= 6; i++) __ev('pointermove', 52, 'touch', 40 + i * 12, 260 + i * 5);
+    __ev('pointerup', 52, 'touch', 112, 290);
+  });
+  expect(await passo(() => __tracos())).toBe(3);
+
+  // 6) modo dedo: a palma encosta antes e já começa a riscar; quando a caneta encosta, o risco da palma some
+  await passo(() => {
+    __ev('pointerdown', 61, 'touch', 40, 330);
+    for (let i = 1; i <= 4; i++) __ev('pointermove', 61, 'touch', 40 + i * 10, 330 + i * 4);
+    __ev('pointerdown', 6, 'pen', 60, 380);
+    for (let i = 1; i <= 5; i++) __ev('pointermove', 6, 'pen', 60 + i * 10, 380 + i * 3);
+    __ev('pointerup', 61, 'touch', 80, 346);
+    __ev('pointerup', 6, 'pen', 110, 395);
+  });
+  expect(await passo(() => __tracos())).toBe(4);
+});
+
 test('Estatísticas: dia, semana e mês', async ({ page }) => {
   await abrirApp(page, 'stats');
   for (const aba of ['dia', 'semana', 'mes']) {
