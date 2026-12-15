@@ -75,7 +75,8 @@ function linkMenu(x, aqui) {
     (x[5] ? ' data-a="' + x[5] + '"' : '') +
     (aqui === x[0] ? ' class="ativo" aria-current="page"' : '') +
     '>' +
-    svg(x[2]) +
+    // 1.13.1: tamanho no próprio ícone, para não ficar gigante se o CSS demorar a chegar
+    svg(x[2], 22) +
     '<span>' +
     x[1] +
     '</span>' +
@@ -139,7 +140,7 @@ function abrirMenu() {
     // menu escondido no PC ou no tablet: fixar de novo na lateral
     (fixar
       ? '<button type="button" class="ml-botao" data-a="menu-mostrar">' +
-        svg(I.fixar) +
+        svg(I.fixar, 22) +
         '<span>' +
         (window.matchMedia('(min-width: 900px)').matches ? 'Fixar menu' : 'Fixar a barra de baixo') +
         '</span></button>'

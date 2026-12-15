@@ -153,6 +153,10 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, texto normal (Aa), título grande (H1) e subtítulo (H2), lista com marcadores e numerada, recuo das listas, lista suspensa, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.13.1
+
+- **Menu ☰ sem estilo no tablet:** às vezes o app atualizava o código, mas continuava com o visual da versão anterior guardado no aparelho. Aí o menu abria com ícones enormes e um X cinza. Agora o app sempre confere o visual com o site, e o botão **Atualizar** apaga as cópias velhas antes de recarregar.
+
 ## Novidades da versão 1.13.0
 
 - **Um desenho para cada nível:** do nível 1 (Semente) ao 20 (Mundo verde), cada fase tem um desenho de linha. Depois da Floresta lendária vêm Fruto, Pomar, Primavera, Verão, Outono, Inverno, Jardim secreto, Árvore da vida e Mundo verde. O desenho aparece em Conquistas (no quadrado amarelo), no cartão roxo do Início, no rodapé do menu e ao lado de cada amigo no ranking.

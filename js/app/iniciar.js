@@ -184,8 +184,17 @@ iniciar();
 
 // ações dos botões desta parte
 Object.assign(acoes, {
-  'atualizar-app': () => {
+  // 1.13.1: apaga as cópias guardadas e pede o service worker novo antes de recarregar, para
+  // não misturar arquivos da versão velha com os da nova
+  'atualizar-app': async () => {
     gravarLocal();
+    try {
+      const reg = navigator.serviceWorker && (await navigator.serviceWorker.getRegistration());
+      if (reg) await reg.update();
+      if (window.caches) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+    } catch (e) {
+      /* se não der, recarrega mesmo assim */
+    }
     location.reload();
   }
 });

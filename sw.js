@@ -1,5 +1,5 @@
 // Service worker: deixa o app abrir mesmo sem internet.
-const VERSAO = 'estudos-v1.13.0';
+const VERSAO = 'estudos-v1.13.1';
 const ARQUIVOS = [
   './',
   'index.html',
@@ -61,7 +61,13 @@ const ARQUIVOS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
+  // 1.13.1: cache 'reload' busca tudo direto do site, nunca uma cópia velha guardada pelo navegador
+  e.waitUntil(
+    caches
+      .open(VERSAO)
+      .then((c) => c.addAll(ARQUIVOS.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -80,7 +86,9 @@ self.addEventListener('fetch', (e) => {
   if (url.origin === self.location.origin) {
     // arquivos do app: tenta a rede primeiro (para pegar atualizações), cai no cache se estiver offline
     e.respondWith(
-      fetch(req).then((res) => {
+      // 1.13.1: 'no-cache' confere com o site antes de usar a cópia do navegador. Antes, um
+      // style.css velho podia vir junto com o JavaScript novo (o menu ficava sem estilo).
+      fetch(req, { cache: 'no-cache' }).then((res) => {
         const copia = res.clone();
         caches.open(VERSAO).then((c) => c.put(req, copia));
         return res;
