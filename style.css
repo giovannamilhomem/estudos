@@ -79,6 +79,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 h1, h2, h3, .display { font-family: Fredoka, Nunito, sans-serif; font-weight: 600; margin: 0; }
+/* 1.12.2: a fonte Fredoka tem o espaço entre palavras muito curto ("Oque é"); abre um pouco
+   em todos os lugares que usam ela */
+h1, h2, h3, .display, .nav .marca, .capa-titulo, .pg-titulo, .txt .tg-t.g1, .txt .tg-t.g2,
+.fc-texto, .hb-pct, .hb-stats b, #exportar h1 { word-spacing: 0.14em; }
 h1 { font-size: 24px; }
 h2 { font-size: 18px; }
 .muted { color: var(--ink-2); }
@@ -122,7 +126,7 @@ h2 { font-size: 18px; }
 @media (min-width: 900px) {
   #app { flex-direction: row; }
   .nav {
-    position: sticky; top: 0; height: 100vh; width: 210px; flex-direction: column; justify-content: flex-start;
+    position: sticky; top: 0; height: 100vh; width: 240px; flex-shrink: 0; flex-direction: column; justify-content: flex-start;
     gap: 4px; border-top: none; border-right: 1px solid var(--line); padding: 24px 12px;
   }
   .nav a { flex-direction: row; gap: 12px; font-size: 15px; padding: 12px 14px; border-radius: 12px; }
@@ -758,12 +762,6 @@ body:has(.view.larga) .toast { bottom: calc(170px + var(--safe-bottom)); }
 .gl-2 { width: 12px; transform: translateY(4px); }
 .gaveta-btn:hover .gl-1 { width: 12px; }
 .gaveta-btn:hover .gl-2 { width: 18px; }
-.gaveta-btn.aberto { position: absolute; top: calc(16px + var(--safe-top)); left: 18px; background: transparent; border-color: transparent; color: #EAE7F7; border-radius: 50%; }
-.gaveta-btn.aberto:hover { background: rgba(255,255,255,.08); }
-.gaveta-btn.aberto .gl { left: 3px; width: 16px; }
-.gaveta.aberta .gaveta-btn.aberto .gl-1 { transform: rotate(45deg); }
-.gaveta.aberta .gaveta-btn.aberto .gl-2 { transform: rotate(-45deg); }
-.gaveta-btn.aberto:hover .gaveta-linhas { transform: rotate(90deg); }
 @media (min-width: 900px) { .view .gaveta-btn { display: none; } }
 /* menu que dá para esconder (1.9.0): no PC e no tablet; no celular nada muda */
 .nav-recolher, .gaveta-flut { display: none; }
@@ -783,34 +781,13 @@ body:has(.view.larga) .toast { bottom: calc(170px + var(--safe-bottom)); }
   .nav-recolher { flex-direction: row; justify-content: flex-start; gap: 12px; margin-top: auto; font-size: 15px; padding: 12px 14px; }
   .nav-recolher span { display: inline; }
 }
-/* alfinete para fixar o menu de novo (no canto de cima, ao lado do X) */
-.gaveta-fixar { position: absolute; top: calc(16px + var(--safe-top)); right: 18px; }
-.gaveta-pino { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 0; background: transparent; color: #EAE7F7; cursor: pointer; padding: 0; }
-.gaveta-pino:hover, .gaveta-pino:focus-visible { background: rgba(255,255,255,.08); }
-.gaveta-pino:active { transform: scale(.92); }
 
 .gaveta { position: fixed; inset: 0; z-index: 90; visibility: hidden; pointer-events: none; transition: visibility 0ms linear 500ms; }
 .gaveta.aberta { visibility: visible; pointer-events: auto; transition: visibility 0ms; }
 .gaveta-fundo { position: absolute; inset: 0; background: rgba(12,10,24,.5); opacity: 0; transition: opacity 420ms cubic-bezier(0.4, 0, 0.2, 1); }
 .gaveta.aberta .gaveta-fundo { opacity: 1; transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1); }
-.gaveta-painel { position: absolute; top: 0; bottom: 0; left: 0; width: min(330px, 86vw); background: #1E1B3A; color: #EAE7F7; border-radius: 0 24px 24px 0; padding: calc(84px + var(--safe-top)) 30px calc(24px + var(--safe-bottom)); display: flex; flex-direction: column; overflow-y: auto; transform: translate3d(-100%, 0, 0); transition: transform 420ms cubic-bezier(0.4, 0, 0.2, 1) 80ms; box-shadow: 0 1.15em 2.4em -0.85em rgba(0,0,0,.4); }
-.gaveta-painel::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(ellipse at 16% 10%, rgba(255,252,245,.05) 0%, transparent 58%), linear-gradient(170deg, rgba(255,255,255,.02) 0%, transparent 48%, rgba(0,0,0,.18) 100%); border-radius: inherit; }
-.gaveta.aberta .gaveta-painel { transform: translate3d(0, 0, 0); transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1); }
-.gaveta-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; position: relative; }
-.gaveta-item { overflow: hidden; }
-.gaveta-sobe { display: block; transform: translate3d(0, 108%, 0); opacity: 0; transition: transform 190ms cubic-bezier(0.4, 0, 0.2, 1), opacity 160ms cubic-bezier(0.4, 0, 0.2, 1); }
-.gaveta.aberta .gaveta-sobe { transform: none; opacity: 1; transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1) calc(170ms + var(--i) * 45ms), opacity 360ms cubic-bezier(0.22, 1, 0.36, 1) calc(170ms + var(--i) * 45ms); }
-.gaveta-link { position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 3px 4px 3px 0; font-family: Fredoka, Nunito, sans-serif; font-size: 27px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; color: #EAE7F7; text-decoration: none; transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), color 260ms, opacity 300ms; }
-.gaveta-txt { position: relative; padding-bottom: 2px; }
-.gaveta-txt::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: #FFC46B; transform: scaleX(0); transform-origin: left center; transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1); }
-.gaveta-link.atual { color: #FFC46B; }
-.gaveta-link.atual .gaveta-txt::after { transform: scaleX(1); }
-.gaveta-link:hover, .gaveta-link:focus-visible { color: #fff; transform: translate3d(5px, 0, 0); outline: none; }
-.gaveta-link:hover .gaveta-txt::after, .gaveta-link:focus-visible .gaveta-txt::after { transform: scaleX(1); }
-.gaveta-lista:has(.gaveta-link:hover) .gaveta-link:not(:hover) { opacity: .4; }
-.gaveta-num { font-family: Nunito, sans-serif; font-size: 13px; font-weight: 800; background: #FFC46B; color: #3D2600; border-radius: 999px; padding: 2px 8px; }
-.gaveta-rodape { margin-top: auto; padding-top: 24px; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: #C9C4F0; position: relative; }
-.gaveta-rodape img { border-radius: 8px; }
+.gaveta-painel { position: absolute; top: 0; bottom: 0; left: 0; width: min(240px, 86vw); background: var(--card); color: var(--ink); border-right: 1px solid var(--line); padding: calc(16px + var(--safe-top)) 12px calc(16px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 2px; overflow-y: auto; transform: translate3d(-100%, 0, 0); transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 1.15em 2.4em -0.85em rgba(0,0,0,.4); }
+.gaveta.aberta .gaveta-painel { transform: translate3d(0, 0, 0); transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1); }
 body.sem-rolar { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .gaveta *, .gaveta { transition-duration: 0.01ms !important; transition-delay: 0ms !important; } }
 
@@ -872,8 +849,6 @@ body.sem-rolar { overflow: hidden; }
 .tema-sw:hover .tema-chk:not(:checked) + .tema-trilho::before { width: var(--pega-hover); border-radius: 6px 50% 50% 6px; }
 .tema-sw:hover .tema-chk:checked + .tema-trilho::before { width: var(--pega-hover); transform: translateX(calc(var(--w) - var(--off) * 2 - var(--pega-hover))); border-radius: 50% 6px 6px 50%; }
 .tema-chk:focus-visible + .tema-trilho { outline: 2px solid var(--roxo); outline-offset: 3px; }
-.gaveta-rodape .tema-trilho { box-shadow: inset 2px 2px 4px rgba(0,0,0,.35); }
-.gaveta-rodape .tema-chk:not(:checked) + .tema-trilho { background: #ECE9FF; }
 @media (prefers-reduced-motion: reduce) { .tema-trilho, .tema-trilho svg, .tema-trilho::before { transition: none; } }
 
 /* ===== Botão de baixar com anel de progresso (1.5.2) — baseado em Uiverse.io, por stepan_4398 ===== */
@@ -1082,8 +1057,6 @@ html[data-tema-atual="escuro"] { --nm-bg: #1D1A33; --nm-sa: #0E0C1C; --nm-sb: #2
 .resumo-ic svg { display: block; }
 .vc-ic svg { display: block; color: var(--roxo-link); }
 /* ícones do menu ☰ */
-.gaveta-ic { display: inline-flex; opacity: .85; }
-.gaveta-link { font-size: 24px; }
 
 /* 1.11: largura das telas no PC. Início e Planner em duas colunas quando cabem
    (a conta é pela largura da própria tela, então com o menu escondido elas aparecem antes) */
@@ -1186,3 +1159,38 @@ html[data-tema-atual="escuro"] { --nm-bg: #1D1A33; --nm-sa: #0E0C1C; --nm-sb: #2
 
 .dia-timer .dia-item.daqui + .dia-item.daqui { margin-top: 4px; }
 .dia-nova .btn { flex-shrink: 0; white-space: nowrap; }
+
+/* 1.12.2: menu único. A barra fixa do PC (.nav) e o menu do ☰ (.gaveta-painel) têm o mesmo
+   desenho: marca, as 5 telas principais, os "Atalhos", o rodapé (nível e tema) e o botão de
+   esconder ou fixar. No celular e no tablet a .nav continua sendo a barra de baixo. */
+.nav .ml-extras, .nav .ml-rodape { display: none; }
+.marca img { border-radius: 8px; vertical-align: -6px; margin-right: 8px; }
+.ml-num { margin-left: auto; font-size: 11px; font-weight: 800; background: var(--amarelo-claro); color: var(--amarelo-texto); border-radius: 999px; padding: 1px 7px; }
+.ml-grupo { font-size: 12px; font-weight: 700; color: var(--ink-3); padding: 12px 12px 4px; }
+.ml-rodape { margin-top: auto; padding: 12px 6px 6px; border-top: 1px solid var(--line); align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.ml-rodape img { border-radius: 7px; flex-shrink: 0; }
+.ml-nivel { flex: 1; min-width: 0; line-height: 1.25; }
+.ml-nivel small { display: block; font-weight: 600; color: var(--ink-3); font-size: 11px; }
+.gaveta-painel .ml-rodape { display: flex; }
+.ml-topo { display: flex; align-items: center; justify-content: space-between; padding: 0 0 12px; }
+.gaveta-painel .marca { display: block; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px; color: var(--roxo-link); padding: 0 6px; word-spacing: 0.14em; }
+.ml-fechar { width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.ml-fechar:hover { background: var(--suave); }
+.ml-lista { display: flex; flex-direction: column; gap: 2px; }
+.gaveta-painel a[data-aba], .ml-botao { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px; font-size: 15px; font-weight: 700; color: var(--ink-3); text-decoration: none; border: 0; background: transparent; font-family: inherit; cursor: pointer; text-align: left; }
+.gaveta-painel a[data-aba] svg, .ml-botao svg { width: 22px; height: 22px; flex-shrink: 0; }
+.gaveta-painel a[data-aba]:hover, .ml-botao:hover { color: var(--roxo-link); }
+.gaveta-painel a.ativo { background: var(--roxo-claro); color: var(--roxo-link); }
+.ml-botao { margin-top: 4px; }
+@media (min-width: 900px) {
+  .nav { overflow-y: auto; gap: 2px; padding: 20px 12px 16px; }
+  .nav a { padding: 9px 12px; }
+  .nav .ml-extras { display: flex; flex-direction: column; gap: 2px; }
+  .nav .ml-rodape { display: flex; }
+  .nav .nav-recolher { margin-top: 4px; padding: 9px 12px; }
+}
+@media (min-width: 900px) and (max-height: 700px) {
+  .nav a, .nav .nav-recolher { padding-top: 7px; padding-bottom: 7px; }
+  .ml-grupo { padding-top: 8px; }
+}
+

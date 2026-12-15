@@ -5,7 +5,7 @@ Escreva sempre em **português do Brasil**. Ela está aprendendo a programar: ex
 
 - Site: https://estudos.estudosmil.workers.dev
 - Repositório: github.com/giovannamilhomem/estudos (publicado por um Cloudflare Worker a partir da branch principal)
-- Versão atual: **1.12.1** (constante `VERSAO` em `js/app/estado.js`; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
+- Versão atual: **1.12.2** (constante `VERSAO` em `js/app/estado.js`; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
 - Usuários: a Giovanna e o namorado Leonardo (@leonardo), que usam juntos. Ela pensa em divulgar no Reddit.
 
 ## Regras importantes
@@ -84,6 +84,7 @@ Sem build. Testes automáticos: na pasta `testes/`, `npm install` (uma vez) e de
 - 1.11.2: rejeição da palma na escrita à mão (`escrita-a-mao.js`): `vigiarCaneta` ouve os eventos de caneta na janela (encostada, pairando, `CANETA_FOLGA` 500 ms depois); `canetaEmUso()` e `ehPalma(e)` (toque acima de `PALMA_PX` 40) fazem o `ligarCaneta` ignorar o toque (`ignorados`): sem rolar, sem pinça, sem riscar; traço de caneta nunca é cancelado por toque (`tracoDeDedo`), e o risco da palma some quando a caneta encosta.
 - 1.12.0: `app/dia.js`: "Tarefas de hoje" na tela do timer (`cartaoTarefasTimer`, depois da faixa de XP; tarefas do assunto da sessão em destaque `.daqui`; "+ Nova tarefa" com `data-form="tarefa-dia"` cria para hoje no assunto da sessão) e "Seu dia" no Início (`cartaoSeuDia` no lugar do texto "tarefas para hoje": progresso, até 5 tarefas agrupadas por assunto, botão `play-tarefa`); `tarefasDeHoje()` inclui as atrasadas e as feitas hoje (`atualizadoEm`).
 - 1.12.1: Tab nas listas (`recuoLista`) só reaproveita a sub-lista que fica no fim do item de cima (uma `<ul>` vazia no começo do item fazia o subtópico aparecer em cima do texto); `arrumarListas` tira listas sem itens e leva a sub-lista do começo do `li` para depois do texto; `cardResumoInicio` não mostra semana sem estudo.
+- 1.12.2: `word-spacing: 0.14em` em tudo o que usa a fonte Fredoka (títulos h1/h2/h3, `.display`, título da página, capas, listas suspensas, flashcards, gaveta), porque o espaço dela é muito curto; menu único: `itensMenu()`, `linkMenu`, `htmlAtalhosMenu`, `htmlRodapeMenu` e `telaDoMenu` em `menu.js` montam a barra fixa (`renderNav`, que no PC mostra também `.ml-extras` e `.ml-rodape`, com 240px) e o menu do ☰ (`.gaveta-painel`, mesmo desenho, com "Fixar menu" quando escondido); a barra acende o item da própria tela se ele estiver à vista, senão usa `abaDe`.
 
 ## Ideias e pendências (ela pediu para manter em mente)
 

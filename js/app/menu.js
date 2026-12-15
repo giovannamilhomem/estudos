@@ -42,87 +42,107 @@ flutBtn.setAttribute('aria-controls', 'gaveta');
 flutBtn.innerHTML = LINHAS_MENU;
 $('#app').appendChild(flutBtn);
 
-// ---------- menu lateral (gaveta) ----------
+// ---------- itens do menu (1.12.2: o menu fixo e o do ☰ são o mesmo) ----------
+// [chave, nome, ícone, número (opcional), endereço (se diferente da chave), ação (opcional)]
+function itensMenu() {
+  const nCartoes = cartoesParaHoje().length;
+  return {
+    principais: [
+      ['inicio', 'Início', I.home],
+      ['planner', 'Planner', I.cal],
+      ['cadernos', 'Cadernos', I.caderno],
+      ['amigos', 'Amigos', I.amigos],
+      ['stats', 'Estatísticas', I.stats]
+    ],
+    atalhos: [
+      ['habitos', 'Hábitos', I.habito, '', 'planner', 'atalho-habitos'],
+      ['prazos', 'Provas e prazos', I.prazo, prazosQueVem() || ''],
+      ['revisao', 'Revisar flashcards', I.cartoes, nCartoes || '', 'revisao', 'revisao-abrir'],
+      ['conquistas', 'Conquistas', I.trofeu],
+      ['semana', 'Resumo da semana', I.resumo],
+      ['ajustes', 'Ajustes', I.gear]
+    ]
+  };
+}
+// um link do menu (aqui = a tela aberta, para acender)
+function linkMenu(x, aqui) {
+  return (
+    '<a href="#' +
+    (x[4] || x[0]) +
+    '" data-aba="' +
+    x[0] +
+    '"' +
+    (x[5] ? ' data-a="' + x[5] + '"' : '') +
+    (aqui === x[0] ? ' class="ativo" aria-current="page"' : '') +
+    '>' +
+    svg(x[2]) +
+    '<span>' +
+    x[1] +
+    '</span>' +
+    (x[3] ? '<b class="ml-num">' + x[3] + '</b>' : '') +
+    '</a>'
+  );
+}
+// os atalhos (com o título do grupo)
+function htmlAtalhosMenu(aqui) {
+  return (
+    '<div class="ml-grupo">Atalhos</div>' +
+    itensMenu()
+      .atalhos.map((x) => linkMenu(x, aqui))
+      .join('')
+  );
+}
+// rodapé do menu: nível e o interruptor de sol e lua
+function htmlRodapeMenu() {
+  const nv = nivelDe(resumoXP().xp);
+  return (
+    '<img src="icons/icon.svg" alt="" width="26" height="26"><span class="ml-nivel">Nível ' +
+    nv.nivel +
+    ' · ' +
+    esc(nv.titulo) +
+    '<small>versão ' +
+    VERSAO +
+    '</small></span>' +
+    botaoTema()
+  );
+}
+// a tela aberta agora (o Planner na aba Hábitos conta como "Hábitos")
+const telaDoMenu = (r) => (r === 'planner' && ui.plannerAba === 'habitos' ? 'habitos' : r);
+
+// ---------- menu aberto pelo ☰ (gaveta): o mesmo menu, por cima da tela ----------
 const gaveta = document.createElement('div');
 gaveta.id = 'gaveta';
 gaveta.className = 'gaveta';
 gaveta.setAttribute('aria-hidden', 'true');
 gaveta.innerHTML =
   '<div class="gaveta-fundo" data-a="menu-fechar"></div>' +
-  '<aside class="gaveta-painel" role="dialog" aria-modal="true" aria-label="Menu">' +
-  '<button class="gaveta-btn aberto" data-a="menu-fechar" aria-label="Fechar menu">' +
-  LINHAS_MENU +
-  '</button><nav aria-label="Telas do app"><ul class="gaveta-lista"></ul>' +
-  '</nav><div class="gaveta-fixar"></div><div class="gaveta-rodape">' +
-  '</div></aside>';
+  '<aside class="gaveta-painel" role="dialog" aria-modal="true" aria-label="Menu"></aside>';
 document.body.appendChild(gaveta);
 // abre o menu lateral (gaveta)
 function abrirMenu() {
-  const r = rota();
-  // a tela aberta agora (o Planner na aba Hábitos conta como "Hábitos")
-  const aqui = r === 'planner' && ui.plannerAba === 'habitos' ? 'habitos' : r;
-  const nCartoes = cartoesParaHoje().length;
-  // [chave, nome, ícone, número (opcional), endereço, ação (opcional)]
-  // 1.11: um ícone de linha antes de cada nome, Hábitos e Revisar com entrada própria
-  const itens = [
-    ['inicio', 'Início', I.home],
-    ['planner', 'Planner', I.cal],
-    ['habitos', 'Hábitos', I.habito, '', 'planner', 'atalho-habitos'],
-    ['prazos', 'Provas e prazos', I.prazo, prazosQueVem() || ''],
-    ['cadernos', 'Cadernos', I.caderno],
-    ['revisao', 'Revisar flashcards', I.cartoes, nCartoes || '', 'revisao', 'revisao-abrir'],
-    ['amigos', 'Amigos', I.amigos],
-    ['stats', 'Estatísticas', I.stats],
-    ['conquistas', 'Conquistas', I.trofeu],
-    ['semana', 'Resumo da semana', I.resumo],
-    ['ajustes', 'Ajustes', I.gear]
-  ];
-  gaveta.querySelector('.gaveta-lista').innerHTML = itens
-    .map(
-      (x, i) =>
-        '<li class="gaveta-item" style="--i:' +
-        i +
-        '"><span class="gaveta-sobe"><a class="gaveta-link' +
-        (aqui === x[0] ? ' atual' : '') +
-        '" href="#' +
-        (x[4] || x[0]) +
-        '"' +
-        (x[5] ? ' data-a="' + x[5] + '"' : '') +
-        (aqui === x[0] ? ' aria-current="page"' : '') +
-        '><span class="gaveta-ic" aria-hidden="true">' +
-        svg(x[2], 22) +
-        '</span><span class="gaveta-txt">' +
-        x[1] +
-        '</span>' +
-        (x[3] ? '<span class="gaveta-num">' + x[3] + '</span>' : '') +
-        '</a></span></li>'
-    )
-    .join('');
-  // menu escondido no PC ou no tablet: opção de mostrar de novo
-  // (1.9.1: um alfinete pequeno no canto, no lugar do botão com texto)
-  const rotuloPino = window.matchMedia('(min-width: 900px)').matches
-    ? 'Fixar o menu na lateral'
-    : 'Fixar a barra de baixo';
-  gaveta.querySelector('.gaveta-fixar').innerHTML =
-    menuRecolhido() && telaGrande()
-      ? '<button type="button" class="gaveta-pino" data-a="menu-mostrar" aria-label="' +
-        rotuloPino +
-        '" data-dica="' +
-        rotuloPino +
-        '">' +
-        svg(I.fixar, 18) +
-        '</button>'
-      : '';
-  const nv = nivelDe(resumoXP().xp);
-  gaveta.querySelector('.gaveta-rodape').innerHTML =
-    '<img src="icons/icon.svg" alt="" width="28" height="28"><span style="flex:1">Nível ' +
-    nv.nivel +
-    ' · ' +
-    esc(nv.titulo) +
-    '<br><span style="opacity:.6">versão ' +
-    VERSAO +
-    '</span></span>' +
-    botaoTema();
+  const aqui = telaDoMenu(rota());
+  const fixar = menuRecolhido() && telaGrande();
+  gaveta.querySelector('.gaveta-painel').innerHTML =
+    '<div class="ml-topo"><div class="marca"><img src="icons/icon.svg" alt="" width="28" height="28">Estudos</div>' +
+    '<button type="button" class="ml-fechar" data-a="menu-fechar" aria-label="Fechar menu">' +
+    svg(I.x, 20) +
+    '</button></div>' +
+    '<nav class="ml-lista" aria-label="Telas do app">' +
+    itensMenu()
+      .principais.map((x) => linkMenu(x, aqui))
+      .join('') +
+    htmlAtalhosMenu(aqui) +
+    '</nav><div class="ml-rodape">' +
+    htmlRodapeMenu() +
+    '</div>' +
+    // menu escondido no PC ou no tablet: fixar de novo na lateral
+    (fixar
+      ? '<button type="button" class="ml-botao" data-a="menu-mostrar">' +
+        svg(I.fixar) +
+        '<span>' +
+        (window.matchMedia('(min-width: 900px)').matches ? 'Fixar menu' : 'Fixar a barra de baixo') +
+        '</span></button>'
+      : '');
   gaveta.classList.add('aberta');
   gaveta.setAttribute('aria-hidden', 'false');
   document
@@ -130,8 +150,9 @@ function abrirMenu() {
     .forEach((b) => b.setAttribute('aria-expanded', 'true'));
   document.body.classList.add('sem-rolar');
   setTimeout(() => {
-    const a = gaveta.querySelector('.gaveta-link');
-    if (a) a.focus({ preventScroll: true });
+    const a = gaveta.querySelector('.ml-lista a');
+    // o foco vai para o primeiro item (para o teclado), sem o contorno forte ao abrir com o mouse
+    if (a) a.focus({ preventScroll: true, focusVisible: false });
   }, 200);
 }
 let temaPendente = false;
@@ -154,7 +175,7 @@ function fecharMenu() {
   if (t) t.focus({ preventScroll: true });
 }
 gaveta.addEventListener('click', (e) => {
-  if (e.target.closest('.gaveta-link')) setTimeout(fecharMenu, 60);
+  if (e.target.closest('.ml-lista a')) setTimeout(fecharMenu, 60);
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') fecharMenu();

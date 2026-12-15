@@ -107,37 +107,34 @@ function renderNav(r) {
   }
   // o menu é montado uma vez só; nas outras vezes só troca a aba ativa, para o fundo poder deslizar
   if (!nav.querySelector('.nav-ind')) {
-    // 1.11: Amigos entrou na barra; Conquistas fica no menu ☰, na barra de nível do Início
-    // e em Estatísticas
-    const itens = [
-      ['inicio', 'Início', I.home],
-      ['planner', 'Planner', I.cal],
-      ['cadernos', 'Cadernos', I.caderno],
-      ['amigos', 'Amigos', I.amigos],
-      ['stats', 'Estatísticas', I.stats]
-    ];
+    // 1.12.2: os mesmos itens do menu do ☰ (itensMenu, em menu.js). No celular e no tablet a
+    // barra de baixo só mostra os 5 principais; no PC aparecem também os atalhos e o rodapé
     nav.innerHTML =
       '<div class="marca">' +
-      '<img src="icons/icon.svg" alt="" width="28" height="28" style="border-radius:8px;vertical-align:-6px;margin-right:8px">Estudos</div>' +
+      '<img src="icons/icon.svg" alt="" width="28" height="28">Estudos</div>' +
       '<span class="nav-ind" aria-hidden="true"></span>' +
-      itens
-        .map(
-          (i) =>
-            '<a href="#' +
-            i[0] +
-            '" data-aba="' +
-            i[0] +
-            '">' +
-            svg(i[2]) +
-            '<span>' +
-            i[1] +
-            '</span></a>'
-        )
+      itensMenu()
+        .principais.map((x) => linkMenu(x))
         .join('') +
+      '<div class="ml-extras"></div><div class="ml-rodape"></div>' +
       // botão de esconder o menu (só no PC e no tablet; no celular o CSS esconde) — 1.9.0
       '<button type="button" class="nav-recolher" data-a="menu-recolher" aria-label="Esconder o menu">' +
       svg(I.recolher) +
       '<span>Esconder menu</span></button>';
+  }
+  // atalhos (com os números do dia) e rodapé (nível): só troca se mudou
+  const aqui = telaDoMenu(r);
+  const ex = nav.querySelector('.ml-extras'),
+    rp = nav.querySelector('.ml-rodape');
+  const hEx = htmlAtalhosMenu(),
+    hRp = htmlRodapeMenu();
+  if (ex._h !== hEx) {
+    ex.innerHTML = hEx;
+    ex._h = hEx;
+  }
+  if (rp._h !== hRp) {
+    rp.innerHTML = hRp;
+    rp._h = hRp;
   }
   // telas que abrem de dentro de uma aba acendem a aba de onde vieram (1.8.3)
   const abaDe =
@@ -150,8 +147,11 @@ function renderNav(r) {
       sala: 'amigos',
       conquistas: 'stats'
     }[r] || r;
+  // a tela tem item próprio no menu à vista (no PC, os atalhos também)? então acende ele
+  const proprio = nav.querySelector('a[data-aba="' + aqui + '"]');
+  const acesa = proprio && proprio.offsetWidth ? aqui : abaDe;
   nav.querySelectorAll('a[data-aba]').forEach((a) => {
-    const on = a.dataset.aba === abaDe;
+    const on = a.dataset.aba === acesa;
     a.classList.toggle('ativo', on);
     if (on) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');

@@ -7,7 +7,7 @@
 
 const CFG = window.ESTUDOS_CONFIG || {};
 const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-const VERSAO = '1.12.1';
+const VERSAO = '1.12.2';
 const BASE_CHAVE = 'estudos:v1';
 
 // ---------- Estado ----------

@@ -555,7 +555,7 @@ test('Conquistas: mostra nível e medalhas', async ({ page }) => {
 test('Modo escuro: o interruptor troca o tema e lembra a escolha', async ({ page }) => {
   await abrirApp(page, 'ajustes');
   const antes = await page.evaluate(() => document.documentElement.dataset.temaAtual);
-  await page.locator('[data-input="tema-sw"]').evaluate((el) => el.click());
+  await page.locator('#view [data-input="tema-sw"]').evaluate((el) => el.click());
   // o tema troca depois da animação do interruptor (um pouquinho depois)
   await expect
     .poll(() => page.evaluate(() => document.documentElement.dataset.temaAtual))
@@ -577,10 +577,10 @@ test('Prazos: criar uma prova', async ({ page }) => {
 
 test('Menu e atalhos: Amigos na barra, atalhos do Início e menu ☰ com ícones', async ({
   page
-}) => {
+}, info) => {
   await abrirApp(page, 'inicio');
-  // a barra tem Amigos (e não mais Conquistas)
-  await expect(page.locator('#nav a[data-aba]')).toHaveText([
+  // a barra tem Amigos (e não mais Conquistas); os atalhos (só no PC) ficam em .ml-extras
+  await expect(page.locator('#nav > a[data-aba]')).toHaveText([
     'Início',
     'Planner',
     'Cadernos',
@@ -595,17 +595,30 @@ test('Menu e atalhos: Amigos na barra, atalhos do Início e menu ☰ com ícones
   await expect(page.locator('[data-a="planner-aba"][data-v="habitos"]')).toHaveClass(/on/);
   // Conquistas pelas Estatísticas, com a aba Estatísticas acesa
   await page.goto('index.html#stats');
-  await page.click('a[href="#conquistas"]');
+  await page.click('#view a[href="#conquistas"]');
   await expect(page).toHaveURL(/#conquistas$/);
-  await expect(page.locator('#nav a.ativo')).toHaveText('Estatísticas');
-  // menu ☰: 11 telas, cada uma com ícone
+  // no PC a barra fixa tem Conquistas (acende ela); no celular a barra de baixo acende Estatísticas
+  await expect(page.locator('#nav a.ativo')).toContainText(
+    info.project.name === 'pc' ? 'Conquistas' : 'Estatísticas'
+  );
+  // menu ☰ (1.12.2: o mesmo do menu fixo): 5 telas + 6 atalhos, cada uma com ícone, e o rodapé
   await page.goto('index.html#inicio');
   // no PC o botão ☰ fica escondido (o menu lateral já aparece); abre a gaveta direto
   await page.evaluate(() => abrirMenu());
-  await expect(page.locator('.gaveta-link')).toHaveCount(11);
-  await expect(page.locator('.gaveta-link .gaveta-ic svg')).toHaveCount(11);
+  const lista = page.locator('.gaveta-painel .ml-lista a[data-aba]');
+  await expect(lista).toHaveCount(11);
+  await expect(page.locator('.gaveta-painel .ml-lista a[data-aba] svg')).toHaveCount(11);
+  await expect(page.locator('.gaveta-painel .ml-grupo')).toHaveText('Atalhos');
+  await expect(page.locator('.gaveta-painel .ml-rodape')).toContainText('Nível');
+  await expect(page.locator('.gaveta-painel a.ativo')).toContainText('Início');
+  if (info.project.name === 'pc') {
+    // o menu fixo tem os mesmos itens, na mesma ordem
+    const fixo = await page.$$eval('#nav a[data-aba]', (as) => as.map((a) => a.dataset.aba));
+    const doMenu = await lista.evaluateAll((as) => as.map((a) => a.dataset.aba));
+    expect(fixo).toEqual(doMenu);
+  }
   expect(await semRolagemLateral(page)).toBe(true);
-  await page.click('.gaveta-link[href="#prazos"]');
+  await page.click('.gaveta-painel a[href="#prazos"]');
   await expect(page).toHaveURL(/#prazos$/);
 });
 
@@ -797,6 +810,9 @@ test('Menu: esconder e mostrar no PC', async ({ page }, info) => {
   ).toBe(true);
   await expect(page.locator('#nav')).toBeHidden();
   await page.click('#gaveta-flut');
+  // o ☰ abre o mesmo menu, com "Fixar menu" no lugar de "Esconder menu"
+  await expect(page.locator('.gaveta-painel .ml-lista a[data-aba]')).toHaveCount(11);
+  await expect(page.locator('.gaveta-painel [data-a="menu-mostrar"]')).toHaveText('Fixar menu');
   await page.click('[data-a="menu-mostrar"]');
   expect(
     await page.evaluate(() => document.documentElement.classList.contains('menu-recolhido'))

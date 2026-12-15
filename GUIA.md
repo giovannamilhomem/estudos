@@ -153,6 +153,11 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, texto normal (Aa), título grande (H1) e subtítulo (H2), lista com marcadores e numerada, recuo das listas, lista suspensa, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.12.2
+
+- Os títulos (nas notas, nas telas e nos cartões) ganharam um pouco mais de espaço entre as palavras. A fonte deles deixava as palavras quase grudadas, como "O que éVersionamento".
+- **Um menu só:** o menu fixo na lateral (no PC) e o menu que abre pelo ☰ agora são iguais. Os dois têm as 5 telas principais, o grupo "Atalhos" (Hábitos, Provas e prazos, Revisar flashcards, Conquistas, Resumo da semana e Ajustes), o nível e o interruptor de sol e lua. Fixar ou esconder só muda se ele fica parado na lateral ou se abre por cima da tela. No celular, a barra de baixo continua igual.
+
 ## Novidades da versão 1.12.1
 
 - **Correção nos tópicos dos cadernos:** apertar Tab num tópico novo às vezes jogava o subtópico para cima do tópico anterior, que perdia a bolinha. Agora o subtópico sempre fica embaixo do texto. As notas que já tinham ficado assim se consertam sozinhas na próxima vez que você mexer nelas.
