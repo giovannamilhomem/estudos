@@ -153,6 +153,11 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, texto normal (Aa), título grande (H1) e subtítulo (H2), lista com marcadores e numerada, recuo das listas, lista suspensa, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.12.1
+
+- **Correção nos tópicos dos cadernos:** apertar Tab num tópico novo às vezes jogava o subtópico para cima do tópico anterior, que perdia a bolinha. Agora o subtópico sempre fica embaixo do texto. As notas que já tinham ficado assim se consertam sozinhas na próxima vez que você mexer nelas.
+- O aviso "Semana passada" no Início não aparece mais quando a semana não teve estudo (antes mostrava "0min em 0 dias").
+
 ## Novidades da versão 1.12.0
 
 - **Tarefas durante o timer:** embaixo do cronômetro e do pomodoro aparece o cartão "Tarefas de hoje". Toque na caixinha para marcar como feita, ou escreva em "+ Nova tarefa" para anotar algo que surgiu: ela entra no Planner de hoje, já no assunto que você está estudando. As tarefas desse assunto ficam em destaque no topo, e as feitas vão para o fim, riscadas.

@@ -194,6 +194,22 @@ function arrumarListas(raiz) {
     li.remove();
     if (lista && !lista.children.length) lista.remove();
   });
+  // 1.12.1: listas vazias (sem itens) saem; e sub-lista no começo do item, antes do texto,
+  // vai para o fim dele (<li><ul>…</ul>Texto</li>  →  <li>Texto<ul>…</ul></li>)
+  raiz.querySelectorAll('ul, ol').forEach((l) => {
+    if (!l.querySelector('li')) l.remove();
+  });
+  raiz.querySelectorAll('li').forEach((li) => {
+    const nos = Array.from(li.childNodes).filter(
+      (n) => !(n.nodeType === 3 && !n.textContent.trim()) && n.nodeName !== 'BR'
+    );
+    const ehLista = (n) => n.nodeType === 1 && /^(UL|OL)$/.test(n.tagName);
+    const i = nos.findIndex((n) => !ehLista(n));
+    if (i <= 0) return; // começa com texto, ou só tem listas
+    // as listas do começo vão logo depois do texto (antes das sub-listas que já estavam no fim)
+    const ultimoTexto = nos.filter((n) => !ehLista(n)).pop();
+    ultimoTexto.after(...nos.slice(0, i));
+  });
 }
 // deixa no HTML só as etiquetas e estilos permitidos (o resto sai)
 function limparHTML(html, semCores) {

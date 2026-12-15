@@ -99,7 +99,7 @@ function cardResumoInicio() {
   const seg = addDias(segunda(new Date()), 7 * off);
   if (S.avisos.resumoFechado === diaKey(seg)) return '';
   const d = dadosSemana(seg);
-  if (!d.total && off === 0) return '';
+  if (!d.total) return ''; // 1.12.1: semana sem estudo não ganha aviso ("0min em 0 dias")
   // 1.11: aviso discreto; some ao fechar ou depois de aberto (volta na semana seguinte)
   return avisoDiscreto(
     I.resumo,

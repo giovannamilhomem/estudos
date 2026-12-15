@@ -108,8 +108,14 @@ function recuoLista(mais) {
       toast('O primeiro item da lista não tem onde entrar');
       return;
     }
-    let sub = ant.lastElementChild;
-    if (!sub || !/^(UL|OL)$/.test(sub.tagName)) {
+    // 1.12.1: só usa a sub-lista que já fica no FIM do item de cima (depois do texto). Uma lista
+    // vazia esquecida no começo do item fazia o subtópico novo aparecer em cima do texto.
+    ant.querySelectorAll(':scope > ul:empty, :scope > ol:empty').forEach((x) => x.remove());
+    const ultimo = Array.from(ant.childNodes)
+      .filter((n) => !(n.nodeType === 3 && !n.textContent.trim()) && n.nodeName !== 'BR')
+      .pop();
+    let sub = ultimo && ultimo.nodeType === 1 && /^(UL|OL)$/.test(ultimo.tagName) ? ultimo : null;
+    if (!sub) {
       sub = document.createElement(lista.tagName);
       ant.appendChild(sub);
     }

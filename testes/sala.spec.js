@@ -216,7 +216,7 @@ test('Boas-vindas no site com contas: continuar sem conta e criar conta depois',
   expect(await semRolagemLateral(page)).toBe(true);
   await page.click('[data-a="bv-fim"][data-v="local"]');
   await expect(page.locator('.topo-inicio h1')).toHaveText('Oi, Ana');
-  await expect(page.locator('.aviso-fino')).toContainText('só neste aparelho');
+  await expect(page.locator('.aviso-fino', { hasText: 'só neste aparelho' })).toBeVisible();
   // amigos pedem conta
   await page.goto('index.html#amigos');
   await expect(page.locator('#view')).toContainText('Para ter amigos, crie uma conta');

@@ -348,6 +348,43 @@ test('Revisão do dia: cartão no Início, filtro, respostas e resumo', async ({
   await expect(page.locator('#view .card[data-a="revisao-abrir"]')).toHaveCount(0);
 });
 
+test('Cadernos: Tab no tópico novo vira subtópico embaixo do texto (1.12.1)', async ({ page }) => {
+  await abrirApp(page, 'cadernos');
+  await page.click('[data-c="novo-caderno"] >> nth=0');
+  await page.fill('#modal-root input', 'Git');
+  await page.click('[data-c="salvar-capa"]');
+  await page.click('[data-c="nova-pagina"][data-tipo="texto"] >> nth=0');
+  const ed = page.locator('[contenteditable="true"]').first();
+  await ed.click();
+  const k = page.keyboard;
+  await k.type('Git - Versionamento local');
+  await k.press('Enter');
+  await k.type('- software de controle de versão');
+  await k.press('Enter');
+  await k.type('VCS distribuído');
+  // o caso do erro: uma lista vazia esquecida no começo do tópico (vem de edições antigas)
+  await page.evaluate(() => {
+    const li = document.querySelectorAll('[contenteditable="true"] li')[1];
+    li.prepend(document.createElement('ul'));
+    const r = document.createRange();
+    r.selectNodeContents(li);
+    r.collapse(false);
+    getSelection().removeAllRanges();
+    getSelection().addRange(r);
+  });
+  await k.press('Enter');
+  await k.press('Tab');
+  await k.type('commits locais');
+  const html = await ed.evaluate((el) => el.innerHTML);
+  expect(html).toContain('<li>VCS distribuído<ul><li>commits locais</li></ul></li>');
+
+  // uma nota que já ficou assim é consertada ao guardar: a sub-lista vai para depois do texto
+  const arrumado = await page.evaluate(() =>
+    limparHTML('<ul><li>A<ul></ul></li><li><ul><li>filho</li></ul>B</li></ul>')
+  );
+  expect(arrumado).toBe('<ul><li>A</li><li>B<ul><li>filho</li></ul></li></ul>');
+});
+
 test('Cadernos: escrita à mão (um traço na folha)', async ({ page }) => {
   await abrirApp(page, 'cadernos');
   await page.click('[data-c="novo-caderno"] >> nth=0');
