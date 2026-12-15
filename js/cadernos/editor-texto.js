@@ -567,11 +567,25 @@ document.addEventListener('paste', (e) => {
   if (!ed || !e.clipboardData) return;
   const html = e.clipboardData.getData('text/html');
   const txt = e.clipboardData.getData('text/plain');
-  if (!html && !txt) return; // imagem ou arquivo: deixa o navegador cuidar
+  // 1.13: imagens coladas viram blocos Imagem logo depois deste bloco (o texto, se tiver,
+  // fica aqui)
+  const col = imagensColadas(e.clipboardData);
+  const temImagem = col.arquivos.length || col.enderecos.length;
+  if (!html && !txt && !temImagem) return;
   e.preventDefault();
-  if (html) document.execCommand('insertHTML', false, htmlColado(html));
-  else document.execCommand('insertText', false, txt);
-  salvarTxt(ed);
+  const limpo = html ? htmlColado(html) : '';
+  const temTexto = html
+    ? (new DOMParser().parseFromString(limpo, 'text/html').body.textContent || '').trim()
+    : (txt || '').trim();
+  if (temTexto) {
+    if (html) document.execCommand('insertHTML', false, limpo);
+    else document.execCommand('insertText', false, txt);
+    salvarTxt(ed);
+  }
+  if (temImagem) {
+    const bloco = ed.closest('[data-bloco]');
+    colarImagens(col, bloco && bloco.dataset.bloco);
+  }
 });
 
 // barra de texto (1.8.3): acende os botões do que está ligado onde o cursor está

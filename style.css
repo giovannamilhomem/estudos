@@ -460,7 +460,7 @@ body.escuro .icon-btn { background: var(--noite-2); color: #fff; }
 .ck-txt.feito { text-decoration: line-through; color: var(--ink-3); }
 .fc-item { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 34px; gap: 6px; align-items: center; border-top: 1px solid var(--line-2); padding: 6px 0; }
 .fc-item input { background: var(--bg); }
-@media (max-width: 520px) { .fc-item { grid-template-columns: minmax(0,1fr) 34px; } .fc-item input:nth-child(2) { grid-column: 1; grid-row: 2; } }
+@media (max-width: 520px) { .fc-item { grid-template-columns: minmax(0,1fr) 34px; } .fc-item .fc-lado:nth-child(2) { grid-column: 1; grid-row: 2; } }
 .quiz-titulo { font-weight: 700; font-size: 16px; padding-right: 10px; }
 .qz-item { border-top: 1px solid var(--line-2); padding: 8px 0; display: flex; flex-direction: column; gap: 4px; }
 .qz-op { display: flex; align-items: center; gap: 8px; padding-left: 18px; }
@@ -551,7 +551,8 @@ body:has(.view.larga) .toast { bottom: calc(170px + var(--safe-bottom)); }
 .fc-item.fc-cod textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; background: #1E1B3A; color: #E8E6F7; border: none; border-radius: 8px; padding: 8px; resize: vertical; }
 .fc-pre { margin: 0; text-align: left; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; white-space: pre-wrap; background: #1E1B3A; color: #E8E6F7; border-radius: 10px; padding: 12px; max-width: 100%; overflow: auto; }
 .fc-item.fc-cod { grid-template-columns: minmax(0, 1fr) 34px; }
-.fc-item.fc-cod textarea:nth-child(2) { grid-column: 1; grid-row: 2; background: #2E2A52; }
+.fc-item.fc-cod .fc-lado:nth-child(2) { grid-column: 1; grid-row: 2; }
+.fc-item.fc-cod .fc-lado:nth-child(2) textarea { background: #2E2A52; }
 
 /* planner 1.3 */
 .lista-item.tarefa { align-items: flex-start; }
@@ -825,6 +826,7 @@ body.sem-rolar { overflow: hidden; }
   #exportar .ex-ck { list-style: none; padding: 0; margin: 0; } #exportar .ex-ck li { display: flex; gap: 6pt; } #exportar .ex-ck li.ok { color: #6B6880; text-decoration: line-through; }
   #exportar .ex-tab { border-collapse: collapse; width: 100%; } #exportar .ex-tab th, #exportar .ex-tab td { border: 0.5pt solid #CFC9FA; padding: 4pt 6pt; vertical-align: top; text-align: left; } #exportar .ex-tab th { background: #ECE9FF; }
   #exportar .ex-fc pre { margin: 0; white-space: pre-wrap; }
+  #exportar .ex-fc-img { display: block; max-width: 100%; max-height: 60mm; margin: 0 0 4px; border-radius: 4px; }
   #exportar .ex-code { background: #1E1B3A; color: #E8E6F7; padding: 8pt 10pt; border-radius: 6pt; white-space: pre-wrap; margin: 0; }
   #exportar .ex-lang { display: block; font-size: 8pt; font-weight: 700; color: #A99EFF; margin-bottom: 2pt; }
   #exportar .ex-saida { background: #F1EFF7; padding: 6pt 10pt; border-radius: 6pt; white-space: pre-wrap; margin: 4pt 0 0; }
@@ -1074,7 +1076,7 @@ html[data-tema-atual="escuro"] { --nm-bg: #1D1A33; --nm-sa: #0E0C1C; --nm-sb: #2
 /* 1.11: cartão roxo com "Estudado hoje" e o nível juntos */
 .hero.hero-junto { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 0; }
 .hero-junto > .hero { padding: 16px 18px 0; border-radius: 0; background: transparent; }
-.hero-nivel { display: flex; flex-direction: column; gap: 6px; margin: 0 18px 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.18); color: #DCD8FF; text-decoration: none; }
+.hero-nivel { display: flex; align-items: center; gap: 10px; margin: 0 18px 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.18); color: #DCD8FF; text-decoration: none; }
 .hero-nivel .bold { color: #fff; }
 .hero-nivel .barra { display: block; height: 6px; background: rgba(255,255,255,.2); }
 .hero-nivel .barra > span { display: block; height: 100%; border-radius: inherit; background: #FFC46B; }
@@ -1193,4 +1195,45 @@ html[data-tema-atual="escuro"] { --nm-bg: #1D1A33; --nm-sa: #0E0C1C; --nm-sb: #2
   .nav a, .nav .nav-recolher { padding-top: 7px; padding-bottom: 7px; }
   .ml-grupo { padding-top: 8px; }
 }
+
+/* 1.13: desenhos dos níveis (niveis.js). Usam a cor do texto em volta */
+.des-nivel { flex-shrink: 0; display: block; }
+.hero-nivel > .des-nivel { color: #fff; }
+.hero-nivel-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.logo.nivel-quadro { width: 64px; height: 64px; border-radius: 18px; flex-shrink: 0; }
+.ml-rodape .des-nivel { color: var(--roxo-link); }
+.amigo-nivel { white-space: nowrap; }
+.amigo-nivel .des-nivel { display: inline-block; vertical-align: -3px; margin-right: 3px; color: var(--roxo-link); }
+.nivel-novo { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 8px 0 2px; }
+.nivel-novo h2 { margin: 0; }
+.nivel-novo p { margin: 0 0 10px; }
+.nivel-novo .btn { align-self: stretch; }
+.logo.nivel-novo-des { width: 96px; height: 96px; border-radius: 26px; margin-bottom: 6px; animation: nivel-cresce 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.nivel-novo-des .des-nivel { animation: nivel-desenho 900ms 200ms cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: 50% 90%; }
+@keyframes nivel-cresce { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes nivel-desenho { from { transform: scale(.3) translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .logo.nivel-novo-des, .nivel-novo-des .des-nivel { animation: none; } }
+
+/* 1.13: medalhas por grupo e quanto falta */
+.medalhas-grupo { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; font-size: 14px; margin: 16px 2px 8px; }
+.med-prog { display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 100%; padding: 2px 8px 0; color: var(--ink-2); font-weight: 600; }
+.med-prog .barra { display: block; height: 5px; background: var(--line); }
+.med-prog .barra > span { display: block; height: 100%; border-radius: inherit; background: var(--roxo); }
+
+/* 1.13: imagens nos flashcards (frente e verso) */
+.fc-lado { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fc-lado input, .fc-lado textarea { width: 100%; }
+.fc-add-img { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--roxo-link); cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+.fc-add-img:hover { background: var(--roxo-claro); }
+.fc-mini { position: relative; align-self: flex-start; }
+.fc-mini img { display: block; height: 56px; max-width: 120px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); cursor: zoom-in; }
+.fc-mini .icon-btn { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; min-width: 0; padding: 0; border-radius: 50%; background: var(--card); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.fc-img-grande { display: block; max-width: 100%; max-height: 240px; object-fit: contain; border-radius: 12px; cursor: zoom-in; }
+.fc-zoom { position: fixed; inset: 0; z-index: 1000; background: rgba(12,10,24,.88); display: flex; align-items: center; justify-content: center; padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom)); cursor: zoom-out; }
+.fc-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+
+/* 1.13: importar flashcards (prévia) */
+.fc-imp-previa { display: flex; flex-direction: column; gap: 6px; }
+.fc-imp-item { display: flex; flex-direction: column; gap: 2px; background: var(--suave); border-radius: 10px; padding: 8px 10px; font-size: 13px; overflow-wrap: anywhere; }
+.fc-imp-item span { color: var(--ink-2); white-space: pre-wrap; }
 

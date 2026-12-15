@@ -118,6 +118,8 @@ const Amigos = {
       const ra = await Sync.cli.from('amizades').select('*');
       if (ra.error) throw ra.error;
       AMG.lista = ra.data || [];
+      // 1.13: para a conquista "Turma"
+      registrarMaximo('amigos', amigosAceitos().length);
       const ids = AMG.lista.map(outroDe);
       AMG.perfis = {};
       AMG.resumos = {};
@@ -317,6 +319,7 @@ const Amigos = {
     AMG.ultimaReacaoEm = Date.now();
     render();
     const r = await Sync.cli.from('reacoes').insert({ de: meuId(), para: outro, dia, emoji });
+    if (!r.error) contar('reacoes'); // 1.13: conquista "Torcida"
     if (r.error && !/duplicate|unique/i.test(r.error.message)) {
       delete AMG.enviadasHoje[k];
       render();
@@ -599,7 +602,15 @@ function telaAmigos() {
         esc(nomeAmigo(id)) +
         '</b><br><span class="small muted">@' +
         esc(p.usuario || '') +
-        (r.nivel ? ' · Nv ' + r.nivel + ' ' + esc(r.titulo || '') : '') +
+        (r.nivel
+          ? ' · <span class="amigo-nivel">' +
+            desenhoNivel(r.nivel, 16) +
+            'Nv ' +
+            r.nivel +
+            ' ' +
+            esc(tituloDoNivel(r.nivel)) +
+            '</span>'
+          : '') +
         '</span></span>' +
         (r.seq ? '<span class="pill amarelo">' + svg(I.flame, 14) + r.seq + '</span>' : '') +
         '</div>' +

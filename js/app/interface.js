@@ -253,6 +253,10 @@ function render() {
     setTimeout(() => Amigos.carregar(true), 0);
   if (S.atual && S.atual.aguardando && r !== 'timer' && r !== 'encerrar')
     setTimeout(modalFimPomodoro, 50);
+  // 1.13: medalhas novas (ex.: 10 tarefas feitas, um caderno novo) e o XP delas
+  agendarConquistas();
+  // 1.13: imagens dos flashcards na revisão do dia
+  if (r === 'revisao') hidratarImgs(view());
 }
 // re-desenha só se ninguém estiver escrevendo numa página de caderno
 function renderSuave() {
@@ -281,6 +285,8 @@ function abrirModal(html) {
 function fecharModal() {
   $('#modal-root').innerHTML = '';
   rascunho = null;
+  // 1.13: um nível novo que esperava esta janela fechar
+  if (nivelNovoPendente) setTimeout(mostrarNivelNovo, 300);
   if (confirmResolver) {
     const r = confirmResolver;
     confirmResolver = null;

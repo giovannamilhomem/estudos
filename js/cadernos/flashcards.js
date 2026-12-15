@@ -31,6 +31,50 @@ function agendarCartao(c, resposta) {
   c.revisarEm = diaKey(addDias(new Date(), c.intervalo));
 }
 
+// 1.13: cartão que conta (tem texto ou imagem na frente)
+const cartaoValido = (c) => !!(((c && c.f) || '').trim() || (c && c.fImg));
+// o lado do cartão na revisão: imagem (se tiver) e texto. lado 'f' ou 'v'
+function ladoNaRevisao(c, lado, codigo) {
+  const txt = lado === 'f' ? c.f : c.v;
+  const img = c[lado + 'Img'];
+  const vazio = !(txt || '').trim() && !img;
+  return (
+    (img ? '<img class="fc-img fc-img-grande" data-arq-img="' + esc(img) + '" alt="Imagem">' : '') +
+    (vazio
+      ? '<span class="fc-texto">(sem resposta)</span>'
+      : (txt || '').trim()
+        ? codigo
+          ? '<pre class="fc-pre">' + esc(txt) + '</pre>'
+          : '<span class="fc-texto">' + esc(txt) + '</span>'
+        : '')
+  );
+}
+// imagem do cartão em tela cheia: tocar nela abre; tocar de novo fecha (e não vira o cartão)
+document.addEventListener(
+  'click',
+  (e) => {
+    const img = e.target.closest && e.target.closest('img.fc-img');
+    if (!img || !img.src) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const z = document.createElement('div');
+    z.className = 'fc-zoom';
+    z.setAttribute('role', 'dialog');
+    z.setAttribute('aria-label', 'Imagem em tela cheia (toque para fechar)');
+    z.innerHTML = '<img alt="">';
+    z.firstChild.src = img.src;
+    z.addEventListener('click', () => z.remove());
+    document.body.appendChild(z);
+  },
+  true
+);
+// carrega as imagens guardadas (data-arq-img) que ainda não apareceram
+async function hidratarImgs(raiz) {
+  for (const img of (raiz || document).querySelectorAll('img[data-arq-img]:not([src])')) {
+    const u = await urlDe(img.dataset.arqImg);
+    if (u) img.src = u;
+  }
+}
 // o cartão está para revisar hoje? (sem data, ou com a data de hoje ou de antes)
 function cartaoParaHoje(c, hoje) {
   return !c.revisarEm || c.revisarEm <= (hoje || diaKey());
@@ -46,7 +90,7 @@ function cartoesParaHoje() {
       (p.blocos || []).forEach((b) => {
         if (b.t !== 'flashcards') return;
         (b.cards || []).forEach((c, i) => {
-          if (!c.f.trim() || !cartaoParaHoje(c, hoje)) return;
+          if (!cartaoValido(c) || !cartaoParaHoje(c, hoje)) return;
           lista.push({
             cadernoId: cad.id,
             paginaId: p.id,
@@ -80,7 +124,7 @@ let rev = null;
 function abrirRevisao(bid) {
   const b = acharBloco(bid);
   if (!b) return;
-  const cards = (b.cards || []).filter((c) => c.f.trim());
+  const cards = (b.cards || []).filter(cartaoValido);
   if (!cards.length) return;
   rev = {
     bid,
@@ -97,6 +141,12 @@ function desenharRevisao() {
   let h = topoJanela('Revisar flashcards');
   if (r.i >= r.fila.length) {
     const b = acharBloco(r.bid);
+    // 1.13: conquistas "Primeira revisão" e "Gabarito" (uma vez por revisão)
+    if (!r.contada) {
+      r.contada = true;
+      contar('revisoes');
+      if (r.fila.length >= 5 && r.acertos === r.fila.length) contar('gabaritos');
+    }
     const ganho = darXP(b, 'revisao', r.acertos, 'Flashcards');
     h +=
       '<div class="col" style="align-items:center;text-align:center;gap:10px;padding:10px 0">' +
@@ -126,9 +176,7 @@ function desenharRevisao() {
       '<span class="tiny muted">' +
       (r.virado ? 'Resposta' : 'Pergunta · toque para virar') +
       '</span>' +
-      (acharBloco(r.bid) && acharBloco(r.bid).codigo
-        ? '<pre class="fc-pre">' + esc(r.virado ? c.v || '(sem resposta)' : c.f) + '</pre>'
-        : '<span class="fc-texto">' + esc(r.virado ? c.v || '(sem resposta)' : c.f) + '</span>') +
+      ladoNaRevisao(c, r.virado ? 'v' : 'f', acharBloco(r.bid) && acharBloco(r.bid).codigo) +
       '</button>';
     // as três respostas mudam a agenda do cartão (veja agendarCartao, no começo do arquivo)
     if (r.virado)
@@ -140,6 +188,7 @@ function desenharRevisao() {
         '</div>';
   }
   abrirModal(h);
+  hidratarImgs($('#modal-root'));
 }
 
 // treinar questionário
@@ -231,15 +280,28 @@ function darXP(b, tipo, xp, motivo) {
   b.xpDias = b.xpDias || {};
   if (b.xpDias[tipo] === hoje) return 0;
   b.xpDias[tipo] = hoje;
+  const nivelAntes = nivelDe(resumoXP().xp).nivel;
   gravarPagina(editando);
   S.xpExtra = S.xpExtra || [];
   S.xpExtra.push({ id: uid(), xp, em: Date.now(), motivo });
   salvar();
+  // 1.13: subiu de nível? a janelinha aparece quando a janela do resultado fechar
+  avisarNivelNovo(nivelAntes);
   return xp;
 }
 
 // ações dos botões desta parte
 Object.assign(acoesCaderno, {
+  // 1.13: tira a imagem da frente ou do verso
+  'fc-img-tirar': (el) => {
+    const b = acharBloco(el.dataset.id);
+    const c = b && b.cards && b.cards[+el.dataset.i];
+    if (!c) return;
+    lerTextosAbertos();
+    delete c[el.dataset.lado === 'v' ? 'vImg' : 'fImg'];
+    gravarPagina(editando);
+    rerenderPagina();
+  },
   'fc-add': (el) => {
     lerTextosAbertos();
     const b = acharBloco(el.dataset.id);
@@ -288,6 +350,9 @@ Object.assign(acoesCaderno, {
     // guarda a nova agenda do cartão na página (e a página vai para a sincronização)
     agendarCartao(rev.fila[rev.i], resposta);
     if (editando) gravarPagina(editando);
+    // 1.13: conquistas "Memória afiada" e "Em dia"
+    if (resposta === 'acertei') contar('acertos');
+    registrarRevisaoZerada();
     rev.i++;
     rev.virado = false;
     desenharRevisao();

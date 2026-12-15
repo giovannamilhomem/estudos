@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { AGORA, estadoExemplo, semRolagemLateral } = require('./apoio');
+const { AGORA, estadoExemplo, semRolagemLateral, medalhasJaContadas } = require('./apoio');
 
 const GI = 'aaaaaaaa-0000-4000-8000-00000000000a';
 const LEO = 'bbbbbbbb-0000-4000-8000-00000000000b';
@@ -44,6 +44,7 @@ async function abrirComo(context, quem, nome, rota, mudar) {
   page.on('pageerror', (e) => page.__erros.push(String((e && e.stack) || e)));
   await page.goto('index.html#' + rota);
   await page.waitForSelector('#view > *');
+  await medalhasJaContadas(page);
   return page;
 }
 

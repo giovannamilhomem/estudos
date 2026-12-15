@@ -244,11 +244,18 @@ function blocoMd(b, resp) {
       return (
         '**Flashcards**\n\n' +
         (b.cards || [])
-          .filter((c) => (c.f || '').trim())
+          .filter(cartaoValido)
           .map((c, i) =>
             b.codigo
               ? i + 1 + '. Frente:\n\n' + cerca('', c.f) + '\n\n   Verso: ' + c.v
-              : i + 1 + '. **' + c.f + '** — ' + c.v
+              : i +
+                1 +
+                '. **' +
+                (c.f || '').trim() +
+                (c.fImg ? ' (imagem)' : '') +
+                '** — ' +
+                c.v +
+                (c.vImg ? ' (imagem)' : '')
           )
           .join('\n')
       );
@@ -427,6 +434,14 @@ const MD_LANG = { xml: 'html', plaintext: 'text' };
 // nome da linguagem que os leitores de Markdown reconhecem
 const mdLang = (l) => (l in MD_LANG ? MD_LANG[l] : l || '');
 // um bloco -> HTML para o PDF
+// 1.13: a imagem de um lado do cartão, no PDF
+async function imgCartaoPdf(id) {
+  if (!id) return '';
+  const u = await urlDe(id);
+  return u
+    ? '<img class="ex-fc-img" src="' + u + '" alt="Imagem do cartão">'
+    : '<p class="ex-nota">(Imagem indisponível sem internet)</p>';
+}
 async function blocoParaImpressao(b, resp) {
   switch (b.t) {
     case 'texto':
@@ -498,17 +513,20 @@ async function blocoParaImpressao(b, resp) {
       return (
         '<div class="ex-titulo-bloco">Flashcards</div>' +
         '<table class="ex-tab ex-fc"><tr><th>Frente</th><th>Verso</th></tr>' +
-        (b.cards || [])
-          .filter((c) => (c.f || '').trim())
-          .map(
-            (c) =>
-              '<tr><td>' +
-              (b.codigo ? '<pre>' + esc(c.f) + '</pre>' : esc(c.f)) +
-              '</td><td>' +
-              (b.codigo ? '<pre>' + esc(c.v) + '</pre>' : esc(c.v)) +
-              '</td></tr>'
+        (
+          await Promise.all(
+            (b.cards || []).filter(cartaoValido).map(
+              async (c) =>
+                '<tr><td>' +
+                (await imgCartaoPdf(c.fImg)) +
+                (b.codigo ? '<pre>' + esc(c.f) + '</pre>' : esc(c.f)) +
+                '</td><td>' +
+                (await imgCartaoPdf(c.vImg)) +
+                (b.codigo ? '<pre>' + esc(c.v) + '</pre>' : esc(c.v)) +
+                '</td></tr>'
+            )
           )
-          .join('') +
+        ).join('') +
         '</table>'
       );
     case 'codigo':

@@ -101,6 +101,19 @@ async function abrirApp(page, rota, estado) {
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|fonts\.g/.test(m.text())) page.__erros.push(m.text()); });
   await page.goto('index.html#' + (rota || 'inicio'));
   await page.waitForSelector('#view > *');
+  await medalhasJaContadas(page);
+}
+
+// 1.13: os dados de exemplo já ganham várias medalhas, e cada uma vale XP. Sem isto, o app
+// somaria esse XP 1,5 s depois de abrir e mostraria a janelinha "Você virou..." por cima da
+// tela no meio do teste. Aqui o XP das medalhas já entra na abertura, sem a janelinha.
+async function medalhasJaContadas(page) {
+  await page.evaluate(() => {
+    if (typeof verificarConquistas !== 'function') return;
+    verificarConquistas();
+    nivelNovoPendente = 0;
+    if (typeof render === 'function') render();
+  });
 }
 
 // vai para outra tela pelo endereço (#rota) e espera desenhar
@@ -142,4 +155,4 @@ async function htmlDaTela(page, seletor) {
   return html.replace(/></g, '>\n<'); // uma etiqueta por linha, para a diferença ficar fácil de ler
 }
 
-module.exports = { HOJE, AGORA, ts, estadoExemplo, abrirApp, irPara, lerS, semRolagemLateral, htmlDaTela };
+module.exports = { HOJE, AGORA, ts, estadoExemplo, abrirApp, medalhasJaContadas, irPara, lerS, semRolagemLateral, htmlDaTela };

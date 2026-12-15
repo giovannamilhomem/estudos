@@ -112,8 +112,10 @@ function textoDaPagina(p) {
 function telaLista() {
   const lista = cadernos();
   let h =
-    '<div class="row between"><h1>Cadernos</h1>' +
-    '<button class="btn peq" data-c="novo-caderno">+ Novo</button></div>';
+    '<div class="row between"><h1>Cadernos</h1><div class="row" style="gap:8px">' +
+    // 1.13: importar flashcards (arquivo do Estudos, Anki ou Quizlet)
+    '<button class="btn peq claro" data-c="fc-importar-abrir" aria-label="Importar flashcards">Importar</button>' +
+    '<button class="btn peq" data-c="novo-caderno">+ Novo</button></div></div>';
   h +=
     '<label class="busca">' +
     svg(IC.busca, 18) +
@@ -1039,9 +1041,9 @@ function blocoHTML(b, i, p) {
       ' Flashcards</span><button class="btn peq amarelo" data-c="revisar" data-id="' +
       b.id +
       '" ' +
-      (cards.filter((c) => c.f.trim()).length ? '' : 'disabled') +
+      (cards.filter(cartaoValido).length ? '' : 'disabled') +
       '>Revisar (' +
-      cards.filter((c) => c.f.trim()).length +
+      cards.filter(cartaoValido).length +
       ')</button></div>' +
       '<label class="row tiny muted" style="gap:6px;margin-top:2px">' +
       '<span class="ck peq">' +
@@ -1058,33 +1060,8 @@ function blocoHTML(b, i, p) {
             '<div class="fc-item' +
             (b.codigo ? ' fc-cod' : '') +
             '">' +
-            (b.codigo
-              ? '<textarea data-campo="fc-f" data-id="' +
-                b.id +
-                '" data-i="' +
-                j +
-                '" rows="3" spellcheck="false" placeholder="Frente (ex.: um trecho de código)">' +
-                esc(c.f) +
-                '</textarea><textarea data-campo="fc-v" data-id="' +
-                b.id +
-                '" data-i="' +
-                j +
-                '" rows="3" spellcheck="false" placeholder="Verso (o que ele faz)">' +
-                esc(c.v) +
-                '</textarea>'
-              : '<input data-campo="fc-f" data-id="' +
-                b.id +
-                '" data-i="' +
-                j +
-                '" value="' +
-                esc(c.f) +
-                '" placeholder="Frente (pergunta)"><input data-campo="fc-v" data-id="' +
-                b.id +
-                '" data-i="' +
-                j +
-                '" value="' +
-                esc(c.v) +
-                '" placeholder="Verso (resposta)">') +
+            ladoCartao(b, c, j, 'f') +
+            ladoCartao(b, c, j, 'v') +
             '<button class="icon-btn mini" data-c="fc-del" data-id="' +
             b.id +
             '" data-i="' +
@@ -1275,6 +1252,70 @@ function inserirBlocos(novos) {
       );
     if (t && novos[0].t !== 'folha') t.focus();
   }, 60);
+}
+
+// um lado do cartão no editor (lado 'f' = frente, 'v' = verso): o campo de texto e a imagem.
+// 1.13: cada lado pode ter uma imagem (c.fImg e c.vImg guardam o id do arquivo)
+function ladoCartao(b, c, j, lado) {
+  const attrs = 'data-id="' + b.id + '" data-i="' + j + '"';
+  const valor = lado === 'f' ? c.f : c.v;
+  const ph =
+    lado === 'f'
+      ? b.codigo
+        ? 'Frente (ex.: um trecho de código)'
+        : 'Frente (pergunta)'
+      : b.codigo
+        ? 'Verso (o que ele faz)'
+        : 'Verso (resposta)';
+  const campo = b.codigo
+    ? '<textarea data-campo="fc-' +
+      lado +
+      '" ' +
+      attrs +
+      ' rows="3" spellcheck="false" placeholder="' +
+      ph +
+      '">' +
+      esc(valor) +
+      '</textarea>'
+    : '<input data-campo="fc-' +
+      lado +
+      '" ' +
+      attrs +
+      ' value="' +
+      esc(valor) +
+      '" placeholder="' +
+      ph +
+      '">';
+  const img = c[lado + 'Img'];
+  const nome = lado === 'f' ? 'frente' : 'verso';
+  return (
+    '<div class="fc-lado">' +
+    campo +
+    (img
+      ? '<span class="fc-mini"><img class="fc-img" data-arq-img="' +
+        esc(img) +
+        '" alt="Imagem da ' +
+        nome +
+        '"><button class="icon-btn mini" data-c="fc-img-tirar" ' +
+        attrs +
+        ' data-lado="' +
+        lado +
+        '" aria-label="Tirar a imagem da ' +
+        nome +
+        '">' +
+        svg(I.x, 12) +
+        '</button></span>'
+      : '<label class="fc-add-img" aria-label="Pôr uma imagem na ' +
+        nome +
+        '">' +
+        svg(IC.imagem, 14) +
+        '<span>Imagem</span><input type="file" accept="image/*" class="sr-only" data-carq="fc-img" ' +
+        attrs +
+        ' data-lado="' +
+        lado +
+        '"></label>') +
+    '</div>'
+  );
 }
 
 // ---------- Depois de desenhar a tela: imagens, áudios e folhas ----------

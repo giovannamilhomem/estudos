@@ -627,7 +627,7 @@ test('Início: nível no cartão roxo, aviso discreto que some e duas colunas no
 }, info) => {
   await abrirApp(page, 'inicio');
   // o nível fica dentro do cartão roxo, junto do "Estudado hoje"
-  await expect(page.locator('.hero-junto .hero-nivel')).toContainText('Nível 3');
+  await expect(page.locator('.hero-junto .hero-nivel')).toContainText(/Nível \d+ · /);
   await expect(page.locator('.hero-junto .hero-btn')).toBeVisible();
   // o campo do nome não aparece mais no Início
   await expect(page.locator('[data-form="nome"]')).toHaveCount(0);
@@ -818,4 +818,43 @@ test('Menu: esconder e mostrar no PC', async ({ page }, info) => {
     await page.evaluate(() => document.documentElement.classList.contains('menu-recolhido'))
   ).toBe(false);
   await expect(page.locator('#nav')).toBeVisible();
+});
+
+test('Níveis: fases até o 20, desenhos e janelinha ao subir (1.13)', async ({ page }) => {
+  await abrirApp(page, 'conquistas');
+  // até o 11 igual a antes; do 11 em diante +250 por nível; do 20 em diante o título fica o último
+  const r = await page.evaluate(() => ({
+    xp: [1, 10, 11, 12, 20].map(xpParaSubir),
+    t: [1, 5, 11, 12, 20, 25].map(tituloDoNivel),
+    total11: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].reduce((s, n) => s + xpParaSubir(n), 0)
+  }));
+  expect(r.xp).toEqual([100, 550, 800, 1050, 3050]);
+  expect(r.total11).toBe(3250);
+  expect(r.t).toEqual(['Semente', 'Flor', 'Floresta lendária', 'Fruto', 'Mundo verde', 'Mundo verde']);
+  // o desenho no quadrado de Conquistas, no Início e no menu
+  await expect(page.locator('.hero .nivel-quadro svg.des-nivel')).toHaveCount(1);
+  // o nível de agora (os dados de exemplo já somam o XP das medalhas)
+  const n = await page.evaluate(() => nivelDe(resumoXP().xp).nivel);
+  const t = (k) => page.evaluate((x) => tituloDoNivel(x), k);
+  await expect(page.locator('.hero .display')).toContainText('Nível ' + n + ' · ' + (await t(n)));
+  // sobe de nível com outra janela aberta: espera ela fechar
+  await page.evaluate(() => {
+    abrirModal('<p id="outra">outra janela</p>');
+    const nv = nivelDe(resumoXP().xp);
+    S.xpExtra.push({ id: 'xp-teste', xp: nv.prox - nv.atual, em: Date.now(), motivo: 'teste' });
+    salvar();
+    avisarNivelNovo(nv.nivel);
+  });
+  await page.waitForTimeout(300);
+  await expect(page.locator('#outra')).toBeVisible();
+  await expect(page.locator('.nivel-novo')).toHaveCount(0);
+  await page.evaluate(() => fecharModal());
+  await expect(page.locator('.nivel-novo h2')).toHaveText('Você virou ' + (await t(n + 1)) + '!');
+  await expect(page.locator('.nivel-novo svg.des-nivel')).toHaveCount(1);
+  expect(await semRolagemLateral(page)).toBe(true);
+  await page.click('.nivel-novo [data-a="fechar-modal"]');
+  await expect(page.locator('.nivel-novo')).toHaveCount(0);
+  await page.goto('index.html#inicio');
+  await expect(page.locator('.hero-nivel svg.des-nivel')).toHaveCount(1);
+  await expect(page.locator('.hero-nivel')).toContainText('Nível ' + (n + 1) + ' · ' + (await t(n + 1)));
 });

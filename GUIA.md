@@ -153,6 +153,16 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, texto normal (Aa), título grande (H1) e subtítulo (H2), lista com marcadores e numerada, recuo das listas, lista suspensa, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.13.0
+
+- **Um desenho para cada nível:** do nível 1 (Semente) ao 20 (Mundo verde), cada fase tem um desenho de linha. Depois da Floresta lendária vêm Fruto, Pomar, Primavera, Verão, Outono, Inverno, Jardim secreto, Árvore da vida e Mundo verde. O desenho aparece em Conquistas (no quadrado amarelo), no cartão roxo do Início, no rodapé do menu e ao lado de cada amigo no ranking.
+- **Subiu de nível?** Abre uma janelinha com o desenho da fase nova crescendo ("Você virou Árvore jovem!").
+- **Níveis mais longos depois do 11:** até o nível 11 nada muda. Do 11 em diante, cada nível pede 250 XP a mais que o anterior (800, 1.050, 1.300...). Ninguém perde nível.
+- **27 conquistas novas** (42 no total), em grupos: tempo de estudo, planner e tarefas, hábitos, flashcards, cadernos, provas e prazos e amigos. As que dependem de uma contagem mostram quanto falta ("62 de 100"). Cada medalha vale **+25 XP**, inclusive as antigas: na primeira vez que você abrir a 1.13, o app soma o XP de todas as que você já tem.
+- **Colar imagens nos cadernos:** colou um print ou uma foto numa página? Vira um bloco de Imagem logo abaixo. Texto copiado de um site com imagens: o texto entra onde está o cursor e as imagens viram blocos depois.
+- **Imagens nos flashcards:** a frente e o verso podem ter uma imagem (galeria, câmera ou colar). Na revisão ela aparece grande, e tocar nela abre em tela cheia. Também sai no PDF.
+- **Importar flashcards:** em Cadernos › Importar (ou em Ajustes). Aceita o arquivo do Estudos e o texto do Anki ou do Quizlet, mostra uma prévia e não repete cartões. Veja "Importar flashcards" mais abaixo.
+
 ## Novidades da versão 1.12.2
 
 - Os títulos (nas notas, nas telas e nos cartões) ganharam um pouco mais de espaço entre as palavras. A fonte deles deixava as palavras quase grudadas, como "O que éVersionamento".
@@ -375,6 +385,37 @@ Tarefa sem data não aparece como atrasada nem conta no "Para estudar hoje". Em 
 **Material da tarefa (`"link"`, opcional):** qualquer tarefa, com ou sem data, pode trazer um `"link"` para o material (vídeo, PDF, aula). No Planner, ele vira o botão **Abrir material**, que abre numa aba nova. Só valem endereços `https://` ou `http://`; um endereço sem o começo, como `exemplo.com/aula`, vira `https://exemplo.com/aula`. Dá para pôr ou trocar o link depois, tocando no nome da tarefa no Planner.
 
 **Progresso do plano:** no fim do Planner, o cartão **Seus planos** mostra, para cada plano, quantas tarefas já foram feitas, em que semana do plano você está e quantas estão atrasadas. **Reagendar atrasadas** abre a mesma janela do "Agendar o plano todo" (a partir de quando, dias da semana, quantas por dia e prévia); as tarefas continuam no plano, só muda o dia.
+
+## Importar flashcards (versão 1.13)
+
+Em **Cadernos › Importar** (ou **Ajustes › Importar flashcards**), escolha um arquivo ou cole o texto. O app mostra quantos cartões achou e os 3 primeiros; você escolhe o caderno (ou **+ Caderno novo**) e o nome da página, e ele cria uma página com um bloco de flashcards. Os cartões entram na revisão do dia como novos. Importar de novo no mesmo caderno não repete os cartões que já estão lá.
+
+**Do Anki:** Arquivo › Exportar › **Notas em texto simples (.txt)**. O texto vem certinho, mas sem as imagens e sem negrito e cores. Cartões de omissão (`{{c1::Camberra}} é a capital da Austrália`) viram "[...] é a capital da Austrália" na frente e "Camberra" no verso.
+
+**Do Quizlet ou à mão:** um cartão por linha, a frente e o verso separados por Tab ou por ponto e vírgula:
+
+```
+O que é mitose?;Divisão celular que gera 2 células iguais
+Capital da Austrália;Camberra
+```
+
+**O arquivo do Estudos** (`.estudos.json`) pode trazer o link de uma imagem na frente e no verso (o app baixa e guarda uma cópia; se o site não deixar, o cartão entra sem a imagem e o app avisa). `"codigo": true` faz os cartões serem de código.
+
+```json
+{
+  "tipo": "estudos-flashcards",
+  "nome": "Biologia celular",
+  "codigo": false,
+  "cartoes": [
+    { "frente": "O que é mitose?", "verso": "Divisão celular que gera 2 células iguais" },
+    { "frente": "Que organela é esta?", "verso": "Mitocôndria", "imagemFrente": "https://exemplo.com/mitocondria.png" }
+  ]
+}
+```
+
+**Texto pronto para pedir a uma IA:**
+
+> Faça 30 flashcards sobre [assunto] para eu estudar. Responda só com um JSON neste formato, sem nada antes nem depois: `{ "tipo": "estudos-flashcards", "nome": "[assunto]", "cartoes": [ { "frente": "pergunta", "verso": "resposta curta" } ] }`. Frentes curtas e diretas, uma ideia por cartão.
 
 ## Cadernos
 

@@ -96,7 +96,8 @@ function htmlAtalhosMenu(aqui) {
 function htmlRodapeMenu() {
   const nv = nivelDe(resumoXP().xp);
   return (
-    '<img src="icons/icon.svg" alt="" width="26" height="26"><span class="ml-nivel">Nível ' +
+    desenhoNivel(nv.nivel, 28) +
+    '<span class="ml-nivel">Nível ' +
     nv.nivel +
     ' · ' +
     esc(nv.titulo) +

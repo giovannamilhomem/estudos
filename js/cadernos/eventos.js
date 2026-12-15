@@ -173,7 +173,7 @@ document.addEventListener('input', (e) => {
     el.style.height = el.scrollHeight + 'px';
   } else if (campo === 'dsf-esp') b.esperado = el.value;
   if (b.t === 'flashcards') {
-    const n = b.cards.filter((c) => c.f.trim()).length;
+    const n = b.cards.filter(cartaoValido).length;
     const bt = document.querySelector('[data-c="revisar"][data-id="' + b.id + '"]');
     if (bt) {
       bt.disabled = !n;
@@ -327,6 +327,17 @@ document.addEventListener('change', async (e) => {
     }
     return;
   }
+  // 1.13: importar flashcards (arquivo do Estudos ou texto do Anki/Quizlet)
+  if (tipo === 'fc-importar') {
+    const f = arquivos[0];
+    prepararImportacao(await f.text(), f.name);
+    return;
+  }
+  // 1.13: imagem na frente ou no verso de um cartão
+  if (tipo === 'fc-img') {
+    await imagemNoCartao(el.dataset.id, +el.dataset.i, el.dataset.lado, arquivos[0]);
+    return;
+  }
   if (tipo === 'pdf-novo') {
     const cadId = el.dataset.id;
     const r = await importarPdf(arquivos[0]);
@@ -348,10 +359,8 @@ document.addEventListener('change', async (e) => {
   } else if (tipo === 'imagem' || tipo === 'camera') {
     const novos = [];
     for (const f0 of arquivos) {
-      const f = await reduzirImagem(f0, 2000);
-      const meta = await adicionarArquivo(f);
-      if (meta)
-        novos.push({ id: uid(), t: 'imagem', arquivoId: meta.id, legenda: '', nome: meta.nome });
+      const b = await blocoDeImagem(f0);
+      if (b) novos.push(b);
     }
     if (novos.length) inserirBlocos(novos);
   } else if (tipo === 'arquivo') {
@@ -370,6 +379,100 @@ document.addEventListener('change', async (e) => {
     }
     if (novos.length) inserirBlocos(novos);
   }
+});
+
+// ---------- 1.13: imagens (escolhidas ou coladas) ----------
+// guarda uma imagem (diminuída) e devolve os dados do arquivo (ou null)
+async function guardarImagem(file, max) {
+  // print colado vem sem nome (ou "image.png"): ganha um nome melhor
+  if (!file.name || /^image\.\w+$/i.test(file.name))
+    file = new File([file], 'imagem colada.' + ((file.type || '').split('/')[1] || 'png'), {
+      type: file.type
+    });
+  const f = await reduzirImagem(file, max || 2000);
+  return adicionarArquivo(f);
+}
+// guarda uma imagem e devolve o bloco Imagem para ela
+async function blocoDeImagem(file) {
+  const meta = await guardarImagem(file);
+  return meta ? { id: uid(), t: 'imagem', arquivoId: meta.id, legenda: '', nome: meta.nome } : null;
+}
+// põe a imagem na frente (lado 'f') ou no verso ('v') do cartão i do bloco bid
+async function imagemNoCartao(bid, i, lado, file) {
+  const b = acharBloco(bid);
+  if (!b || !b.cards || !b.cards[i] || !file) return;
+  const meta = await guardarImagem(file, 1600);
+  if (!meta) return;
+  lerTextosAbertos();
+  b.cards[i][lado === 'v' ? 'vImg' : 'fImg'] = meta.id;
+  gravarPagina(editando);
+  rerenderPagina();
+}
+// as imagens que vieram no "colar": arquivos (print, foto copiada) e, no texto copiado de um
+// site, as imagens do meio do texto (endereço da internet ou imagem embutida)
+function imagensColadas(dt) {
+  const arquivos = Array.from(dt.items || [])
+    .filter((i) => i.kind === 'file' && /^image\//.test(i.type))
+    .map((i) => i.getAsFile())
+    .filter(Boolean);
+  const html = dt.getData('text/html');
+  const enderecos =
+    !arquivos.length && html
+      ? Array.from(new DOMParser().parseFromString(html, 'text/html').images)
+          .map((img) => img.getAttribute('src') || '')
+          .filter((u) => /^(https?:|data:image\/)/i.test(u))
+          .slice(0, 20)
+      : [];
+  return { arquivos, enderecos };
+}
+// cria os blocos Imagem logo depois do bloco "bid" (ou do bloco em que a pessoa está)
+async function colarImagens(col, bid) {
+  if (!editando) return;
+  if (bid) uiCaderno.blocoAtual = bid;
+  const novos = [];
+  for (const f of col.arquivos) {
+    const b = await blocoDeImagem(f);
+    if (b) novos.push(b);
+  }
+  let falhas = 0;
+  for (const u of col.enderecos) {
+    try {
+      const resp = await fetch(u);
+      const blob = await resp.blob();
+      if (!resp.ok || !/^image\//.test(blob.type)) throw new Error('não é imagem');
+      const nome = 'imagem.' + blob.type.split('/')[1];
+      const b = await blocoDeImagem(new File([blob], nome, { type: blob.type }));
+      if (b) novos.push(b);
+    } catch (er) {
+      falhas++; // o site não deixa baixar (ou o endereço não funciona)
+    }
+  }
+  if (novos.length) inserirBlocos(novos);
+  if (falhas)
+    toast(
+      falhas === 1
+        ? 'Uma imagem não veio: o site não deixa copiar'
+        : falhas + ' imagens não vieram: o site não deixa copiar'
+    );
+}
+// colar fora de um texto (com a página aberta): as imagens viram blocos depois do bloco atual
+document.addEventListener('paste', (e) => {
+  if (!editando || !e.clipboardData) return;
+  const t = e.target;
+  // 1.13: colar uma imagem no campo da frente ou do verso de um cartão
+  const fc = t.closest && t.closest('[data-campo="fc-f"], [data-campo="fc-v"]');
+  if (fc) {
+    const arq = imagensColadas(e.clipboardData).arquivos[0];
+    if (!arq) return; // só texto: cola normal
+    e.preventDefault();
+    imagemNoCartao(fc.dataset.id, +fc.dataset.i, fc.dataset.campo.slice(3), arq);
+    return;
+  }
+  if (t.closest && t.closest('[data-txt], input, textarea, [contenteditable="true"]')) return;
+  const col = imagensColadas(e.clipboardData);
+  if (!col.arquivos.length && !col.enderecos.length) return;
+  e.preventDefault();
+  colarImagens(col);
 });
 
 document.addEventListener('submit', (e) => {

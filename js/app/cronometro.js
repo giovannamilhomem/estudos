@@ -164,7 +164,9 @@ function encerrarSessao() {
     pomodoros: a.pomodoros,
     nota: '',
     foco: '',
-    tarefaId: a.tarefaId || ''
+    tarefaId: a.tarefaId || '',
+    // 1.13: terminou dentro da sala de estudo em dupla (para a conquista "Estudar junto")
+    sala: !!(typeof SALA !== 'undefined' && SALA.atual)
   };
   S.atual = null;
   Alarme.parar();

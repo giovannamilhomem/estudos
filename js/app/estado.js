@@ -7,7 +7,7 @@
 
 const CFG = window.ESTUDOS_CONFIG || {};
 const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-const VERSAO = '1.12.2';
+const VERSAO = '1.13.0';
 const BASE_CHAVE = 'estudos:v1';
 
 // ---------- Estado ----------
@@ -62,7 +62,11 @@ function estadoInicial() {
     atual: null,
     pendente: null,
     avisos: { lembrete: '', localFechado: false, prazos: {}, resumoFechado: '' },
-    conquistasVistas: []
+    conquistasVistas: [],
+    // 1.13: contagens para as conquistas que o app não guardava antes (acertos nos
+    // flashcards, baralhos gabaritados, revisões, reações mandadas, maior número de amigos)
+    // e os dias em que a revisão do dia foi zerada (diasZerados)
+    contadores: {}
   };
 }
 
@@ -85,6 +89,7 @@ function normalizar(s) {
     (s.config || {}).lembreteHabito
   );
   r.avisos = Object.assign({}, base.avisos, s.avisos);
+  r.contadores = Object.assign({}, s.contadores);
   [
     'sessoes',
     'tarefas',
@@ -179,6 +184,18 @@ function mesclar(a, b) {
   r.cadernos = Array.from(mapaC.values()).sort((x, y) => (x.criadoEm || 0) - (y.criadoEm || 0));
   r.removidos = removidos;
   r.conquistasVistas = Array.from(new Set([].concat(a.conquistasVistas, b.conquistasVistas)));
+  // 1.13: nas contagens vale o maior número dos dois aparelhos; os dias zerados se juntam
+  r.contadores = {};
+  new Set(Object.keys(a.contadores).concat(Object.keys(b.contadores))).forEach((k) => {
+    const x = a.contadores[k],
+      y = b.contadores[k];
+    r.contadores[k] =
+      Array.isArray(x) || Array.isArray(y)
+        ? Array.from(new Set([].concat(x || [], y || [])))
+            .sort()
+            .slice(-400)
+        : Math.max(x || 0, y || 0);
+  });
   r.atualizadoEm = Math.max(a.atualizadoEm || 0, b.atualizadoEm || 0);
   return r;
 }

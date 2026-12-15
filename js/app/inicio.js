@@ -205,7 +205,9 @@ function telaInicio() {
     '</div>' +
     botaoComecar() +
     '</div></div>' +
-    '<a href="#conquistas" class="hero-nivel"><span class="row between tiny">' +
+    '<a href="#conquistas" class="hero-nivel">' +
+    desenhoNivel(nv.nivel, 30) +
+    '<span class="hero-nivel-txt"><span class="row between tiny">' +
     '<span class="bold">Nível ' +
     nv.nivel +
     ' · ' +
@@ -216,7 +218,7 @@ function telaInicio() {
     nv.prox +
     ' XP</span></span><span class="barra"><span style="width:' +
     ((100 * nv.atual) / nv.prox).toFixed(1) +
-    '%"></span></span></a></div>';
+    '%"></span></span></span></a></div>';
   h += cardConvitesSala();
   h += cardAmigosInicio();
   h += cardPrazosInicio();

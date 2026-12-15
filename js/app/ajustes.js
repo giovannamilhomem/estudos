@@ -88,6 +88,14 @@ function telaAjustes() {
     '<button class="btn peq claro" style="align-self:flex-start" data-a="testar-alarme">Testar alarme</button>' +
     '</div>';
   h += cartaoLembretes();
+  // 1.13: importar flashcards (a janela fica em cadernos/importar-flashcards.js)
+  h +=
+    '<div class="card col">' +
+    '<div class="bold">Importar flashcards</div>' +
+    '<div class="small muted">Cria uma página com os cartões num caderno. Aceita o arquivo do ' +
+    'Estudos (.estudos.json) e o texto exportado pelo Anki ou pelo Quizlet.</div>' +
+    '<button class="btn peq claro" style="align-self:flex-start" data-c="fc-importar-abrir">' +
+    'Importar flashcards</button></div>';
   h +=
     '<div class="card col">' +
     '<div class="bold">Importar plano de estudos</div>' +

@@ -122,7 +122,6 @@ function telaRevisao() {
   const item = r.fila[r.i];
   const c = item.cartao;
   const cad = acharCaderno(item.cadernoId);
-  const texto = r.virado ? c.v || '(sem resposta)' : c.f;
   h +=
     '<div class="small muted">' +
     (r.i + 1) +
@@ -137,9 +136,7 @@ function telaRevisao() {
     '<span class="tiny muted">' +
     (r.virado ? 'Resposta' : 'Pergunta · toque para virar') +
     '</span>' +
-    (item.codigo
-      ? '<pre class="fc-pre">' + esc(texto) + '</pre>'
-      : '<span class="fc-texto">' + esc(texto) + '</span>') +
+    ladoNaRevisao(c, r.virado ? 'v' : 'f', item.codigo) +
     '</button>';
   // as respostas só aparecem depois de virar
   if (r.virado)
@@ -171,6 +168,10 @@ Object.assign(acoes, {
     responderCartao(r.fila[r.i], resposta);
     r.contas[resposta]++;
     r.i++;
+    // 1.13: conquistas dos flashcards
+    if (resposta === 'acertei') contar('acertos');
+    if (r.i >= r.fila.length) contar('revisoes');
+    registrarRevisaoZerada();
     r.virado = false;
     render();
   },
