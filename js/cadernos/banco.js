@@ -91,8 +91,8 @@ async function iniciarCadernos(uidUsuario) {
     pronto = true;
     carregando = null;
     if (rota() === 'cadernos') render();
-    // o Início e a revisão mostram os cartões para hoje, que só existem depois de carregar
-    else if (rota() === 'inicio' || rota() === 'revisao') renderSuave();
+    // o Início, a revisão e a tela do assunto (1.14) mostram os cartões para hoje, que só existem depois de carregar
+    else if (rota() === 'inicio' || rota() === 'revisao' || rota() === 'assunto') renderSuave();
     sincronizar();
     reenviarArquivos();
   })();
@@ -105,10 +105,14 @@ function guardarSujas() {
 }
 
 // ---------- Páginas ----------
+// páginas do caderno na ordem; as fixadas no topo vêm primeiro (1.14)
 function paginasDe(cadId) {
   return Array.from(paginas.values())
     .filter((p) => p.cadernoId === cadId && !p.apagado)
-    .sort((a, b) => a.ordem - b.ordem || a.criadoEm - b.criadoEm);
+    .sort(
+      (a, b) =>
+        (b.fixada ? 1 : 0) - (a.fixada ? 1 : 0) || a.ordem - b.ordem || a.criadoEm - b.criadoEm
+    );
 }
 // cria uma página nova no fim do caderno e grava
 function novaPagina(cadId, titulo, blocos) {

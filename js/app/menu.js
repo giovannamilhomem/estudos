@@ -56,6 +56,8 @@ function itensMenu() {
     ],
     atalhos: [
       ['habitos', 'Hábitos', I.habito, '', 'planner', 'atalho-habitos'],
+      // 1.14: planos de estudo (o número é o de tarefas atrasadas dos planos)
+      ['planos', 'Planos de estudo', I.plano, atrasadasDosPlanos() || ''],
       ['prazos', 'Provas e prazos', I.prazo, prazosQueVem() || ''],
       ['revisao', 'Revisar flashcards', I.cartoes, nCartoes || '', 'revisao', 'revisao-abrir'],
       ['conquistas', 'Conquistas', I.trofeu],
@@ -109,7 +111,9 @@ function htmlRodapeMenu() {
   );
 }
 // a tela aberta agora (o Planner na aba Hábitos conta como "Hábitos")
-const telaDoMenu = (r) => (r === 'planner' && ui.plannerAba === 'habitos' ? 'habitos' : r);
+// (1.14: a tela de um plano conta como "Planos de estudo")
+const telaDoMenu = (r) =>
+  r === 'planner' && ui.plannerAba === 'habitos' ? 'habitos' : r === 'plano' ? 'planos' : r;
 
 // ---------- menu aberto pelo ☰ (gaveta): o mesmo menu, por cima da tela ----------
 const gaveta = document.createElement('div');

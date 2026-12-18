@@ -209,7 +209,9 @@ const I = {
     '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   caixa: '<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',
   alfinete:
-    '<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>'
+    '<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',
+  // 1.14: planos de estudo (uma lista com etapas)
+  plano: '<path d="M9 4h10v16H9zM5 8h4M5 12h4M5 16h4M12 8h4M12 12h4M12 16h2"/>'
 };
 
 // ações dos botões desta parte

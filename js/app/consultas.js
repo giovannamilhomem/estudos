@@ -38,6 +38,81 @@ function acharAssunto(id) {
   }
   return null;
 }
+// ---------- 1.14: ligações entre páginas, assuntos, tarefas e prazos ----------
+// Campos novos (todos opcionais; dados antigos continuam valendo):
+//   página: assuntoId, fixada, revisarEm ("AAAA-MM-DD")
+//   tarefa: paginaId, subtarefas [{ id, texto, feita }]
+//   prazo:  paginaId
+// As ligações não são apagadas quando o assunto ou a página somem: quem lê confere se o outro
+// lado ainda existe. Assim um assunto devolvido pelo "Recuperar" (ou uma página que volta de
+// outro aparelho) reaparece já ligado, e apagar um assunto não precisa regravar páginas.
+
+// a página existe e não foi apagada? (as páginas só existem depois que os cadernos carregam)
+function paginaViva(id) {
+  if (!id || typeof paginas === 'undefined') return null;
+  const p = paginas.get(id);
+  return p && !p.apagado ? p : null;
+}
+// o assunto da página ({ assunto, cat }), ou null se ela não tem ou o assunto sumiu
+function assuntoDaPagina(p) {
+  return p && p.assuntoId ? acharAssunto(p.assuntoId) : null;
+}
+// a página ligada a uma tarefa ou a um prazo, ou null
+const paginaDaTarefa = (t) => paginaViva(t && t.paginaId);
+// páginas (não apagadas) de um assunto, das mexidas por último às mais antigas
+function paginasDoAssunto(assuntoId) {
+  if (!assuntoId || typeof paginas === 'undefined') return [];
+  return Array.from(paginas.values())
+    .filter((p) => !p.apagado && p.assuntoId === assuntoId)
+    .sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0));
+}
+// tarefas ligadas a uma página
+const tarefasDaPagina = (paginaId) => S.tarefas.filter((t) => t.paginaId === paginaId);
+// prazos ligados a uma página
+const prazosDaPagina = (paginaId) => S.prazos.filter((p) => p.paginaId === paginaId);
+// tempo de um assunto: hoje, nesta semana e no total (em segundos), e o início da última sessão
+function tempoDoAssunto(assuntoId) {
+  const hoje = keyParaData(diaKey()).getTime(),
+    seg = segunda(new Date()).getTime();
+  const r = { hoje: 0, semana: 0, total: 0, ultima: 0 };
+  S.sessoes.forEach((s) => {
+    if (s.assuntoId !== assuntoId) return;
+    const d = s.duracaoSeg || 0;
+    r.total += d;
+    if (s.inicio >= seg) r.semana += d;
+    if (s.inicio >= hoje) r.hoje += d;
+    if (s.inicio > r.ultima) r.ultima = s.inicio;
+  });
+  if (S.atual && S.atual.assuntoId === assuntoId) {
+    const v = vivoSeg();
+    r.total += v;
+    if (S.atual.inicio >= seg) r.semana += v;
+    if (S.atual.inicio >= hoje) r.hoje += v;
+    r.ultima = Math.max(r.ultima, S.atual.inicio);
+  }
+  return r;
+}
+// páginas marcadas para revisar até hoje (inclui as atrasadas), da mais atrasada à mais nova
+function paginasParaRevisar() {
+  if (typeof paginas === 'undefined') return [];
+  const hoje = diaKey();
+  return Array.from(paginas.values())
+    .filter((p) => !p.apagado && ehData(p.revisarEm) && p.revisarEm <= hoje)
+    .sort((a, b) => (a.revisarEm < b.revisarEm ? -1 : a.revisarEm > b.revisarEm ? 1 : 0));
+}
+// quantas subtarefas a tarefa tem e quantas estão feitas
+function contaSubtarefas(t) {
+  const l = Array.isArray(t && t.subtarefas) ? t.subtarefas : [];
+  return { total: l.length, feitas: l.filter((x) => x.feita).length };
+}
+// base de um plano criado no app: "plano-app<uid>-". O uid só tem letras e números, então
+// nenhum outro base começa com este (e o doPlano continua certo)
+const basePlanoNovo = () => 'plano-app' + uid() + '-';
+// id de uma tarefa nova dentro de um plano que já existe. Não usa "base + número" porque o
+// número pode ser o de uma tarefa removida (lápide em S.removidos) e ela sumiria na junção;
+// nem pode ser reaproveitado ao reimportar o arquivo
+const idTarefaDoPlano = (base) => base + 'n' + uid();
+
 // cor da categoria da sessão
 function corSessao(s) {
   const c = S.categorias.find((x) => x.id === s.categoriaId);

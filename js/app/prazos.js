@@ -85,7 +85,16 @@ function linhaPrazo(p, compacta) {
     c.cls +
     '">' +
     c.txt +
-    '</span></button></div>'
+    '</span></button>' +
+    // 1.14: atalho para a página ligada ao prazo
+    (paginaViva(p.paginaId)
+      ? '<a class="pz-pagina icon-btn mini" href="#pagina-' +
+        p.paginaId +
+        '" aria-label="Abrir a página ligada">' +
+        svg(I.documento, 16) +
+        '</a>'
+      : '') +
+    '</div>'
   );
 }
 // cartão de prazos do Início (próximos 30 dias)
@@ -158,8 +167,9 @@ function telaPrazos() {
 }
 
 let rascPrazo = null;
-// janela de criar ou editar prova ou prazo
-function modalPrazo(id, dataPadrao) {
+// janela de criar ou editar prova ou prazo. extra (1.14): valores iniciais de um prazo novo,
+// ex.: { paginaId, categoriaId } quando ele é criado pelo botão + de uma página
+function modalPrazo(id, dataPadrao, extra) {
   const p = id ? (S.prazos || []).find((x) => x.id === id) : null;
   rascPrazo = p
     ? JSON.parse(JSON.stringify(p))
@@ -173,10 +183,19 @@ function modalPrazo(id, dataPadrao) {
         nota: '',
         feito: false
       };
+  if (!p && extra) Object.assign(rascPrazo, extra);
   const r = rascPrazo;
+  const pagPrazo = paginaViva(r.paginaId);
   cdtNovo('prazo-data', r.data, { recolhe: true });
   abrirModal(
     topoJanela(p ? 'Editar' : 'Nova prova ou prazo') +
+      (pagPrazo
+        ? '<div class="small muted pz-da-pagina">' +
+          svg(I.documento, 14) +
+          ' Ligado à página <b>' +
+          esc(pagPrazo.titulo || 'Sem título') +
+          '</b></div>'
+        : '') +
       '<form class="col" data-form="prazo"><label class="campo">O que é<input name="titulo" value="' +
       esc(r.titulo) +
       '" placeholder="Prova de Cálculo, entrega do TCC…" maxlength="80" required></label>' +
@@ -263,8 +282,10 @@ function criarRevisoes(p) {
             : 'Trabalhar em: ') + p.titulo,
       data: k,
       feita: false,
-      assuntoId: '',
-      estMin: d === 1 ? 60 : 45
+      assuntoId: (paginaViva(p.paginaId) || {}).assuntoId || '',
+      estMin: d === 1 ? 60 : 45,
+      // 1.14: prazo criado numa página: as revisões também abrem a página
+      ...(p.paginaId ? { paginaId: p.paginaId } : {})
     });
     S.removidos = S.removidos.filter((x) => x !== id);
     n++;

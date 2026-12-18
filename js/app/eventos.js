@@ -234,6 +234,8 @@ document.addEventListener('submit', async (e) => {
       nota: String(fd.get('nota') || '').slice(0, 500),
       atualizadoEm: Date.now()
     });
+    // 1.14: prazo criado numa página fica ligado a ela
+    if (novo && r.paginaId) p.paginaId = r.paginaId;
     let n = 0;
     if (novo && fd.get('revisao')) n = criarRevisoes(p);
     salvar();

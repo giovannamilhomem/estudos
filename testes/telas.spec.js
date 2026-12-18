@@ -5,7 +5,7 @@
 const { test, expect } = require('@playwright/test');
 const { abrirApp, irPara, htmlDaTela, semRolagemLateral } = require('./apoio');
 
-const TELAS = ['inicio', 'planner', 'agendar', 'prazos', 'semana', 'stats', 'conquistas', 'ajustes', 'amigos', 'cadernos'];
+const TELAS = ['inicio', 'planner', 'agendar', 'prazos', 'semana', 'stats', 'conquistas', 'ajustes', 'amigos', 'cadernos', 'planos'];
 
 test.afterEach(async ({ page }) => {
   if (!page.__erros) return; // teste pulado
@@ -52,7 +52,10 @@ const JANELAS = [
   ['prazos', '[data-a="prazo-editar"][data-id="p1"]', 'janela-prazo'],
   ['prazos', '[data-a="prazo-novo"]', 'janela-prazo-novo'],
   ['ajustes', '[data-a="colar-plano"]', 'janela-colar-plano'],
-  ['cadernos', '[data-c="novo-caderno"] >> nth=0', 'janela-caderno']
+  ['cadernos', '[data-c="novo-caderno"] >> nth=0', 'janela-caderno'],
+  // 1.14
+  ['planos', '[data-a="plano-criar"] >> nth=0', 'janela-criar-plano'],
+  ['planner', '[data-a="tarefa-data"][data-id="t1"]', 'janela-mudar-data']
 ];
 for (const [rota, botao, nome] of JANELAS) {
   test(nome, async ({ page }) => {

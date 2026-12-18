@@ -153,6 +153,27 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, texto normal (Aa), título grande (H1) e subtítulo (H2), lista com marcadores e numerada, recuo das listas, lista suspensa, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.14.0
+
+- **Tela do assunto:** toque no nome de um assunto (em "Suas categorias", no Início, ou no assunto de uma página) para ver tudo dele num lugar só: o botão "Começar a estudar", o tempo de hoje, da semana e o total, as tarefas (atrasadas e de hoje, próximas, a agendar e feitas), as páginas ligadas a ele, os cadernos da categoria, os planos e as últimas sessões. Dá para criar uma tarefa para hoje ali mesmo.
+- **Assunto da página:** no topo de cada página de caderno, "+ Assunto" liga a página a um assunto. Depois, o nome vira um atalho para a tela do assunto, e o lápis troca.
+- **Botão + nas páginas:** o botão redondo no canto abre um leque para cima:
+  - **Estudar:** começa a sessão no assunto da página (se ela não tiver, pergunta qual antes);
+  - **Tarefa:** cria uma tarefa ligada à página, no dia que você escolher;
+  - **Assunto:** escolhe ou troca o assunto;
+  - **Prazo:** cria uma prova ou prazo ligado à página (as tarefas de preparação também);
+  - **Mais:** lembrar de revisar em 1, 3 ou 7 dias (a página aparece em "Seu dia", no Início, com o botão Revisei), fixar no topo do caderno, mover para outro caderno, duplicar e apagar.
+  O botão some enquanto você escreve e volta logo depois.
+- **Data que abre o calendário:** no Planner, na tela do assunto e na tela do plano, a data da tarefa virou um botão. Ele fica amarelo quando é para hoje e vermelho quando está atrasada. Tocar nele abre "Mudar a data", com Hoje, Amanhã, +1 semana, o calendário e "Tirar a data" (a tarefa volta para "A agendar").
+- **Tarefa ligada a uma página** mostra o nome da página; tocar abre a página.
+- **Planos de estudo no menu:** uma aba com todos os planos (progresso, semana, atrasadas, a agendar e a próxima data), com Importar e **+ Criar**. Para criar, escreva as tarefas uma por linha; uma linha que começa com # abre uma semana nova.
+- **Na tela do plano:**
+  - segure ⋮⋮ e arraste para mudar a ordem dentro da semana;
+  - o ⋯ de cada tarefa tem mudar a data, subtarefa, editar, subir, descer, devolver para "A agendar" e apagar (com Desfazer);
+  - **subtarefas:** o contador "1/3" aparece também no Planner, no "Seu dia" e no cronômetro;
+  - "Nova tarefa no plano", no fim, escolhendo a semana.
+- **Menu ☰ em todas as telas:** no celular e no tablet, o botão do menu agora fica flutuando no canto de cima, em todas as telas (antes só aparecia no Início).
+
 ## Novidades da versão 1.13.2
 
 - **Remover pendentes** de um plano não apaga mais as tarefas de outro plano com nome parecido (por exemplo, os planos "a" e "a-b").

@@ -13,8 +13,15 @@
 </svg>
 </button>
 </div>
-<div class="row between">
+<div class="row between pg-meta-linha">
+<span class="pg-meta">
 <span class="tiny muted">Química</span>
+<button type="button" class="pg-assunto vazio" data-c="pg-assunto" data-id="ID">
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 5v14M5 12h14">
+</path>
+</svg>Assunto</button>
+</span>
 <div class="seg" style="width:220px" role="group" aria-label="Modo">
 <button class="on" data-c="modo" data-v="digitar" aria-pressed="true">Digitar</button>
 <button class="" data-c="modo" data-v="escrever" aria-pressed="false">Escrever</button>
@@ -338,4 +345,61 @@
 </span>
 <button class="btn peq amarelo" data-c="inserir">+ Inserir</button>
 </div>
+</div>
+<div class="pm oculto" id="pm" data-id="ID">
+<div class="pm-fundo" data-c="pm-fechar" aria-hidden="true">
+</div>
+<div class="pm-leque" id="pm-leque">
+<button type="button" class="pm-sub" style="--i:0" data-c="pm-acao" data-v="estudar" data-id="ID" tabindex="-1" aria-label="Estudar">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M7 4l13 8-13 8z">
+</path>
+</svg>
+<span class="pm-rot" aria-hidden="true">Estudar</span>
+</button>
+<button type="button" class="pm-sub" style="--i:1" data-c="pm-acao" data-v="tarefa" data-id="ID" tabindex="-1" aria-label="Tarefa">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="4" y="4" width="16" height="16" rx="3">
+</rect>
+<path d="M8 12l3 3 5-6">
+</path>
+</svg>
+<span class="pm-rot" aria-hidden="true">Tarefa</span>
+</button>
+<button type="button" class="pm-sub" style="--i:2" data-c="pm-acao" data-v="assunto" data-id="ID" tabindex="-1" aria-label="Assunto">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 12V4h8l10 10-8 8z">
+</path>
+<circle cx="7.5" cy="8.5" r="1.2">
+</circle>
+</svg>
+<span class="pm-rot" aria-hidden="true">Assunto</span>
+</button>
+<button type="button" class="pm-sub" style="--i:3" data-c="pm-acao" data-v="prazo" data-id="ID" tabindex="-1" aria-label="Prazo">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="4" y="5" width="16" height="16" rx="2">
+</rect>
+<path d="M8 3v4M16 3v4M4 11h16M12 14v3">
+</path>
+</svg>
+<span class="pm-rot" aria-hidden="true">Prazo</span>
+</button>
+<button type="button" class="pm-sub" style="--i:4" data-c="pm-acao" data-v="mais" data-id="ID" tabindex="-1" aria-label="Mais">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="5" cy="12" r="1.6">
+</circle>
+<circle cx="12" cy="12" r="1.6">
+</circle>
+<circle cx="19" cy="12" r="1.6">
+</circle>
+</svg>
+<span class="pm-rot" aria-hidden="true">Mais</span>
+</button>
+</div>
+<button type="button" class="pm-btn" data-c="pm-abrir" aria-expanded="false" aria-controls="pm-leque" aria-label="Opções da página">
+<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 5v14M5 12h14">
+</path>
+</svg>
+</button>
 </div>

@@ -269,9 +269,12 @@ function telaInicio() {
       h +=
         '<div class="lista-item"><span class="dot" style="background:' +
         c.cor +
-        '"></span><span style="flex:1">' +
+        // 1.14: o nome abre a tela do assunto; o ▶ continua começando a sessão
+        '"></span><a class="assunto-link" href="' +
+        linkAssunto(a.id) +
+        '">' +
         esc(a.nome) +
-        '</span><span class="small muted" data-vivo-assunto="' +
+        '</a><span class="small muted" data-vivo-assunto="' +
         a.id +
         '">' +
         fmtDur(totalAssuntoDia(a.id, hoje)) +

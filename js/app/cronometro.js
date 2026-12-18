@@ -782,7 +782,11 @@ function telaEncerrar() {
           '<button class="btn peq ' +
           (p.foco === f[0] ? '' : 'contorno') +
           '" style="' +
-          (p.foco === f[0] ? 'background:#8B7FEA' : 'color:#fff;border-color:var(--noite-3)') +
+          // a tela é sempre escura: o botão não escolhido é transparente (no modo claro o
+          // .contorno vinha com fundo branco e a letra branca sumia)
+          (p.foco === f[0]
+            ? 'background:#8B7FEA'
+            : 'background:transparent;color:#fff;border-color:var(--noite-3);--btn-lado:var(--noite-3)') +
           '" data-a="foco" data-v="' +
           f[0] +
           '" aria-pressed="' +

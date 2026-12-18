@@ -601,13 +601,13 @@ test('Menu e atalhos: Amigos na barra, atalhos do Início e menu ☰ com ícones
   await expect(page.locator('#nav a.ativo')).toContainText(
     info.project.name === 'pc' ? 'Conquistas' : 'Estatísticas'
   );
-  // menu ☰ (1.12.2: o mesmo do menu fixo): 5 telas + 6 atalhos, cada uma com ícone, e o rodapé
+  // menu ☰ (1.12.2: o mesmo do menu fixo): 5 telas + 7 atalhos (1.14: Planos de estudo), cada uma com ícone, e o rodapé
   await page.goto('index.html#inicio');
   // no PC o botão ☰ fica escondido (o menu lateral já aparece); abre a gaveta direto
   await page.evaluate(() => abrirMenu());
   const lista = page.locator('.gaveta-painel .ml-lista a[data-aba]');
-  await expect(lista).toHaveCount(11);
-  await expect(page.locator('.gaveta-painel .ml-lista a[data-aba] svg')).toHaveCount(11);
+  await expect(lista).toHaveCount(12);
+  await expect(page.locator('.gaveta-painel .ml-lista a[data-aba] svg')).toHaveCount(12);
   await expect(page.locator('.gaveta-painel .ml-grupo')).toHaveText('Atalhos');
   await expect(page.locator('.gaveta-painel .ml-rodape')).toContainText('Nível');
   await expect(page.locator('.gaveta-painel a.ativo')).toContainText('Início');
@@ -653,12 +653,15 @@ test('Plano: tela com todas as tarefas, marcar feita, exportar, desagendar e age
   await expect(page).toHaveURL(/#plano\?b=plano-demo-/);
   await expect(page.locator('h1')).toHaveText('Plano de Cálculo');
   await expect(page.locator('.pl-topo')).toContainText('1 de 4 feitas');
-  // agrupadas por semana, com a situação de cada uma
-  await expect(page.locator('.pl-grupo .bold')).toHaveText(['Semana 1', 'Semana 2']);
+  // agrupadas por semana; 1.14: a data é um botão (vermelho se atrasada, "Agendar" se não tem)
+  await expect(page.locator('.pl-grupo > .row .bold')).toHaveText(['Semana 1', 'Semana 2']);
   const linha = (txt) => page.locator('.pl-t', { hasText: txt });
+  const data = (txt) => linha(txt).locator('.tarefa-data');
   await expect(linha('Limites').locator('.pl-sit')).toHaveText('Feita');
-  await expect(linha('Derivadas').locator('.pl-sit')).toContainText('Atrasada');
-  await expect(linha('Integrais').locator('.pl-sit')).toHaveText('A agendar');
+  await expect(data('Derivadas')).toHaveClass(/atraso/);
+  await expect(data('Derivadas')).toHaveText('qui, 3/12');
+  await expect(data('Integrais')).toHaveClass(/sem/);
+  await expect(data('Integrais')).toHaveText('Agendar');
   await expect(linha('Séries').locator('a.tarefa-link')).toHaveAttribute(
     'href',
     'https://exemplo.com/series'
@@ -677,14 +680,14 @@ test('Plano: tela com todas as tarefas, marcar feita, exportar, desagendar e age
   // desagendar o que falta: a Derivadas volta para "A agendar"
   await page.click('[data-a="plano-desagendar"]');
   await page.click('.modal .btn:not(.contorno):not(.claro) >> text=Desagendar');
-  await expect(linha('Derivadas').locator('.pl-sit')).toHaveText('A agendar');
+  await expect(data('Derivadas')).toHaveText('Agendar');
   // agendar as que faltam (Derivadas e Séries), na ordem do plano
   await page.click('[data-a="plano-agendar"]');
   await expect(page.locator('.modal')).toContainText('2 tarefas não feitas');
   await page.click('.modal button[type=submit]');
   await expect(page).toHaveURL(/#planner$/);
   await page.goto('index.html#plano?b=plano-demo-');
-  await expect(linha('Derivadas').locator('.pl-sit')).not.toHaveText('A agendar');
+  await expect(data('Derivadas')).not.toHaveText('Agendar');
   await expect(linha('Limites').locator('.pl-sit')).toHaveText('Feita');
 });
 
@@ -811,7 +814,7 @@ test('Menu: esconder e mostrar no PC', async ({ page }, info) => {
   await expect(page.locator('#nav')).toBeHidden();
   await page.click('#gaveta-flut');
   // o ☰ abre o mesmo menu, com "Fixar menu" no lugar de "Esconder menu"
-  await expect(page.locator('.gaveta-painel .ml-lista a[data-aba]')).toHaveCount(11);
+  await expect(page.locator('.gaveta-painel .ml-lista a[data-aba]')).toHaveCount(12);
   await expect(page.locator('.gaveta-painel [data-a="menu-mostrar"]')).toHaveText('Fixar menu');
   await page.click('[data-a="menu-mostrar"]');
   expect(
@@ -857,4 +860,214 @@ test('Níveis: fases até o 20, desenhos e janelinha ao subir (1.13)', async ({ 
   await page.goto('index.html#inicio');
   await expect(page.locator('.hero-nivel svg.des-nivel')).toHaveCount(1);
   await expect(page.locator('.hero-nivel')).toContainText('Nível ' + (n + 1) + ' · ' + (await t(n + 1)));
+});
+
+// ---------- 1.14 ----------
+// abre o leque do botão + da página e toca numa opção
+async function noBotaoMais(page, opcao) {
+  // tira o cursor do texto (o botão some enquanto a pessoa digita)
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await expect(page.locator('#pm')).not.toHaveClass(/oculto/);
+  await page.click('#pm .pm-btn');
+  await expect(page.locator('#pm')).toHaveClass(/aberto/);
+  await page.click('#pm .pm-sub[data-v="' + opcao + '"]');
+}
+const idDaPagina = (page) => page.evaluate(() => location.hash.replace('#pagina-', ''));
+const lerPagina = (page, id) =>
+  page.evaluate(
+    (x) => JSON.parse(JSON.stringify(window.EstudosCadernos.paraTeste.paginas.get(x))),
+    id
+  );
+
+test('Página: assunto, botão + (tarefa, revisar, fixar, duplicar, estudar) e tela do assunto (1.14)', async ({
+  page
+}) => {
+  await abrirApp(page, 'cadernos');
+  await page.click('[data-c="novo-caderno"] >> nth=0');
+  await page.fill('#modal-root input', 'Biologia');
+  await page.click('[data-c="salvar-capa"]');
+  await page.click('[data-c="nova-pagina"][data-tipo="texto"] >> nth=0');
+  await expect(page).toHaveURL(/#pagina-/);
+  const id = await idDaPagina(page);
+  await page.evaluate((x) => {
+    const t = window.EstudosCadernos.paraTeste;
+    const p = t.paginas.get(x);
+    p.titulo = 'Mitose';
+    t.gravarPagina(p);
+    t.rerenderPagina();
+  }, id);
+
+  // assunto da página: "+ Assunto" e escolher TCC
+  await page.click('[data-c="pg-assunto"]');
+  await page.click('#modal-root .pa-op[data-v="as-tcc"]');
+  expect((await lerPagina(page, id)).assuntoId).toBe('as-tcc');
+  await expect(page.locator('.pg-assunto:not(.vazio)')).toContainText('TCC');
+  expect(await semRolagemLateral(page)).toBe(true);
+
+  // + › Tarefa: tarefa para hoje ligada à página e ao assunto
+  await noBotaoMais(page, 'tarefa');
+  await expect(page.locator('#modal-root [name="texto"]')).toHaveValue('Revisar: Mitose');
+  await page.fill('#modal-root [name="texto"]', 'Resumo da mitose');
+  await page.click('#modal-root [data-form="tarefa-pagina"] [type="submit"]');
+  let S = await lerS(page);
+  const t = S.tarefas.find((x) => x.texto === 'Resumo da mitose');
+  expect(t.paginaId).toBe(id);
+  expect(t.assuntoId).toBe('as-tcc');
+  expect(t.data).toBe(HOJE);
+
+  // + › Mais: lembrar de revisar em 1 dia e fixar no topo
+  await noBotaoMais(page, 'mais');
+  await page.click('#modal-root [data-c="pg-revisar"][data-d="1"]');
+  expect((await lerPagina(page, id)).revisarEm).toBe('2026-12-09');
+  await noBotaoMais(page, 'mais');
+  await page.click('#modal-root [data-c="pg-fixar"]');
+  expect((await lerPagina(page, id)).fixada).toBe(true);
+
+  // + › Mais › Duplicar: abre a cópia (com o mesmo assunto, sem o lembrete e sem fixar)
+  await noBotaoMais(page, 'mais');
+  await page.click('#modal-root [data-c="pg-duplicar"]');
+  await expect(page).not.toHaveURL(new RegExp('#pagina-' + id + '$'));
+  const copia = await lerPagina(page, await idDaPagina(page));
+  expect(copia.titulo).toBe('Mitose (cópia)');
+  expect(copia.assuntoId).toBe('as-tcc');
+  expect(copia.revisarEm).toBeUndefined();
+  expect(copia.fixada).toBeUndefined();
+
+  // a lista do caderno: a fixada vem primeiro, com o alfinete
+  await page.goto('index.html#caderno-' + copia.cadernoId);
+  await expect(page.locator('.pg-fixa')).toHaveCount(1);
+
+  // a tarefa no Planner mostra o link da página
+  await irPara(page, 'planner');
+  const linhaT = page.locator('.lista-item.tarefa', { hasText: 'Resumo da mitose' });
+  await expect(linhaT.locator('a.tarefa-pagina')).toHaveAttribute('href', '#pagina-' + id);
+
+  // revisar hoje: aparece no Seu dia; "Revisei" tira o lembrete
+  await page.evaluate((x) => {
+    const t = window.EstudosCadernos.paraTeste;
+    const p = t.paginas.get(x);
+    p.revisarEm = '2026-12-08';
+    t.gravarPagina(p);
+  }, id);
+  await irPara(page, 'inicio');
+  const dia = page.locator('#view .seu-dia');
+  await expect(dia).toContainText('Páginas para revisar');
+  await expect(dia.locator('.dia-pag')).toContainText('Mitose');
+  await dia.locator('[data-a="pagina-revisei"]').click();
+  await expect(page.locator('#view .dia-pag')).toHaveCount(0);
+  expect((await lerPagina(page, id)).revisarEm).toBeUndefined();
+
+  // tela do assunto: a página aparece em "Páginas deste assunto"
+  await page.goto('index.html#assunto?id=as-tcc');
+  await expect(page.locator('.as-nome')).toContainText('TCC');
+  await expect(page.locator('#view')).toContainText('Mitose');
+  expect(await semRolagemLateral(page)).toBe(true);
+
+  // + › Estudar: começa a sessão no assunto da página
+  await page.goto('index.html#pagina-' + id);
+  await noBotaoMais(page, 'estudar');
+  await expect(page).toHaveURL(/#timer/);
+  S = await lerS(page);
+  expect(S.atual.assuntoId).toBe('as-tcc');
+});
+
+test('Planos de estudo: lista, criar, reordenar, subtarefas, data e apagar (1.14)', async ({
+  page
+}) => {
+  await abrirApp(page, 'inicio');
+  // item no menu, com o número de atrasadas dos planos (a Derivadas)
+  await page.evaluate(() => abrirMenu());
+  await expect(page.locator('.gaveta-painel a[data-aba="planos"]')).toContainText('Planos de estudo');
+  await expect(page.locator('.gaveta-painel a[data-aba="planos"] .ml-num')).toHaveText('1');
+  await page.click('.gaveta-painel a[href="#planos"]');
+  await expect(page).toHaveURL(/#planos$/);
+  const cartao = page.locator('.mp-cartao');
+  await expect(cartao).toHaveCount(1);
+  await expect(cartao).toContainText('Plano de Cálculo');
+  await expect(cartao).toContainText('1 atrasada');
+  await expect(cartao).toContainText('2 a agendar');
+  expect(await semRolagemLateral(page)).toBe(true);
+
+  // criar um plano no app: # abre uma semana
+  await page.click('[data-a="plano-criar"] >> nth=0');
+  await page.fill('#modal-root [name="nome"]', 'Inglês');
+  await page.selectOption('#modal-root [name="cat"]', 'cat-ing');
+  await page.selectOption('#modal-root [name="assunto"]', 'as-voc');
+  await page.fill(
+    '#modal-root [name="tarefas"]',
+    '# Semana 1\nLer cap 1\nExercícios 1\n# Semana 2\nLer cap 2'
+  );
+  await page.click('#modal-root [data-form="plano-criar"] [type="submit"]');
+  await expect(page).toHaveURL(/#plano\?b=plano-app/);
+  let S = await lerS(page);
+  const pl = S.planos.find((x) => x.nome === 'Inglês');
+  expect(pl.catId).toBe('cat-ing');
+  const doPl = (S2) => S2.tarefas.filter((x) => x.id.indexOf(pl.base) === 0);
+  expect(doPl(S).map((x) => [x.texto, x.semana, x.ordem, x.assuntoId, x.aAgendar])).toEqual([
+    ['Ler cap 1', 1, 0, 'as-voc', true],
+    ['Exercícios 1', 1, 1, 'as-voc', true],
+    ['Ler cap 2', 2, 2, 'as-voc', true]
+  ]);
+  await expect(page.locator('.pl-grupo > .row .bold')).toHaveText(['Semana 1', 'Semana 2']);
+  const sem1 = page.locator('.pl-grupo >> nth=0').locator('.pl-t-txt');
+  const linha = (txt) => page.locator('.pl-item', { hasText: txt });
+  const menu = async (txt, acao) => {
+    await linha(txt).locator('[data-a="pl-menu"]').click();
+    await page.click('#modal-root [data-a="' + acao + '"]');
+  };
+
+  // ⋯ › Descer
+  await menu('Ler cap 1', 'pl-mover-baixo');
+  await expect(sem1).toHaveText(['Exercícios 1', 'Ler cap 1']);
+  // arrastar pela alça ⋮⋮: "Ler cap 1" volta para cima
+  const alca = await linha('Ler cap 1').locator('.pl-alca').boundingBox();
+  const topo = await linha('Exercícios 1').boundingBox();
+  await page.mouse.move(alca.x + alca.width / 2, alca.y + alca.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(alca.x + alca.width / 2, topo.y + 4, { steps: 6 });
+  await page.mouse.up();
+  await expect(sem1).toHaveText(['Ler cap 1', 'Exercícios 1']);
+
+  // ⋯ › Adicionar subtarefa; marcar; o contador vira 1/1
+  await menu('Ler cap 1', 'pl-sub-nova');
+  const campoSub = page.locator('[data-form="subtarefa"] [name="texto"]');
+  await campoSub.fill('Resumo');
+  await campoSub.press('Enter');
+  await expect(linha('Ler cap 1').locator('.pl-sub')).toHaveCount(1);
+  await expect(linha('Ler cap 1').locator('.pl-sub-btn')).toContainText('0/1');
+  await linha('Ler cap 1').locator('.pl-sub .ck').click();
+  await expect(linha('Ler cap 1').locator('.pl-sub-btn')).toContainText('1/1');
+  expect(await semRolagemLateral(page)).toBe(true);
+
+  // a data: "Agendar" abre a janela; Amanhã; depois devolver para "A agendar"
+  await linha('Ler cap 1').locator('.tarefa-data').click();
+  await page.click('#modal-root [data-a="ag-tarefa-dia"][data-k="2026-12-09"]');
+  await expect(linha('Ler cap 1').locator('.tarefa-data')).toHaveText('qua, 9/12');
+  await menu('Ler cap 1', 'tarefa-sem-data');
+  await expect(linha('Ler cap 1').locator('.tarefa-data')).toHaveText('Agendar');
+  // a ordem continua a mesma
+  await expect(sem1).toHaveText(['Ler cap 1', 'Exercícios 1']);
+
+  // nova tarefa no plano, na semana 2 (vai para o fim dela)
+  await page.fill('[data-form="plano-tarefa"] [name="texto"]', 'Ler cap 3');
+  await page.selectOption('[data-form="plano-tarefa"] [name="semana"]', '2');
+  await page.click('[data-form="plano-tarefa"] [type="submit"]');
+  await expect(page.locator('.pl-grupo >> nth=1').locator('.pl-t-txt')).toHaveText([
+    'Ler cap 2',
+    'Ler cap 3'
+  ]);
+
+  // ⋯ › Apagar e Desfazer
+  await menu('Ler cap 3', 'pl-apagar');
+  await expect(linha('Ler cap 3')).toHaveCount(0);
+  await page.click('[data-a="toast-desfazer"]');
+  await expect(linha('Ler cap 3')).toHaveCount(1);
+
+  // agendada para hoje, o contador 1/1 aparece no Planner
+  await linha('Ler cap 1').locator('.tarefa-data').click();
+  await page.click('#modal-root [data-a="ag-tarefa-dia"][data-k="' + HOJE + '"]');
+  await irPara(page, 'planner');
+  await expect(
+    page.locator('.lista-item.tarefa', { hasText: 'Ler cap 1' }).locator('.tarefa-sub')
+  ).toContainText('1/1');
 });

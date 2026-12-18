@@ -73,6 +73,8 @@ const ROTAS = [
   'semana',
   'agendar',
   'plano',
+  'planos',
+  'assunto',
   'revisao',
   'sala'
 ];
@@ -101,6 +103,8 @@ function renderNav(r) {
   nav.classList.toggle('esconde-celular', r === 'cadernos' && rotaParam().indexOf('pagina-') === 0);
   const flut = $('#gaveta-flut');
   if (flut) flut.hidden = escondida;
+  // 1.14: no celular e no tablet o ☰ flutua no canto em todas as telas (o Início tem o dele)
+  document.documentElement.classList.toggle('com-flut', !escondida && r !== 'inicio');
   if (escondida) {
     nav.innerHTML = '';
     return;
@@ -141,6 +145,8 @@ function renderNav(r) {
     {
       agendar: 'planner',
       plano: 'planner',
+      planos: 'planner',
+      assunto: 'inicio',
       prazos: 'planner',
       semana: 'inicio',
       revisao: 'inicio',
@@ -238,6 +244,8 @@ function render() {
     semana: telaSemana,
     agendar: telaAgendar,
     plano: telaPlano,
+    planos: telaPlanos,
+    assunto: telaAssunto,
     revisao: telaRevisao,
     sala: telaSala
   };
@@ -257,6 +265,8 @@ function render() {
   agendarConquistas();
   // 1.13: imagens dos flashcards na revisão do dia
   if (r === 'revisao') hidratarImgs(view());
+  // 1.14: fotos das capas dos cadernos na tela do assunto
+  if (r === 'assunto') hidratarCapas();
 }
 // re-desenha só se ninguém estiver escrevendo numa página de caderno
 function renderSuave() {

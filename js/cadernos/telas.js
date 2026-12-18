@@ -197,6 +197,7 @@ function linhaPagina(p, comCaderno) {
     svg(IC[ic[0]], 20) +
     '</span><span style="flex:1;min-width:0">' +
     '<span class="bold" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+    (p.fixada ? '<span class="pg-fixa" aria-label="Fixada no topo">' + svg(I.alfinete, 14) + '</span>' : '') +
     esc(p.titulo || 'Sem título') +
     '</span>' +
     '<span class="small muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
@@ -445,8 +446,10 @@ function telaPagina(id) {
     svg('<path d="M12 4v11M7 10l5 5 5-5M5 19h14"/>', 20) +
     '</button></div>';
   h +=
-    '<div class="row between"><span class="tiny muted">' +
+    '<div class="row between pg-meta-linha"><span class="pg-meta"><span class="tiny muted">' +
     esc(cad ? cad.nome : '') +
+    '</span>' +
+    assuntoNaPagina(p) +
     '</span><div class="seg" style="width:220px" role="group" aria-label="Modo"><button class="' +
     (uiCaderno.modo === 'digitar' ? 'on' : '') +
     '" data-c="modo" data-v="digitar" aria-pressed="' +
@@ -466,8 +469,113 @@ function telaPagina(id) {
   });
   h += '<button class="add-bloco" data-c="inserir">' + svg(I.plus, 18) + ' Inserir</button></div>';
   h += barraHTML();
+  // 1.14: botão + com o leque de opções da página (cadernos/botao-mais.js)
+  h += htmlBotaoMais(p);
   return h;
 }
+
+// ---------- 1.14: o assunto da página ----------
+// Cada página tem no máximo um assunto (p.assuntoId). Ao lado do nome do caderno aparece a
+// etiqueta do assunto (abre a tela do assunto) e um lápis para trocar; sem assunto, "+ Assunto".
+function assuntoNaPagina(p) {
+  const info = assuntoDaPagina(p);
+  if (!info)
+    return (
+      '<button type="button" class="pg-assunto vazio" data-c="pg-assunto" data-id="' +
+      p.id +
+      '">' +
+      svg(I.plus, 14) +
+      'Assunto</button>'
+    );
+  const t = tons(info.cat.cor);
+  return (
+    '<span class="pg-assunto-grupo"><a class="pg-assunto" href="' +
+    linkAssunto(info.assunto.id, 'pagina-' + p.id) +
+    '" style="background:' +
+    t.claro +
+    ';color:' +
+    t.escuro +
+    '" aria-label="Abrir o assunto ' +
+    esc(info.assunto.nome) +
+    '"><span class="dot" style="background:' +
+    info.cat.cor +
+    '"></span><span class="pg-assunto-nome">' +
+    esc(info.assunto.nome) +
+    '</span></a><button type="button" class="pg-assunto-trocar" data-c="pg-assunto" data-id="' +
+    p.id +
+    '" aria-label="Trocar o assunto da página">' +
+    svg(I.lapis, 14) +
+    '</button></span>'
+  );
+}
+
+// janela para escolher o assunto da página: os assuntos agrupados por categoria e "Nenhum".
+// depois: 'estudar' começa a sessão logo depois de escolher (botão Estudar sem assunto)
+let assuntoDepois = '';
+function modalAssuntoPagina(id, depois) {
+  const p = paginas.get(id);
+  if (!p) return;
+  assuntoDepois = depois || '';
+  const atual = p.assuntoId && acharAssunto(p.assuntoId) ? p.assuntoId : '';
+  const opcao = (valor, conteudo, marcado) =>
+    '<button type="button" class="pa-op' +
+    (marcado ? ' on' : '') +
+    '" data-c="pg-assunto-escolher" data-id="' +
+    p.id +
+    '" data-v="' +
+    esc(valor) +
+    '" aria-pressed="' +
+    marcado +
+    '">' +
+    conteudo +
+    (marcado ? '<span class="pa-ck">' + svg(I.check, 16) + '</span>' : '') +
+    '</button>';
+  let h =
+    topoJanela('Assunto da página') +
+    (assuntoDepois === 'estudar'
+      ? '<div class="small muted">Escolha o assunto desta página para começar a estudar.</div>'
+      : '') +
+    '<div class="pa-lista">';
+  const cats = S.categorias.filter((c) => c.assuntos.length);
+  if (!cats.length)
+    h +=
+      '<div class="small muted">Você ainda não tem assuntos. Crie uma categoria com assuntos no Início.</div>';
+  cats.forEach((c) => {
+    h += '<div class="pa-cat">' + esc(c.nome) + '</div>';
+    c.assuntos.forEach((a) => {
+      h += opcao(
+        a.id,
+        '<span class="dot" style="background:' + c.cor + '"></span><span>' + esc(a.nome) + '</span>',
+        a.id === atual
+      );
+    });
+  });
+  if (atual) h += '<div class="pa-cat"></div>' + opcao('', '<span>Nenhum assunto</span>', false);
+  abrirModal(h + '</div>');
+}
+
+Object.assign(acoesCaderno, {
+  'pg-assunto': (el) => modalAssuntoPagina(el.dataset.id),
+  'pg-assunto-escolher': (el) => {
+    const p = paginas.get(el.dataset.id);
+    if (!p) return;
+    lerTextosAbertos();
+    const v = el.dataset.v || '';
+    if (v && acharAssunto(v)) p.assuntoId = v;
+    else delete p.assuntoId;
+    gravarPagina(p);
+    const depois = assuntoDepois;
+    assuntoDepois = '';
+    fecharModal();
+    // 1.14: veio do "Estudar" sem assunto: já começa a sessão
+    if (depois === 'estudar' && v) {
+      acoes.play({ dataset: { id: v } });
+      return;
+    }
+    rerenderPagina();
+    toast(v ? 'Assunto da página: ' + acharAssunto(v).assunto.nome : 'Página sem assunto');
+  }
+});
 
 const FERRAMENTAS = [
   ['caneta', 'Caneta'],
@@ -1337,6 +1445,7 @@ async function depoisDeRender() {
   vpMontar();
   centralizarMapas();
   ajustarCoresTela();
+  montarBotaoMais();
   $$('.dsf-enun').forEach((t) => {
     t.style.height = 'auto';
     t.style.height = t.scrollHeight + 'px';

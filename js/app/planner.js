@@ -211,7 +211,6 @@ function telaPlanner() {
   tarefas.forEach((t) => {
     const info = t.assuntoId ? acharAssunto(t.assuntoId) : null;
     const tt = info ? tons(info.cat.cor) : null;
-    const atrasada = t.data < dia;
     const rodando = S.atual && S.atual.tarefaId === t.id;
     h +=
       '<div class="lista-item tarefa"><span class="ck">' +
@@ -235,13 +234,9 @@ function telaPlanner() {
       esc(t.texto) +
       '</button>' +
       '<span class="tarefa-meta">' +
-      (atrasada
-        ? '<span class="tag-atraso">de ' +
-          (diaKey(addDias(keyParaData(dia), -1)) === t.data
-            ? 'ontem'
-            : keyParaData(t.data).getDate() + '/' + pad(keyParaData(t.data).getMonth() + 1)) +
-          '</span>'
-        : '') +
+      // 1.14: a data é um botão que abre o calendário (vermelha se atrasada)
+      botaoData(t) +
+      contadorSub(t) +
       (info
         ? '<span class="tiny" style="background:' +
           tt.claro +
@@ -261,6 +256,7 @@ function telaPlanner() {
           svg(I.link, 12) +
           ' Abrir material</a>'
         : '') +
+      linkPaginaTarefa(t) +
       '</span>' +
       (!t.feita && (t.data <= hoje || t.aAgendar)
         ? '<span class="tarefa-acoes">' +

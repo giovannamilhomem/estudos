@@ -42,14 +42,124 @@ function rotuloAtraso(t) {
   );
 }
 
+// ---------- 1.14: data que abre o calendário, subtarefas e link para a página da tarefa ----------
+// (fase 5): quantas subtarefas estão feitas ("1/3"); vazio se a tarefa não tem
+function contadorSub(t) {
+  const c = contaSubtarefas(t);
+  return c.total
+    ? '<span class="tarefa-sub" aria-label="' +
+        c.feitas +
+        ' de ' +
+        c.total +
+        ' subtarefas feitas">' +
+        svg(I.check, 12) +
+        c.feitas +
+        '/' +
+        c.total +
+        '</span>'
+    : '';
+}
+// a data da tarefa como botão (abre o calendário para mudar); sem data, "Agendar"
+function botaoData(t) {
+  const hoje = diaKey();
+  const cls = !ehData(t.data)
+    ? ' sem'
+    : t.feita
+      ? ''
+      : t.data < hoje
+        ? ' atraso'
+        : t.data === hoje
+          ? ' hoje'
+          : '';
+  return (
+    '<button type="button" class="tarefa-data' +
+    cls +
+    '" data-a="tarefa-data" data-id="' +
+    t.id +
+    '" aria-label="' +
+    (ehData(t.data) ? 'Mudar a data (' + dataCurta(t.data) + ')' : 'Agendar') +
+    ': ' +
+    esc(t.texto) +
+    '">' +
+    svg(I.cal, 12) +
+    (ehData(t.data) ? (t.data === hoje ? 'hoje' : dataCurta(t.data)) : 'Agendar') +
+    '</button>'
+  );
+}
+// link para a página de caderno ligada à tarefa (nada, se não tiver ou se ela foi apagada)
+function linkPaginaTarefa(t) {
+  const p = paginaDaTarefa(t);
+  if (!p) return '';
+  return (
+    '<a class="tarefa-pagina" href="#pagina-' +
+    p.id +
+    '" aria-label="Abrir a página ' +
+    esc(p.titulo || 'Sem título') +
+    '">' +
+    svg(I.documento, 12) +
+    '<span>' +
+    esc(p.titulo || 'Sem título') +
+    '</span></a>'
+  );
+}
+// janela de mudar a data: atalhos (hoje, amanhã, +1 semana), o calendário e "Tirar a data"
+function modalDataTarefa(id) {
+  const t = S.tarefas.find((x) => x.id === id);
+  if (!t) return;
+  const hoje = diaKey();
+  const sel = ehData(t.data) ? t.data : diaPadraoAgenda();
+  cdtNovo('tarefa-data', sel, { prefixo: 'Mudar para ' });
+  const atalho = (k, nome) =>
+    '<button type="button" class="btn peq ' +
+    (k === t.data ? '' : 'claro') +
+    '" data-a="ag-tarefa-dia" data-id="' +
+    t.id +
+    '" data-k="' +
+    k +
+    '">' +
+    nome +
+    '</button>';
+  abrirModal(
+    topoJanela(ehData(t.data) ? 'Mudar a data' : 'Agendar tarefa') +
+      '<div class="bold" style="overflow-wrap:anywhere">' +
+      esc(t.texto) +
+      '</div>' +
+      (ehData(t.data)
+        ? '<div class="small muted">Agora: ' + capital(cdtNome(t.data)) + '</div>'
+        : '') +
+      '<div class="row" style="gap:8px;flex-wrap:wrap">' +
+      atalho(hoje, 'Hoje') +
+      atalho(diaKey(addDias(new Date(), 1)), 'Amanhã') +
+      atalho(diaKey(addDias(keyParaData(ehData(t.data) ? t.data : hoje), 7)), '+1 semana') +
+      '</div>' +
+      '<form class="col" data-form="agendar-tarefa" data-id="' +
+      t.id +
+      '">' +
+      cdtValor('tarefa-data', 'data') +
+      cdtPainel('tarefa-data') +
+      '<button class="btn bloco" type="submit" data-cdt-rotulo="tarefa-data">Mudar para ' +
+      cdtNome(sel) +
+      '</button></form>' +
+      (ehData(t.data) && !t.feita
+        ? '<button class="btn bloco contorno" data-a="tarefa-sem-data" data-id="' +
+          t.id +
+          '">Tirar a data (vai para A agendar)</button>'
+        : '')
+  );
+}
+
 // uma linha de tarefa. opc: { claro (caixinha clara, no timer), destaque, assunto (mostra a
-// etiqueta do assunto), play (botão de estudar) }
+// etiqueta do assunto), play (botão de estudar), extra (HTML a mais nas informações), fim (HTML
+// no fim da linha, ex.: um botão), data (mostra a data como botão que abre o calendário) }
 function linhaDia(t, opc) {
   opc = opc || {};
   const info = t.assuntoId ? acharAssunto(t.assuntoId) : null;
   const tt = info ? tons(info.cat.cor) : null;
   const meta =
-    rotuloAtraso(t) +
+    (opc.data ? botaoData(t) : rotuloAtraso(t)) +
+    (opc.extra || '') +
+    contadorSub(t) +
+    linkPaginaTarefa(t) +
     (opc.assunto && info
       ? '<span class="tiny" style="background:' +
         tt.claro +
@@ -93,6 +203,7 @@ function linhaDia(t, opc) {
         svg(I.play) +
         '</button>'
       : '') +
+    (opc.fim || '') +
     '</div>'
   );
 }
@@ -132,20 +243,24 @@ function cartaoTarefasTimer() {
 const SEU_DIA_MAX = 5;
 function cartaoSeuDia() {
   const lista = tarefasDeHoje();
-  if (!lista.length) return '';
+  // 1.14: páginas marcadas com "Lembrar de revisar" (hoje ou atrasadas)
+  const pags = paginasParaRevisar();
+  if (!lista.length && !pags.length) return '';
   const faltam = ordenarDoDia(lista).filter((t) => !t.feita);
   const feitas = lista.length - faltam.length;
   let h =
     '<div class="card col seu-dia"><div class="dia-topo"><a href="#planner" class="bold">Seu dia</a>' +
-    '<span class="small muted">' +
-    feitas +
-    ' de ' +
-    lista.length +
-    ' feitas</span></div>' +
-    '<span class="dia-prog" aria-hidden="true"><span style="width:' +
-    ((100 * feitas) / lista.length).toFixed(1) +
-    '%"></span></span>';
-  if (!faltam.length) {
+    (lista.length
+      ? '<span class="small muted">' + feitas + ' de ' + lista.length + ' feitas</span>'
+      : '') +
+    '</div>' +
+    (lista.length
+      ? '<span class="dia-prog" aria-hidden="true"><span style="width:' +
+        ((100 * feitas) / lista.length).toFixed(1) +
+        '%"></span></span>'
+      : '');
+  // (sem tarefas hoje, o cartão mostra só as páginas para revisar)
+  if (lista.length && !faltam.length) {
     h += '<div class="small dia-vazio">Tudo feito por hoje!</div>';
   } else {
     // agrupa por assunto, na ordem em que aparecem
@@ -172,6 +287,25 @@ function cartaoSeuDia() {
         ts.map((t) => linhaDia(t, { play: true })).join('');
     });
   }
+  if (pags.length) {
+    h += '<div class="dia-grupo">' + svg(I.documento, 14) + 'Páginas para revisar</div>';
+    pags.slice(0, SEU_DIA_MAX).forEach((p) => {
+      const cad = acharCaderno(p.cadernoId);
+      h +=
+        '<div class="dia-item dia-pag"><a class="dia-txt dia-pag-link" href="#pagina-' +
+        p.id +
+        '">' +
+        esc(p.titulo || 'Sem título') +
+        '<span class="dia-meta">' +
+        (p.revisarEm < diaKey() ? '<span class="tag-atraso">de ' + dataCurta(p.revisarEm) + '</span>' : '') +
+        (cad ? '<span class="tiny dia-est">' + esc(cad.nome) + '</span>' : '') +
+        '</span></a><button type="button" class="btn peq claro" data-a="pagina-revisei" data-id="' +
+        p.id +
+        '" aria-label="Revisei: ' +
+        esc(p.titulo || 'Sem título') +
+        '">Revisei</button></div>';
+    });
+  }
   h +=
     '<a href="#planner" class="dia-todas small">' +
     (faltam.length > SEU_DIA_MAX ? 'Ver todas (' + faltam.length + ')' : 'Abrir o Planner') +
@@ -179,3 +313,30 @@ function cartaoSeuDia() {
     '</a></div>';
   return h;
 }
+
+// ações dos botões desta parte (1.14)
+Object.assign(acoes, {
+  // página revisada: tira o lembrete (ela sai do "Seu dia")
+  'pagina-revisei': (el) => {
+    const p = paginaViva(el.dataset.id);
+    if (!p) return;
+    delete p.revisarEm;
+    gravarPagina(p);
+    render();
+    toast('Boa! Página revisada');
+  },
+  'tarefa-data': (el) => modalDataTarefa(el.dataset.id),
+  'tarefa-sem-data': (el) => {
+    const t = S.tarefas.find((x) => x.id === el.dataset.id);
+    if (!t) return;
+    // sem data, ela vai para "A agendar" (onde as tarefas sem data aparecem)
+    t.aAgendar = true;
+    // tarefa de plano guarda a posição, para manter a ordem do plano
+    if (t.ordem == null && planoDaTarefa(t)) t.ordem = posNoPlano(t);
+    desagendarTarefa(t);
+    salvar();
+    fecharModal();
+    render();
+    toast('Voltou para "A agendar"');
+  }
+});
