@@ -153,6 +153,11 @@ Cada pessoa ativa em cada aparelho dela (o Leonardo ativa no celular dele). Os h
 - **S-Pen e Apple Pencil:** quando a caneta é usada pela primeira vez, só ela passa a escrever e o dedo rola a página. O botão lateral da S-Pen apaga enquanto está apertado.
 - **Texto digitado:** riscado, texto normal (Aa), título grande (H1) e subtítulo (H2), lista com marcadores e numerada, recuo das listas, lista suspensa, citação, cor do texto, marca-texto colorido e limpar formatação.
 
+## Novidades da versão 1.13.2
+
+- **Remover pendentes** de um plano não apaga mais as tarefas de outro plano com nome parecido (por exemplo, os planos "a" e "a-b").
+- **Plano removido não volta mais** quando os aparelhos sincronizam. Se você importar o mesmo arquivo de novo, ele volta normalmente.
+
 ## Novidades da versão 1.13.1
 
 - **Menu ☰ sem estilo no tablet:** às vezes o app atualizava o código, mas continuava com o visual da versão anterior guardado no aparelho. Aí o menu abria com ícones enormes e um X cinza. Agora o app sempre confere o visual com o site, e o botão **Atualizar** apaga as cópias velhas antes de recarregar.

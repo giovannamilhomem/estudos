@@ -542,7 +542,8 @@ function importarPlano(pl) {
     S.tarefas.push(nova);
     novas++;
   });
-  S.removidos = S.removidos.filter((x) => x.indexOf(base) !== 0);
+  // reimportar devolve o que tinha sido removido deste plano (e o próprio plano)
+  S.removidos = S.removidos.filter((x) => !doPlano(x, base));
   S.planos = (S.planos || [])
     .filter((x) => x.base !== base)
     .concat([
@@ -590,7 +591,7 @@ Object.assign(acoes, {
     ),
   'remover-plano': async (el) => {
     const base = el.dataset.id;
-    const pend = S.tarefas.filter((t) => t.id.indexOf(base) === 0 && !t.feita);
+    const pend = S.tarefas.filter((t) => doPlano(t.id, base) && !t.feita);
     if (
       !(await confirmar(
         'Remover as ' + pend.length + ' tarefas ainda não feitas deste plano? As feitas continuam.',
@@ -598,10 +599,14 @@ Object.assign(acoes, {
       ))
     )
       return;
-    S.tarefas = S.tarefas.filter((t) => !(t.id.indexOf(base) === 0 && !t.feita));
+    const fora = new Set(pend.map((t) => t.id));
+    S.tarefas = S.tarefas.filter((t) => !fora.has(t.id));
     S.removidos = S.removidos.concat(pend.map((t) => t.id));
-    if (!S.tarefas.some((t) => t.id.indexOf(base) === 0))
+    if (!S.tarefas.some((t) => doPlano(t.id, base))) {
       S.planos = (S.planos || []).filter((x) => x.base !== base);
+      // lápide do próprio plano: sem ela, o plano voltava na junção com outro aparelho
+      S.removidos.push(base);
+    }
     salvar();
     render();
     toast('Tarefas pendentes removidas');

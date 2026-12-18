@@ -7,7 +7,7 @@
 
 const CFG = window.ESTUDOS_CONFIG || {};
 const SYNC_ATIVO = !!(CFG.supabaseUrl && CFG.supabaseKey);
-const VERSAO = '1.13.1';
+const VERSAO = '1.13.2';
 const BASE_CHAVE = 'estudos:v1';
 
 // ---------- Estado ----------
@@ -175,7 +175,8 @@ function mesclar(a, b) {
     .sort((x, y) => (x.criadoEm || 0) - (y.criadoEm || 0));
   const mp = new Map();
   [].concat(a.planos || [], b.planos || []).forEach((x) => mp.set(x.base, x));
-  r.planos = Array.from(mp.values());
+  // planos removidos deixam a lápide com o base (1.13.2)
+  r.planos = Array.from(mp.values()).filter((x) => !fora.has(x.base));
   const mapaC = new Map();
   [].concat(a.cadernos, b.cadernos).forEach((c) => {
     const x = mapaC.get(c.id);

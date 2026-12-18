@@ -5,7 +5,7 @@ Escreva sempre em **português do Brasil**. Ela está aprendendo a programar: ex
 
 - Site: https://estudos.estudosmil.workers.dev
 - Repositório: github.com/giovannamilhomem/estudos (publicado por um Cloudflare Worker a partir da branch principal)
-- Versão atual: **1.13.1** (constante `VERSAO` em `js/app/estado.js`; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
+- Versão atual: **1.13.2** (constante `VERSAO` em `js/app/estado.js`; o mesmo número fica em `version.json` e no nome do cache em `sw.js`)
 - Usuários: a Giovanna e o namorado Leonardo (@leonardo), que usam juntos. Ela pensa em divulgar no Reddit.
 
 ## Regras importantes
@@ -87,6 +87,7 @@ Sem build. Testes automáticos: na pasta `testes/`, `npm install` (uma vez) e de
 - 1.12.2: `word-spacing: 0.14em` em tudo o que usa a fonte Fredoka (títulos h1/h2/h3, `.display`, título da página, capas, listas suspensas, flashcards, gaveta), porque o espaço dela é muito curto; menu único: `itensMenu()`, `linkMenu`, `htmlAtalhosMenu`, `htmlRodapeMenu` e `telaDoMenu` em `menu.js` montam a barra fixa (`renderNav`, que no PC mostra também `.ml-extras` e `.ml-rodape`, com 240px) e o menu do ☰ (`.gaveta-painel`, mesmo desenho, com "Fixar menu" quando escondido); a barra acende o item da própria tela se ele estiver à vista, senão usa `abaDe`.
 - 1.13.0: desenhos dos níveis (`app/niveis.js`, 20 desenhos de linha em `currentColor`; em Conquistas no `.logo.nivel-quadro`, no `.hero-nivel` do Início, no `.ml-rodape` do menu e no ranking `.amigo-nivel`); fases 12 a 20 (Fruto até Mundo verde) e `xpParaSubir` +250 por nível do 11 em diante; janelinha ao subir de nível (espera a janela aberta fechar: `nivelNovoPendente`, chamado em `fecharModal`); 27 conquistas novas por grupo (`GRUPOS_CONQUISTA`, tela com `medalhaHtml` e barrinha de quanto falta), +25 XP por medalha, `S.contadores` (acertos, gabaritos, revisoes, reacoes, amigos, diasZerados; na junção vale o maior, e os dias se juntam), sessão com `sala: true` quando termina na sala; colar imagens nos cadernos (`imagensColadas`, `colarImagens`, `guardarImagem`, `blocoDeImagem` em `cadernos/eventos.js`; no texto, o texto fica e as imagens viram blocos depois); imagens nos flashcards (`c.fImg` e `c.vImg`, `ladoCartao` no editor, `imagemNoCartao`, colar no campo do cartão, `fc-img-tirar`); importar flashcards (`cadernos/importar-flashcards.js`, botão em Cadernos e cartão em Ajustes; cartões importados guardam `imp` para não repetir).
 - 1.13.1: o tablet misturava o `style.css` velho (1.12.1) com o JavaScript novo e o menu ☰ abria sem estilo; o `sw.js` busca com `cache: 'no-cache'` (e instala com `cache: 'reload'`), "Atualizar" (`atualizar-app`) apaga os caches e chama `reg.update()` antes de recarregar, e os ícones do menu têm tamanho no próprio `svg` (22).
+- 1.13.2: `doPlano(id, base)` em `consultas.js` (o id é do plano se nenhum outro plano tiver um base mais longo que também combine), usado em "Remover pendentes" e ao reimportar (antes `indexOf(base) === 0` pegava o plano "a-b" junto com o "a"); plano removido deixa lápide com o `base` em `S.removidos`, e `mesclar` tira de `S.planos` os que têm lápide (reimportar apaga a lápide).
 
 ## Ideias e pendências (ela pediu para manter em mente)
 

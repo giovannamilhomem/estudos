@@ -21,6 +21,15 @@ function planoDaTarefa(t) {
   });
   return achou;
 }
+// o id (de tarefa ou de lápide) é deste plano? Começar com o base não basta: o plano "a"
+// (base "plano-a-") também casaria com "plano-a-b-3", do plano "a-b". Vale o base mais longo.
+function doPlano(id, base) {
+  id = String(id);
+  if (id.indexOf(base) !== 0) return false;
+  return !(S.planos || []).some(
+    (p) => p.base.length > base.length && id.indexOf(p.base) === 0
+  );
+}
 // acha um assunto e a categoria dele pelo id
 function acharAssunto(id) {
   for (const c of S.categorias) {
